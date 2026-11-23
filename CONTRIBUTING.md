@@ -50,7 +50,7 @@ to say; "works" needs the board.
   so run it rather than reflowing by hand.
 - One concern per PR. A bug fix plus a rename plus a menu reshuffle is three
   PRs.
-- Keep the Bruce names: `/BruceJS`, the `bruce` verbs, the BruceNet AP. Renaming
+- Keep the Bruce names: `/BruceJS`, the `bruce` verbs, the renamed VndtNet AP. Renaming
   them breaks scripts and the upstream diff.
 - No new dependencies unless the feature cannot exist without them, and never
   one with a licence that is not AGPL-3.0 compatible.

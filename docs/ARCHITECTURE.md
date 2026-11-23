@@ -96,4 +96,4 @@ every radio bring-up is guarded:
 - Long operations are chunked (512-byte file reads, streamed captures), so a
   large file cannot exhaust the heap.
 - Firmware internals keep Bruce's names (`/BruceJS`, the `bruce` verbs, the
-  BruceNet AP) to keep the upstream diff readable.
+  VndtNet AP) to keep the upstream diff readable.

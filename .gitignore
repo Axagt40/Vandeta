@@ -15,8 +15,9 @@ include/webFiles.h
 include/current_year.h
 checksum.sha256
 /*.bin
-# the release image is a deliverable, so track it explicitly
-!/vandeta.bin
+# The image is a release asset, not source: it is attached to the release and
+# served by the flasher from raw/<tag>/, so the working copy stays untracked.
+/vandeta.bin
 .vscode/extensions.json
 mqjs_build
 docker-logs
