@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // ASTM F3411 / ASD-STAN Remote ID (Open Drone ID) decoder - shared by the BLE
 // detector (service data on 0xFFFA) and the Wi-Fi airspace page (beacon or NAN
 // vendor IEs).
@@ -12,25 +12,25 @@
 // The layout is the reference one (opendroneid-core-c, `*_encoded` structs: bit
 // fields LSb first, every multi-byte field big-endian):
 //
-//   message pack  [proto:4|type:4 = 0xF?][single message size = 25][count]
-//                 [message * count]
-//   Basic ID      [0x0?][UAType:4|IDType:4][UAS ID, 20 bytes]
-//   Location      [0x1?][SpeedMult:1 EWDirection:1 HeightType:1 rsvd:1 Status:4]
-//                 [direction u8][speedH u8][speedV s8][lat s32][lon s32]
-//                 [altBaro u16][altGeo u16][height u16][acc..][timestamp u16]..
-//   System        [0x4?][OpLocType:2 ClassType:3 rsvd:3][opLat s32][opLon s32]..
-//   Operator ID   [0x5?][type u8][operator id, 20 bytes]
+ // message pack [proto:4|type:4 = 0xF?][single message size = 25][count]
+ // [message * count]
+ // Basic ID [0x0?][UAType:4|IDType:4][UAS ID, 20 bytes]
+ // Location [0x1?][SpeedMult:1 EWDirection:1 HeightType:1 rsvd:1 Status:4]
+ // [direction u8][speedH u8][speedV s8][lat s32][lon s32]
+ // [altBaro u16][altGeo u16][height u16][acc..][timestamp u16]..
+ // System [0x4?][OpLocType:2 ClassType:3 rsvd:3][opLat s32][opLon s32]..
+ // Operator ID [0x5?][type u8][operator id, 20 bytes]
 //
 // lat/lon are int32 degrees * 1e7; altitudes are uint16 in 0.5 m steps with a
-// -1000 m offset. Only what a screen can honestly show is decoded: identity,
+ // 1000 m offset. Only what a screen can honestly show is decoded: identity,
 // aircraft type, status, position, altitude, speed and the operator's position.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 struct OdidData {
     bool valid;
     char uasId[21]; // Basic ID, null padded
     char opId[21];  // Operator ID, null padded
-    uint8_t uaType; // 0 none, 1 aeroplane, 2 helicopter/multirotor, ...
+    uint8_t uaType; // 0 none, 1 aeroplane, 2 helicopter/multirotor,...
     uint8_t status; // 0 undeclared, 1 ground, 2 airborne, 3 emergency, 4 failure
     double lat, lon;     // drone position
     double opLat, opLon; // operator (pilot) position

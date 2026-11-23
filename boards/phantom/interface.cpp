@@ -88,7 +88,7 @@ void InputHandler(void) {
             _IH_touched = false;
 
             // Serial.printf("\nRAWRaw: Touch Pressed on x=%d, y=%d", t2.x, t2.y);
-            // Serial.printf("\nRAW:    Touch Pressed on x=%d, y=%d", t.x, t.y);
+ // Serial.printf("\nRAW: Touch Pressed on x=%d, y=%d", t.x, t.y);
             if (bruceConfigPins.rotation == 0) {
                 t.y = (tftHeight + 20) - t.y;
                 t.x = tftWidth - t.x;

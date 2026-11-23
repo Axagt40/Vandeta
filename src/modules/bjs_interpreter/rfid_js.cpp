@@ -49,7 +49,7 @@ static void clearSRIXReader() {
 // ============================================================================
 
 JSValue native_rfidRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: rfidRead(timeout_in_seconds : number = 10);
+ // usage: rfidRead(timeout_in_seconds: number = 10);
     // returns: object with complete data or null on timeout
 
     int timeout = 10;
@@ -89,7 +89,7 @@ JSValue native_rfidRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
 }
 
 JSValue native_rfidReadUID(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: rfidReadUID(timeout_in_seconds : number = 5);
+ // usage: rfidReadUID(timeout_in_seconds: number = 5);
     // returns: string (UID) or empty string on timeout
 
     int timeout = 5;
@@ -102,7 +102,7 @@ JSValue native_rfidReadUID(JSContext *ctx, JSValue *this_val, int argc, JSValue 
 }
 
 JSValue native_rfidWrite(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: rfidWrite(timeout_in_seconds : number = 10);
+ // usage: rfidWrite(timeout_in_seconds: number = 10);
     // returns: { success: boolean, message: string }
 
     int timeout = 10;
@@ -147,7 +147,7 @@ JSValue native_rfidWrite(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
 }
 
 JSValue native_rfidSave(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: rfidSave(filename : string);
+ // usage: rfidSave(filename: string);
     // returns: { success: boolean, message: string, filepath: string }
 
     if (argc < 1 || !JS_IsString(ctx, argv[0])) { return JS_NULL; }
@@ -186,7 +186,7 @@ JSValue native_rfidSave(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
 }
 
 JSValue native_rfidLoad(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: rfidLoad(filename : string);
+ // usage: rfidLoad(filename: string);
     // returns: object with tag data or null on error
 
     if (argc < 1 || !JS_IsString(ctx, argv[0])) { return JS_NULL; }
@@ -236,7 +236,7 @@ JSValue native_rfidClear(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
 }
 
 JSValue native_rfid_AddMifareKey(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: rfidAddMifareKey(key : string);
+ // usage: rfidAddMifareKey(key: string);
     // returns: { success: boolean, message: string, key: string }
 
     if (argc < 1 || !JS_IsString(ctx, argv[0])) {
@@ -296,7 +296,7 @@ JSValue native_rfid_AddMifareKey(JSContext *ctx, JSValue *this_val, int argc, JS
 // ============================================================================
 
 JSValue native_srixRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: srixRead(timeout_in_seconds : number = 10);
+ // usage: srixRead(timeout_in_seconds: number = 10);
     // returns: { uid: string, blocks: number, size: number, data: string } or null
 
     int timeout = 10;
@@ -351,7 +351,7 @@ JSValue native_srixRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
 }
 
 JSValue native_srixWrite(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: srixWrite(timeout_in_seconds : number = 10);
+ // usage: srixWrite(timeout_in_seconds: number = 10);
     // returns: { success: boolean, message: string }
 
     int timeout = 10;
@@ -396,7 +396,7 @@ JSValue native_srixWrite(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
 }
 
 JSValue native_srixSave(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: srixSave(filename : string);
+ // usage: srixSave(filename: string);
     // returns: { success: boolean, message: string, filepath: string }
 
     if (argc < 1 || !JS_IsString(ctx, argv[0])) { return JS_NULL; }
@@ -435,7 +435,7 @@ JSValue native_srixSave(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
 }
 
 JSValue native_srixLoad(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: srixLoad(filename : string);
+ // usage: srixLoad(filename: string);
     // returns: { uid: string, blocks: number, size: number, data: string } or null
 
     if (argc < 1 || !JS_IsString(ctx, argv[0])) { return JS_NULL; }
@@ -497,7 +497,7 @@ JSValue native_srixClear(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
 }
 
 JSValue native_srixWriteBlock(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: srixWriteBlock(blockNum : number, blockData : string);
+ // usage: srixWriteBlock(blockNum: number, blockData: string);
     // blockData must be 8 hex characters (4 bytes)
     // returns: { success: boolean, message: string }
 

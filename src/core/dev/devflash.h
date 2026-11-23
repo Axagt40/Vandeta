@@ -1,7 +1,7 @@
 #ifndef __CORE_DEV_DEVFLASH_H__
 #define __CORE_DEV_DEVFLASH_H__
 
-// Developer-only over-the-wire firmware upload (task 1, phase 4).
+ // Developer-only over-the-wire firmware upload.
 //
 // The image goes into the *inactive* OTA partition with the IDF's own OTA API,
 // and the boot partition is switched only by `end` after the size and the crc32

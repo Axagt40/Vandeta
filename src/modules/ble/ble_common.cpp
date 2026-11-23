@@ -5,6 +5,8 @@
 #include "core/utils.h"
 #include "core/wifi/wifi_common.h"
 #include "esp_bt.h"
+#include "esp_system.h"
+#include <nvs_flash.h>
 #include "esp_heap_caps.h"
 #include "esp_mac.h"
 #include "modules/badusb_ble/ducky_typer.h"
@@ -19,15 +21,24 @@
 BLEScan *pBLEScan = nullptr;
 int scanTime = SCANTIME;
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // BLE bring-up that does not leak the controller's internal RAM on failure
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // See the long note on bleInit() in ble_common.h. The short version: a failed
 // NimBLEDevice::init() leaves the BT controller initialised and enabled, and
 // NimBLEDevice::deinit() cannot clean that up (it returns immediately while
 // m_initialized is false), so the memory has to be unwound at the IDF level.
 bool bleInit(const char *name) {
     if (NimBLEDevice::isInitialized()) return true;
+    Serial.printf("[BLE] bleInit(%s)\n", name == nullptr ? "" : name);
+
+    // NimBLE keeps bonds (LTK/IRK, the keys a phone needs to reconnect to this
+    // peripheral) in NVS. Nothing else in the firmware initialises NVS at boot,
+    // so the store failed, the security manager terminated the link right after
+    // pairing (HCI 0x16) and every phone showed "bonding failed" - measured on
+    // the Android test phone as: pairing done, bonded=1, bonds stored=0, drop.
+    esp_err_t nvs = nvs_flash_init();
+    Serial.printf("[BLE] nvs init rc=%d (%s)\n", (int)nvs, esp_err_to_name(nvs));
 
     if (NimBLEDevice::init(name == nullptr ? "" : name)) return true;
 
@@ -112,6 +123,12 @@ static AdvertisedDeviceCallbacks g_scanCallbacks;
 static bool is_ble_inited = false;
 
 void stopBLEStack() {
+    // Temporary diagnostic: the Flipper link is torn down ~10 s after a phone
+    // pairs (HCI 0x16 = local terminate) and none of the page's own teardown
+    // lines print, so something else deinits the stack. Print the caller.
+    if (NimBLEDevice::isInitialized()) {
+        Serial.printf("[BLE] stopBLEStack called from %p\n", __builtin_return_address(0));
+    }
     if (pBLEScan) {
         pBLEScan->stop();
         pBLEScan->clearResults();

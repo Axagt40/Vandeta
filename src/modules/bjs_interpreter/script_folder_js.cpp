@@ -27,9 +27,9 @@ extern "C" {
 extern char *scriptDirpath;
 extern char *scriptName;
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Limits and state
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define SF_MAX_ENTRIES 8    // scripts that can be tracked at once
 #define SF_MAX_BG 3         // background jobs allowed to run simultaneously
@@ -97,9 +97,9 @@ static void sf_log_func(void *opaque, const void *buf, size_t buf_len) {
     fwrite(buf, 1, buf_len, stdout);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Background context registry (consulted by globals_js.cpp)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 bool scriptfolder_is_background_ctx(JSContext *ctx) {
     sf_ensure_mutex();
@@ -151,9 +151,9 @@ static int sf_bg_running() {
     return n;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Path / entry helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// The directory the running script came from, or the usual scripts folder.
 static String sf_base_dir() {
@@ -271,9 +271,9 @@ static bool sf_load_source(SfEntry &e, String &err) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Background job task
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static void sf_set_args(JSContext *ctx, String *args, int count);
 
@@ -445,14 +445,14 @@ static bool sf_start_background(SfEntry &e, size_t memSize, String &err) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // scriptFolder.create
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_scriptFolderCreate(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.create(folderName: string)
-    //   Creates a folder (nested paths like "attacks/wifi" are created level by
-    //   level) inside the current script directory.
+ // Creates a folder (nested paths like "attacks/wifi" are created level by
+ // level) inside the current script directory.
     // returns: { ok, folder, path, fs, created, error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0])) {
         return JS_ThrowTypeError(ctx, "scriptFolder.create(folderName:string)");
@@ -524,17 +524,17 @@ JSValue native_scriptFolderCreate(JSContext *ctx, JSValue *this_val, int argc, J
     return JS_PopGCRef(ctx, &obj_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // scriptFolder.list
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_scriptFolderList(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.list(folderName?: string)
-    //   Lists folders and .js/.bjs files. The default folder is the directory
-    //   the running script was started from.
+ // Lists folders and.js/.bjs files. The default folder is the directory
+ // the running script was started from.
     // returns: { ok, path, fs, count, entries: [{ name, path, isDir, size }],
-    //            error? }  (folders count as entries, so a folder that only
-    //   contains sub-folders is not empty)
+ // error? } (folders count as entries, so a folder that only
+ // contains sub-folders is not empty)
     String folder = sf_base_dir();
     if (argc > 0 && JS_IsString(ctx, argv[0]) && !JS_IsUndefined(argv[0])) {
         String arg = js_tocstring_copy(ctx, argv[0]);
@@ -635,14 +635,14 @@ JSValue native_scriptFolderList(JSContext *ctx, JSValue *this_val, int argc, JSV
     return JS_PopGCRef(ctx, &obj_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // scriptFolder.load
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_scriptFolderLoad(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.load(scriptName: string)
-    //   Reads the script from SD/LittleFS into memory and remembers it under
-    //   `scriptName`. It is not executed until run() is called.
+ // Reads the script from SD/LittleFS into memory and remembers it under
+ // `scriptName`. It is not executed until run() is called.
     // returns: { ok, name, path, fs, size, state, error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0])) {
         return JS_ThrowTypeError(ctx, "scriptFolder.load(scriptName:string)");
@@ -681,9 +681,9 @@ JSValue native_scriptFolderLoad(JSContext *ctx, JSValue *this_val, int argc, JSV
     return JS_PopGCRef(ctx, &obj_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // scriptFolder.run
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Copy a JS array of arguments (or a single string) into @p out.
 static void sf_read_args(JSContext *ctx, JSValue val, String *out, int *count, int max) {
@@ -734,17 +734,17 @@ static void sf_set_args(JSContext *ctx, String *args, int count) {
 
 JSValue native_scriptFolderRun(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.run(scriptName: string, options?: {
-    //            background?: bool,   // run in its own JS context + task (default false)
-    //            wait?: bool,         // with background: block until it finishes
-    //            timeoutMs?: int,     // with wait: give up after this long (0 = wait)
-    //            memory?: int,        // background heap size (32768..262144)
-    //            args?: string[]      // passed to the script as the global __args
-    //        })
+ // background?: bool, // run in its own JS context + task (default false)
+ // wait?: bool, // with background: block until it finishes
+ // timeoutMs?: int, // with wait: give up after this long (0 = wait)
+ // memory?: int, // background heap size (32768..262144)
+ // args?: string[] // passed to the script as the global __args
+ // })
     //
-    //   Foreground (default) evaluates the script in THIS context, so it shares
-    //   globals with the caller: that is how split scripts call each other.
-    //   background:true gives the script its own context (own globals, keeps
-    //   running after the caller returns) and its own FreeRTOS task.
+ // Foreground (default) evaluates the script in THIS context, so it shares
+ // globals with the caller: that is how split scripts call each other.
+ // background:true gives the script its own context (own globals, keeps
+ // running after the caller returns) and its own FreeRTOS task.
     //
     // returns: { ok, name, mode, state, background, runs, error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0])) {
@@ -897,9 +897,9 @@ JSValue native_scriptFolderRun(JSContext *ctx, JSValue *this_val, int argc, JSVa
     return JS_PopGCRef(ctx, &obj_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // scriptFolder.stop / kill / close / isRunning / getAllScripts
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static JSValue sf_stop_or_kill(
     JSContext *ctx, int argc, JSValue *argv, bool force, const char *usage
@@ -984,25 +984,25 @@ static JSValue sf_stop_or_kill(
 
 JSValue native_scriptFolderStop(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.stop(scriptName: string)
-    //   Asks a background script to stop. It is cooperative: the engine aborts
-    //   the script at its next bytecode boundary, so a script can finish what
-    //   it is doing (an infinite `while(true){...}` loop or a long delay()
-    //   stops as soon as it next runs JavaScript).
+ // Asks a background script to stop. It is cooperative: the engine aborts
+ // the script at its next bytecode boundary, so a script can finish what
+ // it is doing (an infinite `while(true){...}` loop or a long delay()
+ // stops as soon as it next runs JavaScript).
     // returns: { ok, name, wasRunning, state, error? }
     return sf_stop_or_kill(ctx, argc, argv, false, "scriptFolder.stop(scriptName:string)");
 }
 
 JSValue native_scriptFolderKill(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.kill(scriptName: string)
-    //   Forceful: deletes the script's task immediately and frees its JS heap.
-    //   The script gets no chance to clean up (use stop() when you can).
+ // Forceful: deletes the script's task immediately and frees its JS heap.
+ // The script gets no chance to clean up (use stop() when you can).
     // returns: { ok, name, wasRunning, state, error? }
     return sf_stop_or_kill(ctx, argc, argv, true, "scriptFolder.kill(scriptName:string)");
 }
 
 JSValue native_scriptFolderClose(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.close(scriptName: string)
-    //   Stops the script if needed and releases its source buffer and entry.
+ // Stops the script if needed and releases its source buffer and entry.
     // returns: { ok, name, wasRunning, released, error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0])) {
         return JS_ThrowTypeError(ctx, "scriptFolder.close(scriptName:string)");
@@ -1081,9 +1081,9 @@ JSValue native_scriptFolderIsRunning(JSContext *ctx, JSValue *this_val, int argc
 
 JSValue native_scriptFolderGetAllScripts(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.getAllScripts()
-    //   Every script this context knows about, with its state and counters.
+ // Every script this context knows about, with its state and counters.
     // returns: { ok, count, running, scripts: [{ name, path, size, state,
-    //            running, runs, error? }] }
+ // running, runs, error? }] }
     static const char *kStateNames[] = {"idle", "loaded", "running", "done", "stopped", "error", "killed"};
 
     JSGCRef obj_ref;
@@ -1149,10 +1149,10 @@ JSValue native_scriptFolderGetAllScripts(JSContext *ctx, JSValue *this_val, int 
     return JS_PopGCRef(ctx, &obj_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Shared key/value store (extras; they make split scripts possible when the
 // pieces run in separate background contexts)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_scriptFolderSetShared(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.setShared(key: string, value: string|number|boolean)
@@ -1210,8 +1210,8 @@ JSValue native_scriptFolderSetShared(JSContext *ctx, JSValue *this_val, int argc
 
 JSValue native_scriptFolderGetShared(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: scriptFolder.getShared(key?: string)
-    //   With a key: the value, or "" when the key is not set.
-    //   Without a key: { keys: [ { key, value } ] } for the whole store.
+ // With a key: the value, or "" when the key is not set.
+ // Without a key: { keys: [ { key, value } ] } for the whole store.
     if (argc >= 1 && JS_IsString(ctx, argv[0]) && !JS_IsUndefined(argv[0])) {
         String key = js_tocstring_copy(ctx, argv[0]);
         key.trim();
@@ -1285,9 +1285,9 @@ JSValue native_scriptFolderClearShared(JSContext *ctx, JSValue *this_val, int ar
     return JS_PopGCRef(ctx, &obj_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Lifecycle
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 void scriptfolder_cleanup() {
     sf_ensure_mutex();

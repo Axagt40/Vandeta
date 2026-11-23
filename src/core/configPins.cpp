@@ -206,10 +206,10 @@ void BruceConfigPins::fromJson(JsonObject obj) {
     // DO NOT UPDATE THESE VALIES, THEY ARE USED INTERNALLY BY THE SYSTEM,
     // THEY NEVER CHANGE EXCEPT FOR CARDPUTER/CARDPUTER ADV environment
     // if (!root["sys_i2c"].isNull()) {
-    //     sys_i2c.fromJson(root["sys_i2c"].as<JsonObject>());
+ // sys_i2c.fromJson(root["sys_i2c"].as<JsonObject>());
     // } else {
-    //     count++;
-    //     log_e("Fail");
+ // count++;
+ // log_e("Fail");
     // }
     if (!root["i2c_bus"].isNull()) {
 #if defined(SOC_HP_I2C_NUM) && SOC_HP_I2C_NUM < 2 && SYS_I2C_SDA >= 0 && SYS_I2C_SCL >= 0 && \

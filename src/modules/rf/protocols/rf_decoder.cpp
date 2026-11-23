@@ -2,10 +2,10 @@
 //
 // Part of Bruce (AGPL-3.0-or-later). This file contains code DERIVED FROM and
 // modified after:
-//   - rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
-//     the classic OOK protocol capture/decode state machine;
-//   - Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
-//     contributors — the KeeLoq frame decoder framing.
+ // rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
+ // the classic OOK protocol capture/decode state machine;
+ // Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
+ // contributors — the KeeLoq frame decoder framing.
 // See THIRD_PARTY.md for full attribution.
 #include "rf_decoder.h"
 #include "../rf_utils.h" // setup_rf_rx, find_pulse_index, crc64_ecma, RMT defines
@@ -13,13 +13,13 @@
 #include "rf_registry.h"
 #include <globals.h>
 
-// --- Decode tuning (mirrors the classic OOK receiver) ----------------------
+ // -- Decode tuning (mirrors the classic OOK receiver) ----------------------
 #define RF_SEPARATION_LIMIT 4300 // µs: a longer low is treated as an inter-frame gap
 #define RF_RECEIVE_TOLERANCE 60  // % tolerance on pulse-length matching
 #define RF_NOMINAL_TE_TOLERANCE 20
 #define RF_MAX_CHANGES 131       // max transitions kept per frame
 
-// --- RX noise rejection ----------------------------------------------------
+ // -- RX noise rejection ----------------------------------------------------
 // In RX the CC1101 OOK slicer outputs random hash when there is no real signal.
 // Without these filters every noise burst becomes a "phantom" capture, flooding
 // Scan/Copy. The classic OOK receiver rejects this via its own ISR noise
@@ -73,9 +73,9 @@ static void rf_filter_m5_rx_glitches(std::vector<int> &durations) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // RMT capture session
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static bool rf_rx_done_cb(
     rmt_channel_handle_t channel, const rmt_rx_done_event_data_t *edata, void *user_data
 ) {
@@ -277,9 +277,9 @@ void rf_symbols_to_durations(const rmt_symbol_word_t *symbols, size_t count, std
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // OOK decode (faithful port of the classic receiveProtocol state machine)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static bool rf_match_protocol(
     const RfProtocolDef *pro, unsigned int changeCount, const unsigned int *timings, RfCodes &out
 ) {
@@ -414,9 +414,9 @@ bool rf_decode_ook(const std::vector<int> &durations, RfCodes &out) {
     return false;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // RAW builder (port of RFScan::read_raw inner loop)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 int rf_build_raw(
     const std::vector<int> &durations, String &dataOut, bool &hasCrc, uint64_t &crcOut,
     std::vector<int> &indexedOut, int &bitsOut, int &teOut

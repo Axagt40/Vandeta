@@ -11,7 +11,7 @@
 #include <string.h>
 #include <time.h>
 
-// Task 1, phase 3: the IRAM A/B overlay.
+ // the IRAM A/B overlay.
 //
 // One table describes what may be patched. Each entry names the slot, the
 // function body the unpatched cell points at, and (for rf_scan_step) a probe
@@ -123,11 +123,11 @@ int vndPatchSlotFind(const char *nameOrNumber) {
     return -1;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Build ID: the same 8 bytes vndBuildIdBytes() folds from the generated
 // build identity (git SHA + dirty + timestamp), so `patch apply` and
 // `devflash` refuse a blob built for a different image by the same rule.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void vndPatchBuildId(uint8_t out[8]) { vndBuildIdBytes(out); }
 
 String vndPatchBuildIdHex() {
@@ -139,9 +139,9 @@ String vndPatchBuildIdHex() {
     return String(buf);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Overlay allocation
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // ESP32-S3's IRAM heap is registered as EXEC|32BIT, not EXEC|8BIT: byte stores
 // into IRAM are not a supported capability. The spec's literal
 // `MALLOC_CAP_EXEC | MALLOC_CAP_8BIT` therefore returns NULL on this part (found
@@ -225,7 +225,7 @@ static bool overlayAllocIram() {
 static bool overlayAlloc() {
     if (g_overlayKind != VND_OVERLAY_NONE) return true;
     if (overlayAllocFlash()) return true;
-    // The static .iram_patch fallback is deliberately not linked in: it would
+ // The static.iram_patch fallback is deliberately not linked in: it would
     // cost 8 KB of IRAM even with developer mode off, which is the opposite of
     // the gating rule. The heap fallback costs nothing until dev mode is on.
     return overlayAllocIram();
@@ -267,17 +267,17 @@ String vndPatchOverlayInfo() {
     return s;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Journal: /vndpatch.journal on SD, rewritten whole on every change.
-//   VNDJ 1
-//   build <16 hex>
-//   aborts <n>
-//   pending <0|1>
-//   entry <slot> <crc> <epoch>
+ // VNDJ 1
+ // build <16 hex>
+ // aborts <n>
+ // pending <0|1>
+ // entry <slot> <crc> <epoch>
 // `pending` is 1 while at least one patch is applied. A boot that finds it 1
 // knows the previous run ended without reverting, counts an abort, and after
 // two consecutive aborts clears the journal and reports it.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 struct vnd_journal {
     uint32_t aborts;
     uint8_t pending;
@@ -399,9 +399,9 @@ void vndPatchJournalClear() {
     journalWrite(j);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Boot / shutdown
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void vndPatchInit() {
     if (bruceConfig.usbDebug == 0) return;
     overlayAlloc(); // failure is reported by `patch list`, not fatal
@@ -431,9 +431,9 @@ void vndPatchShutdown() {
     if (reverted > 0) Serial.println("patches reverted (" + String(reverted) + ")");
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Payload application
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 uint32_t vndPatchCrc32(const uint8_t *data, size_t len) {
     uint32_t crc = 0xFFFFFFFFu;
     for (size_t i = 0; i < len; i++) {

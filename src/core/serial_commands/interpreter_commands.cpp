@@ -66,8 +66,8 @@ static uint32_t jsCallback(cmd *c) {
 void createInterpreterCommands(SimpleCLI *cli) {
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
     // Boundless so we can support both:
-    // - subcommands: `js exit`, `js run_from_file <path>`, `js run_from_buffer <size>`
-    // - fallback: `js <path>` for flipper0-compatiblity https://docs.flipper.net/development/cli/#GjMyY
+ // subcommands: `js exit`, `js run_from_file <path>`, `js run_from_buffer <size>`
+ // fallback: `js <path>` for flipper0-compatiblity https://docs.flipper.net/development/cli/#GjMyY
     cli->addBoundlessCmd("js,run,interpret/er", jsCallback);
 #endif
 }

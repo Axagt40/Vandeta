@@ -77,11 +77,11 @@ uint32_t badusbBufferCallback(cmd *c) {
 #endif
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // BadUSB configuration over the console. These mirror the on-device
 // Others > BadUSB & HID > HID Settings menu so a headless session (USB
 // Debugging mode) can set and verify the whole configuration.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static const char *badusbHidTypeNameCli(int t) {
     switch (t) {

@@ -9,16 +9,16 @@
 // Console driver for the additional WiFi attacks so they can be exercised over
 // the Developer Options console (or any serial terminal) without touching the UI.
 //
-//   moreatk scan
-//   moreatk authflood <seconds>
-//   moreatk probe <seconds> [ssid]
-//   moreatk eapolstart <seconds>
-//   moreatk eapollogoff <bssid> <channel> <seconds>
-//   moreatk chanswitch <bssid> <channel> <newChannel> <seconds>
-//   moreatk badmsg <bssid> <channel> <seconds>
-//   moreatk auth <bssid> <channel> <seconds>
-//   moreatk disassoc <bssid> <channel> <seconds>
-//   moreatk dhcpstarve <bssid> <channel> <ssid> <seconds> [password]
+ // moreatk scan
+ // moreatk authflood <seconds>
+ // moreatk probe <seconds> [ssid]
+ // moreatk eapolstart <seconds>
+ // moreatk eapollogoff <bssid> <channel> <seconds>
+ // moreatk chanswitch <bssid> <channel> <newChannel> <seconds>
+ // moreatk badmsg <bssid> <channel> <seconds>
+ // moreatk auth <bssid> <channel> <seconds>
+ // moreatk disassoc <bssid> <channel> <seconds>
+ // moreatk dhcpstarve <bssid> <channel> <ssid> <seconds> [password]
 
 static void morePrintResult(const char *name, const MoreAtkResult &r) {
     serialDevice->println(

@@ -61,7 +61,7 @@ bool sendCommandCheckAckPreferIrq(Adafruit_PN532 &nfc, uint8_t *cmd, uint8_t cmd
 }
 
 // fISO14443-4_PICC (bit 5): required for the chip to auto-answer RATS with
-// an ATS (UM0701-02 7.2.9/7.3.14, .idea/pn532_manual.md).
+ // an ATS (UM0701-02 7.2.9/7.3.14,.idea/pn532_manual.md).
 bool setParametersIso14443_4Picc(Adafruit_PN532 &nfc) {
     uint8_t cmd[] = {PN532_COMMAND_SETPARAMETERS, 0x20};
     if (!sendCommandCheckAckPreferIrq(nfc, cmd, sizeof(cmd), 1000)) {
@@ -79,7 +79,7 @@ bool tgInitAsTargetIrq(
 ) {
     // Mode/SEL_RES differ by target type (T4T vs FeliCa) - see inline
     // comments below. MifareParams/FeliCaParams are both mandatory fields
-    // regardless of mode (UM0701-02 7.3.14, .idea/pn532_manual.md).
+ // regardless of mode (UM0701-02 7.3.14,.idea/pn532_manual.md).
     uint8_t target[] = {
         PN532_COMMAND_TGINITASTARGET,
         // MODE: PICCOnly (0x04) for T4T, requires fISO14443-4_PICC set first
@@ -732,7 +732,7 @@ int PN532::emulate() {
             continue;
         }
 
-        // --- ISO-DEP / NFC Forum Type 4 Tag (NDEF over APDU) ---
+ // -- ISO-DEP / NFC Forum Type 4 Tag (NDEF over APDU) ---
         if (request_len < 5) {
             delay(10);
             continue;
@@ -1311,7 +1311,7 @@ int PN532::write_data_blocks() {
     while (strAllPages.length() > 0) {
         lineBreakIndex = strAllPages.indexOf("\n");
 
-        if (lineBreakIndex < 0) { break; } // Added for .JS and BugFix
+        if (lineBreakIndex < 0) { break; } // Added for.JS and BugFix
 
         pageLine = strAllPages.substring(0, lineBreakIndex);
         strAllPages = strAllPages.substring(lineBreakIndex + 1);

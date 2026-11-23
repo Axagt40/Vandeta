@@ -96,7 +96,7 @@ static const uint8_t _kb_asciimap[128] = {
     0x00,          // RS
     0x00,          // US
 
-    0x2c,         //  ' '
+    0x2c, // ' '
     0x1e | SHIFT, // !
     0x34 | SHIFT, // "
     0x20 | SHIFT, // #
@@ -108,9 +108,9 @@ static const uint8_t _kb_asciimap[128] = {
     0x27 | SHIFT, // )
     0x25 | SHIFT, // *
     0x2e | SHIFT, // +
-    0x36,         // ,
-    0x2d,         // -
-    0x37,         // .
+    0x36,
+    0x2d,
+    0x37, //.
     0x38,         // /
     0x27,         // 0
     0x1e,         // 1
@@ -122,8 +122,8 @@ static const uint8_t _kb_asciimap[128] = {
     0x24,         // 7
     0x25,         // 8
     0x26,         // 9
-    0x33 | SHIFT, // :
-    0x33,         // ;
+    0x33 | SHIFT,
+    0x33, //;
     0x36 | SHIFT, // <
     0x2e,         // =
     0x37 | SHIFT, // >

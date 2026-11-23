@@ -55,12 +55,12 @@ void SerialCli::setup() {
     createUtilCommands(&_cli);
     createWifiCommands(&_cli);
     createDebugCommands(&_cli); // Developer Options verbs (gated on bruceConfig.usbDebug)
-    createTuneCommands(&_cli);  // Task 1 tunables (gated on Developer Mode)
-    createPatchCommands(&_cli); // Task 1 variant tables (same gate)
-    createDevFlashCommands(&_cli); // Task 1 app-only OTA upload (same gate)
-    createRfBitsCommands(&_cli);   // Task 2 bit editor + de Bruijn forcer
-    createWatchCommands(&_cli);    // Task 3/5 blue-team dashboard + fingerprints
-    createModemCommands(&_cli);    // Task 4 audio FSK modem
+    createTuneCommands(&_cli); // tunables (gated on Developer Mode)
+    createPatchCommands(&_cli); // variant tables (same gate)
+    createDevFlashCommands(&_cli); // app-only OTA upload (same gate)
+    createRfBitsCommands(&_cli); // bit editor + de Bruijn forcer
+    createWatchCommands(&_cli); // blue-team dashboard + fingerprints
+    createModemCommands(&_cli); // audio FSK modem
 
 #ifdef USB_as_HID
     createBadUsbCommands(&_cli);

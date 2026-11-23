@@ -1,5 +1,5 @@
 #include "mitm_menu.h"
-#include "core/dev/tunables.h" // task 1: mitm.fallback_delay_ms
+#include "core/dev/tunables.h" // mitm.fallback_delay_ms
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/sd_functions.h"
@@ -357,7 +357,7 @@ bool mitmPayloadWriteExample(const String &path, bool overwrite, String *error) 
 }
 
 // Two payload files, one per format - there are no other payload types any
-// more (no dns.txt / redirect.txt / bare .html payloads).
+ // more (no dns.txt / redirect.txt / bare.html payloads).
 int mitmPayloadWriteAllExamples(bool overwrite) {
     String err;
     int written = 0;
@@ -487,14 +487,14 @@ static void mitmTeardown() {
 // command is a thin front end for a binding the JavaScript API already has, so
 // the same attack can be written here or in a script:
 //
-//   page <match> <file>              httpInterceptor.addInjection()
-//   redirect <match> <url>           httpInterceptor.addRedirect()
-//   dns <name|*> <ip>                dnsSpoof.addRule() / startAll()
-//   target all|<ip>                  arpSpoof.start() for each host
-//   fallback dns <ip> [secs]         ... when no HTTP request landed
-//   fallback redirect <url> [secs]   ... the same, with a 302 instead
-//   info                             log SSID/channel/board IP/gateway MAC
-//   probe all|<ip>                   ARP-resolve the targets and log them
+ // page <match> <file> httpInterceptor.addInjection()
+ // redirect <match> <url> httpInterceptor.addRedirect()
+ // dns <name|*> <ip> dnsSpoof.addRule() / startAll()
+ // target all|<ip> arpSpoof.start() for each host
+ // fallback dns <ip> [secs]... when no HTTP request landed
+ // fallback redirect <url> [secs]... the same, with a 302 instead
+ // info log SSID/channel/board IP/gateway MAC
+ // probe all|<ip> ARP-resolve the targets and log them
 //
 // `info` and `probe` only read: they never poison a host or change a rule, so a
 // payload can describe the network it landed on and still run the same attack.
@@ -755,7 +755,7 @@ MitmScriptResult mitmPayloadLoadScript(const String &path) {
                     // station is still associating).
                     if (mitmResolveSpecIp(value, ip)) stored = ip;
                 }
-                // No time on the line: the task 1 tunable decides how long to wait.
+ // No time on the line: the tunable decides how long to wait.
                 uint32_t after =
                     mitmParseSeconds(secs, (uint32_t)tuneGetByName("mitm.fallback_delay_ms", nullptr));
                 res.fallbackSet = true;
@@ -1179,9 +1179,9 @@ static const char *mitmAuthName(wifi_auth_mode_t mode) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Live activity log
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The run screen is a "what is it doing right now" feed, not a counter table:
 // the old script printed numbers and a failed run looked exactly like one that
 // was never reached. Every line is also mirrored to Serial, so the same feed is
@@ -1598,14 +1598,14 @@ static String mitmRunCore(const String &path, uint32_t durationMs, bool draw) {
     mitmRunStart = millis();
     mitmLogBegin(path);
 
-    // ---- ucmitm: no password, no station link, an evil twin instead ----
+ // --- ucmitm: no password, no station link, an evil twin instead ----
     if (mitmUcEnabled() || r.uc) {
         // The pick is optional: the network the board is already on is the
         // obvious target, so fill an empty pick from the station instead of
         // refusing to start a run on the network it is associated with.
         mitmUcEnsureNetwork();
         if (!mitmUcNetworkOk() && draw) {
-            // An .ucmitm payload is the one case that needs no station link, so
+ // An.ucmitm payload is the one case that needs no station link, so
             // it is also the one that can be started before anything is picked.
             // Failing here was a dead end: the run screen just said "pick a
             // network for ucmitm first" and went back, with the row that fixes
@@ -2109,8 +2109,8 @@ static void mitmPickPayload() {
     }
     mitmEnsurePayloadDirs();
     // checkExt() compares bare extensions, a '|' separates a list. Only payload
-    // files are offered: .mitm connected, .ucmitm while ucmitm is on. Pages
-    // (.html) and the old .txt payloads are not payloads any more.
+ // files are offered:.mitm connected,.ucmitm while ucmitm is on. Pages
+ // (.html) and the old.txt payloads are not payloads any more.
     const char *filter = mitmUcEnabled() ? MITM_UC_PAYLOAD_FILTER : MITM_PAYLOAD_FILTER;
     String path = loopSD(*fs, true, filter, MITM_PAYLOAD_DIR);
     if (path.length() == 0 || path == "\x1B") return;

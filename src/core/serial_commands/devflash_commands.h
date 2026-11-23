@@ -3,7 +3,7 @@
 
 #include "core/serial_commands/cli.h"
 
-// Developer-only firmware upload (task 1, phase 4): devflash begin|chunk|end|abort.
+ // Developer-only firmware upload: devflash begin|chunk|end|abort.
 void createDevFlashCommands(SimpleCLI *cli);
 
 #endif

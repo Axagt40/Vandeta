@@ -6,6 +6,7 @@
 #include "core/usb_debug/usbdebug.h"
 #include "core/display.h" // activeMenuOptions()
 #include "core/utils.h"    // getOptionsJSON()
+#include "core/packet_view.h" // pktPcap* - live PCAP over USB
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
@@ -44,9 +45,9 @@ static String joinArgs(cmd *c, int from = 0) {
     return out;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // usbdebug <on|off|status|dev on|dev off|proto text|proto binary|reset>
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t usbDebugCallback(cmd *c) {
     Command cmd(c);
     String action = cmd.getArgument(0).getValue();
@@ -119,9 +120,9 @@ static uint32_t usbDebugCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // cd / pwd
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t cdCallback(cmd *c) {
     if (!requireDebug()) return false;
     Command cmd(c);
@@ -142,9 +143,9 @@ static uint32_t pwdCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // queue / batch
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t queueCallback(cmd *c) {
     if (!requireDebug()) return false;
     String line = joinArgs(c);
@@ -190,9 +191,9 @@ static uint32_t batchCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // history / complete
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t historyCallback(cmd *c) {
     if (!requireDebug()) return false;
     Command cmd(c);
@@ -218,9 +219,9 @@ static uint32_t completeCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // hotreload / liveupdate
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t hotReloadCallback(cmd *c) {
     if (!requireDebug()) return false;
     Command cmd(c);
@@ -273,9 +274,9 @@ static uint32_t liveUpdateCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // errors / log
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t errorsCallback(cmd *c) {
     if (!requireDebug()) return false;
     Command cmd(c);
@@ -315,9 +316,9 @@ static uint32_t logCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // proc / sys
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint32_t procCallback(cmd *c) {
     if (!requireDebug()) return false;
 
@@ -383,9 +384,9 @@ static uint32_t sysCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // mem - memory monitoring / reporting
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // One place that answers "is there enough RAM for the next radio?" without a
 // debugger. Internal DRAM (not PSRAM) is the scarce resource on this board.
 // Wi-Fi is gated by the largest contiguous internal/DMA block alone; BLE needs
@@ -444,9 +445,57 @@ static uint32_t protoCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
+// pcap <start [channel]|stop|status> - live 802.11 capture out of the framed port
+//
+ // The on-screen Packet Monitor exports a.pcap to the card once the capture is
+// over. This is the same capture, streamed: while it runs, every frame leaves
+// the device as a framed record (FR_PCAP_DATA) instead of being written to a
+// file, so `usb_debug.py pcap -o cap.pcap` can pipe the radio straight into
+// Wireshark. The data path needs the binary protocol; in text mode the verb
+// still starts and stops the capture so it can be driven by hand.
+ // --------------------------------------------------------------------------
+static uint32_t pcapCallback(cmd *c) {
+    if (!requireDebug()) return false;
+    Command cmd(c);
+    String action = cmd.getArgument(0).getValue();
+    action.trim();
+    action.toLowerCase();
+
+    if (action == "start") {
+        String chs = cmd.getArgument(1).getValue();
+        chs.trim();
+        int ch = chs.length() ? chs.toInt() : 0;
+        if (ch < 0 || ch > 14) {
+            serialDevice->println("pcap: channel must be 1-14");
+            return false;
+        }
+        if (!pktPcapStart((uint8_t)ch)) {
+            serialDevice->println("pcap: WiFi bring-up failed (see the [PktMon] line above)");
+            return false;
+        }
+        serialDevice->println("pcap: capturing on channel " + String(ch ? ch : 1) + ", snap " + String(PKT_PCAP_SNAP) + " B");
+        serialDevice->println("pcap: records go out as frames - host: usb_debug.py pcap -o cap.pcap");
+        return true;
+    }
+    if (action == "stop") {
+        uint32_t seen = pktPcapSeen();
+        pktPcapStop();
+        serialDevice->println("pcap: stopped, " + String(seen) + " frame(s) captured");
+        return true;
+    }
+    serialDevice->println(
+        String("pcap: ") + (pktPcapStreaming() ? "ON" : "OFF") + ", seen=" + String(pktPcapSeen()) + "\n" +
+        "pcap start [channel] - bring WiFi up in promiscuous mode and stream frames\n" +
+        "pcap stop            - stop the capture and release the driver\n" +
+        "pcap status          - this line"
+    );
+    return true;
+}
+
+ // --------------------------------------------------------------------------
 // ui - real-time device control: drive the UI and read back where you are
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // This replaces the old blind loop of `nav` + `option`, whose feedback was
 // unreliable: `nav` dumped the options immediately after injecting a keypress,
 // i.e. before the main loop had processed it, so the readback was the screen you
@@ -458,7 +507,7 @@ static uint32_t protoCallback(cmd *c) {
 // Options layer, so it is inert while the setting is off, and none of it needs a
 // reboot between commands - the port is opened once and keys are pulsed live.
 // Read the menu that is actually on screen, not the global `options` vector: many
-// menus (Config, WiFi, QR code, BLE, ...) build a LOCAL vector that shadows the
+ // menus (Config, WiFi, QR code, BLE,...) build a LOCAL vector that shadows the
 // global, and loopOptions publishes whichever one it is rendering via
 // activeMenuOptions(). Reading the global here was why `ui`/`move`/`press`
 // reported a stale or empty screen.
@@ -576,7 +625,7 @@ static bool injectMoveKey(volatile bool *flag) {
     return settleUi();
 }
 
-// --- live screen watcher ---------------------------------------------------
+ // -- live screen watcher ---------------------------------------------------
 // `ui watch on` makes the firmware push the screen to the console whenever it
 // changes, so a host gets instant feedback while the menus are driven by the
 // device's own buttons or by `ui` - no polling, no reboot. Driven from
@@ -717,9 +766,9 @@ static uint32_t uiCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // move <direction> / press <key>
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The simple, human-and-AI friendly face of `ui`. `move up` changes the
 // highlight, `press ok` commits it, and each command prints where the UI is now
 // (menu title + every option with the highlighted row marked) so a serial
@@ -775,9 +824,9 @@ static uint32_t pressCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// file <read|write|list|delete|stat> ...
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
+ // file <read|write|list|delete|stat>...
+ // --------------------------------------------------------------------------
 // A small, predictable file API for a serial terminal: paths resolve against the
 // debug working directory, relative names are accepted, and every operation says
 // what it did. It wraps the same filesystem helpers the stock commands use.
@@ -909,9 +958,9 @@ static uint32_t fileCallback(cmd *c) {
     return false;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // livepatch <apply|reload|list|status>
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // This board has a single factory app partition, so a running firmware image
 // cannot be patched from RAM. What CAN be changed live is the JavaScript layer,
 // which is what scripts and modules are. `livepatch apply` writes a module under
@@ -1025,9 +1074,9 @@ static uint32_t livepatchCallback(cmd *c) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // liveboot <enable|disable|status>
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Reuses Bruce's existing startup-app mechanism rather than adding a second boot
 // path: enabling liveboot selects the "JS Interpreter" startup app and points it
 // at the script, so the same code that already runs app-at-boot runs this.
@@ -1113,6 +1162,10 @@ void createDebugCommands(SimpleCLI *cli) {
 
     Command proto = cli->addCommand("proto", protoCallback);
     proto.addPosArg("mode", "");
+
+    Command pcap = cli->addCommand("pcap", pcapCallback);
+    pcap.addPosArg("action", "status");
+    pcap.addPosArg("channel", "");
 
     Command ui = cli->addCommand("ui,screen,where,uiinfo", uiCallback);
     ui.addPosArg("action", "dump");

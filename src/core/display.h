@@ -174,7 +174,7 @@ int loopOptionsImpl(
     bool interpreter = false
 );
 
-// --- Task 06: navigation breadcrumb -------------------------------------------
+ // --: navigation breadcrumb -------------------------------------------
 // A fixed-size (no per-menu heap growth) stack of the titles of the menus that
 // are currently open, deepest last. loopOptions() pushes on entry and pops on
 // exit; drawSubmenu() renders it as the "A > B > C" breadcrumb. Nav history and
@@ -255,6 +255,12 @@ void drawWireguardStatus(int x, int y);
 void progressHandler(int progress, size_t total, const String &message = "Running, Wait");
 
 bool __attribute__((weak)) isCharging();
+// Enable/disable charging at the charger, keeping its target voltage. Boards
+// with a programmable charger override this in their interface.cpp.
+bool __attribute__((weak)) setChargeEnabled(bool on);
+bool __attribute__((weak)) isChargeEnabled();
+bool __attribute__((weak)) chargerIsCharging();
+bool __attribute__((weak)) chargerVbusPresent();
 
 void drawBatteryStatus(uint8_t bat);
 

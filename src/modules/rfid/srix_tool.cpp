@@ -663,7 +663,7 @@ void SRIXTool::load_file() {
         return;
     }
 
-    // List all .srix files in the directory
+ // List all.srix files in the directory
     File dir = (*fs).open("/BruceRFID/SRIX");
     if (!dir || !dir.isDirectory()) {
         displayError("Cannot open SRIX folder!");
@@ -1070,7 +1070,7 @@ String SRIXTool::save_file_headless(const String &filename) {
     // Handle existing file
     if ((*fs).exists(filepath)) {
         int i = 1;
-        String base = filepath.substring(0, filepath.length() - 5); // Remove .srix
+        String base = filepath.substring(0, filepath.length() - 5); // Remove.srix
         while ((*fs).exists(base + "_" + String(i) + ".srix")) i++;
         filepath = base + "_" + String(i) + ".srix";
     }

@@ -4,13 +4,27 @@
 #include "rf_utils.h"
 #include "structs.h"
 
-// map(i, 0, count - 1, ...) is only valid for two or more samples: with a single
+ // map(i, 0, count - 1,...) is only valid for two or more samples: with a single
 // sample the input range collapses to 0 and Arduino's map() logs an error and
 // returns -1, which used to draw a line at x=-1 on every capture (and made the
 // spectrum look broken). Plot that one sample in the middle of the screen.
 static int spectrum_x(size_t i, size_t count, int width) {
     if (count < 2) return width / 2;
     return (int)map((long)i, 0L, (long)(count - 1), 0L, (long)(width - 1));
+}
+
+// CC1101 RSSI -> bar height, clamped to the panel. Arduino's map() extrapolates:
+// a quiet band reads below -95 dBm, which produced a NEGATIVE height, and a
+// fillRect with a negative height draws NOTHING - so the range spectrum looked
+// completely dead while the radio was fine. The chip's own RSSI range is about
+ // 110..-20 dBm. Clamping also stops a hot bin running off the top of the screen.
+#define SPECTRUM_RSSI_FLOOR (-110)
+#define SPECTRUM_RSSI_CEIL (-20)
+
+static int spectrum_bar_height(int rssi, int maxBar) {
+    if (rssi <= SPECTRUM_RSSI_FLOOR) return 0;
+    if (rssi >= SPECTRUM_RSSI_CEIL) return maxBar;
+    return (rssi - SPECTRUM_RSSI_FLOOR) * maxBar / (SPECTRUM_RSSI_CEIL - SPECTRUM_RSSI_FLOOR);
 }
 
 static bool spectrum_rmt_rx_done_callback(
@@ -208,7 +222,8 @@ void rf_CC1101_rssi() {
     std::vector<int> bar_size(freq_count, 0);
     int max_bar_size = tftHeight - 20 /*bottom margin*/ - 20 /*top margin*/;
     bool redraw = true;
-    const int min_value = map(-70, -95, -20, 0, max_bar_size);
+    // A bar is worth naming once it clears roughly the old -95 dBm floor.
+    const int min_value = max_bar_size / 6;
     while (1) {
         if (redraw) {
             redraw = false;
@@ -285,13 +300,16 @@ void rf_CC1101_rssi() {
 
             int space = tftWidth / range;
             int max_idx = 0;
+            int sweepMin = 999, sweepMax = -127;
             for (int i = 0; i < range; i++) {
                 if (EscPress || SelPress) break;
                 setMHZ(subghz_frequency_list[range_limits[bruceConfigPins.rfScanRange][0] + i]);
                 vTaskDelay(pdMS_TO_TICKS(5));
                 int rssi = rfGetRssi();
                 tft.drawPixel(0, 0, 0); // To make sure CC1101 shared with TFT works properly
-                int size = map(rssi, -95, -20, 0, max_bar_size);
+                if (rssi < sweepMin) sweepMin = rssi;
+                if (rssi > sweepMax) sweepMax = rssi;
+                int size = spectrum_bar_height(rssi, max_bar_size);
                 if (size > bar_size[i]) bar_size[i] = size;
                 else bar_size[i] = bar_size[i] - (bar_size[i] - size) / 2; // slow down decrease
                 tft.fillRect(
@@ -299,6 +317,12 @@ void rf_CC1101_rssi() {
                 );
                 tft.fillRect(i * space, 20, space, max_bar_size - bar_size[i], bruceConfig.bgColor);
                 if (bar_size[i] > bar_size[max_idx] && bar_size[i] > min_value) max_idx = i;
+            }
+            // With Developer Mode on, one line per sweep says what the radio
+            // actually heard: a max that never moves off the noise floor means a
+            // receive problem, a healthy max with no bars means a drawing one.
+            if (bruceConfig.usbDebug && sweepMax > -127) {
+                Serial.printf("[spectrum] %d bins, rssi min %d max %d dBm\n", range, sweepMin, sweepMax);
             }
             if (bar_size[max_idx] > min_value) {
                 char buf[7];

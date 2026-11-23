@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-// Task 2: sub-GHz bit-level editor and de Bruijn forcer.
+ // sub-GHz bit-level editor and de Bruijn forcer.
 //
 // A capture is held as a bit string, not as RfCodes, because that is what the
 // edit verbs operate on: flip one bit, drop the preamble, stretch the symbol

@@ -26,7 +26,7 @@ static uint32_t wififpCallback(cmd *c) {
     return true;
 }
 
-// Task 3, BLE half: `blecadence [secs]`. Same analysis the dashboard page
+ // BLE half: `blecadence [secs]`. Same analysis the dashboard page
 // shows - one payload, many rotating addresses, and how fast they rotate.
 static uint32_t blecadenceCallback(cmd *c) {
     Command cmd(c);
@@ -38,7 +38,7 @@ static uint32_t blecadenceCallback(cmd *c) {
     return true;
 }
 
-// Task 5, 802.1X half: `eapolid [secs]` harvests EAPOL-Start frames and clear
+ // 802.1X half: `eapolid [secs]` harvests EAPOL-Start frames and clear
 // EAP Response/Identity fields (outer identity + requested method).
 static uint32_t eapolidCallback(cmd *c) {
     Command cmd(c);

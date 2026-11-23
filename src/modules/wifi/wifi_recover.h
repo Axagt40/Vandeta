@@ -1,4 +1,4 @@
-// --- wifi_recover.h ---
+ // -- wifi_recover.h ---
 #ifndef WIFI_RECOVER_H
 #define WIFI_RECOVER_H
 #ifndef LITE_VERSION

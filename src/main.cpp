@@ -5,6 +5,7 @@
 
 #include "core/bus_HAL.h"
 #include "core/powerSave.h"
+#include "core/settings.h" // chargeLimitTick()
 #include "core/ram_profile.h"
 #include "core/serial_commands/cli.h"
 #include "core/usb_debug/usbdebug.h"
@@ -47,6 +48,7 @@ volatile bool UpPress = false;
 volatile bool DownPress = false;
 volatile bool SelPress = false;
 volatile bool EscPress = false;
+volatile bool CancelRequested = false;
 volatile bool AnyKeyPress = false;
 volatile bool NextPagePress = false;
 volatile bool PrevPagePress = false;
@@ -102,6 +104,7 @@ void __attribute__((weak)) taskInputHandler(void *parameter) {
             UpPress = false;
             DownPress = false;
             SelPress = false;
+            if (EscPress) CancelRequested = true;
             EscPress = false;
             AnyKeyPress = false;
             SerialCmdPress = false;
@@ -303,7 +306,7 @@ void boot_screen() {
 }
 
 #if !defined(LITE_VERSION)
-// --- Splash art -----------------------------------------------------------
+ // -- Splash art -----------------------------------------------------------
 // The crown is the same 192x126 mask the old splash drew, but painted as one
 // colour per screen column (pink at the left rim, purple at the right) and
 // scaled to the room between the title band and the loading bar.
@@ -716,12 +719,12 @@ void setup() {
         );
     }
 #endif
-    //  start a task to handle serial commands while the webui is running
+ // start a task to handle serial commands while the webui is running
     startSerialCommandsHandlerTask(true);
     // Developer Options: prints the boot banner and installs the log hook when the
     // persisted setting is on. Always starts in text protocol mode (safety).
     UsbDebug::begin();
-    // Task 1, phase 3: allocate the IRAM overlay and run the journal's boot
+ // allocate the IRAM overlay and run the journal's boot
     // check when Developer Mode is on. Idempotent (config load already did it).
     vndPatchInit();
 
@@ -739,6 +742,10 @@ void setup() {
  **********************************************************************/
 #if defined(HAS_SCREEN)
 void loop() {
+    // Keep the configured charge target on the BQ25896 while the board idles at
+    // a menu. VBUS re-insertion reloads the chip's defaults, so applying the
+    // limit only when it is changed loses it on the next replug.
+    chargeLimitTick();
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
     if (interpreter_state > 0) {
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -770,6 +777,7 @@ void loop() {
 #else
 
 void loop() {
+    chargeLimitTick();
     tft.setLogging();
     Serial.println(
         "\n"

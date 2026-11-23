@@ -3,7 +3,7 @@
 
 #include <SimpleCLI.h>
 
-// Developer-only console surface for the task 1 tunables table.
+ // Developer-only console surface for the tunables table.
 //
 // The commands are always registered (so the parser stays one list), but every
 // callback answers "ERR: developer mode off" and nothing else while Developer

@@ -9,8 +9,8 @@
 #include <globals.h>
 #include <math.h>
 
-// ---------------------------------------------------------------------------
-// Task 2.1 - RF field-strength meter
+ // --------------------------------------------------------------------------
+ // RF field-strength meter
 //
 // The Frequency Analyzer answers "what frequency is that?" and then forgets it.
 // This page answers the other question: "which way is it?" It sweeps once,
@@ -20,7 +20,7 @@
 // Relative readings only. A CC1101 RSSI moves with temperature, antenna and the
 // body holding the board, so the screen shows the raw dBm next to a 0-100 level
 // and never claims a distance or a power.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define FM_SAMPLE_MS 40  // 25 Hz: fast enough that a step registers, slower than the radio's settle
 #define FM_LOST_MS 1500  // quiet this long = the transmitter stopped, go looking again
@@ -221,7 +221,7 @@ void rf_field_meter() {
 
         // Audible proximity cue: the closer, the faster. Below the noise floor
         // the meter stays silent, so an empty room does not tick all the way.
-        const uint32_t interval = (uint32_t)(1000 - level * 8); // 1000 ms quiet .. 200 ms loud
+        const uint32_t interval = (uint32_t)(1000 - level * 8); // 1000 ms quiet.. 200 ms loud
         if (level >= 5 && rssi >= noise + 6 && millis() - lastBeep >= interval) {
             lastBeep = millis();
         }

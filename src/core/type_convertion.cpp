@@ -71,7 +71,7 @@ uint8_t hexCharToDecimal(char c) {
     return 0;
 }
 
-// converts a Hex string like "11 22 AE FF"  to decimal
+ // converts a Hex string like "11 22 AE FF" to decimal
 uint32_t hexStringToDecimal(const char *hexString) {
     uint32_t decimal = 0;
     int length = strlen(hexString);

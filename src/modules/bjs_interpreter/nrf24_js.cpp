@@ -4,13 +4,13 @@
 #include "modules/NRF24/nrf_capture.h"
 #include "modules/NRF24/nrf_common.h"
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // One throwaway capture buffer for every binding in this file, allocated from
 // PSRAM on first use. Five function-local `NrfCapturedPacket pkts[128]` arrays
-// used to sit in .bss here: 25 KB of internal DRAM that Wi-Fi and BLE needed,
+ // used to sit in.bss here: 25 KB of internal DRAM that Wi-Fi and BLE needed,
 // and the reason their bring-up failed with ESP_ERR_NO_MEM on this board.
 static NrfCapturedPacket *nrfJsScratch() {
     static NrfCapturedPacket *buf = nullptr;
@@ -55,7 +55,7 @@ static int nrfJsExtractBytes(JSContext *ctx, JSValue val, uint8_t *out, int maxL
         if (JS_ToInt32(ctx, &len, JS_GetPropertyStr(ctx, val, "length")) != 0 || len <= 0) return 0;
 
         // An array of numbers is a raw byte array: read every element. Treating
-        // element 0 as a hex string would turn [0xAA, ...] into the text "170"
+ // element 0 as a hex string would turn [0xAA,...] into the text "170"
         // and parse a single byte out of it (observed as len=1).
         // JS_GetPropertyUint32() allocates, so nothing here may hold a JSValue
         // across it - read each element inline, as ble_js does.
@@ -150,7 +150,7 @@ static int nrfJsSignalToPackets(
     return count;
 }
 
-// Build [{channel,freq,len,timestamp,data}, ...]. Pin everything: the loop
+ // Build [{channel,freq,len,timestamp,data},...]. Pin everything: the loop
 // allocates per packet, which can compact the heap (see the GC discovery note).
 static JSValue nrfJsBuildCaptureArray(JSContext *ctx, const NrfCapturedPacket *pkts, int count) {
     JSGCRef arr_ref;
@@ -194,12 +194,12 @@ static bool nrfJsEnsureReady(uint8_t channel = 76) {
 // Hop mode is remembered here and consumed by captureRaw().
 static bool nrfJsHopMode = false;
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Basic functions (stock + aliases)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_nrf24Begin(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.begin(channel?)  /  nrf24.init(channel?)
+ // usage: nrf24.begin(channel?) / nrf24.init(channel?)
     int channel = 76; // default
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) JS_ToInt32(ctx, &channel, argv[0]);
 
@@ -333,7 +333,7 @@ JSValue native_nrf24SetDataRate(JSContext *ctx, JSValue *this_val, int argc, JSV
 }
 
 JSValue native_nrf24SetPowerLevel(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.setPowerLevel(level) 0=MIN .. 3=MAX
+ // usage: nrf24.setPowerLevel(level) 0=MIN.. 3=MAX
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) {
         int level = 3;
         JS_ToInt32(ctx, &level, argv[0]);
@@ -345,7 +345,7 @@ JSValue native_nrf24SetPowerLevel(JSContext *ctx, JSValue *this_val, int argc, J
 }
 
 JSValue native_nrf24SetAddress(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.setAddress("010A0B0C0D")  (3..5 bytes)
+ // usage: nrf24.setAddress("010A0B0C0D") (3..5 bytes)
     if (argc > 0 && JS_IsString(ctx, argv[0])) {
         String s = js_tocstring_copy(ctx, argv[0]);
         uint8_t addr[5] = {0};
@@ -383,9 +383,9 @@ JSValue native_nrf24Read(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
     return JS_NewString(ctx, hex);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Advanced (pseudo-promiscuous) functions
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_nrf24SetPromiscuousMode(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: nrf24.setPromiscuousMode(enable)
@@ -402,7 +402,7 @@ JSValue native_nrf24SetFrequencyHopMode(JSContext *ctx, JSValue *this_val, int a
 }
 
 JSValue native_nrf24ScanAllChannels(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.scanAllChannels() -> [{channel, freq, level}, ...] (level > 0 only)
+ // usage: nrf24.scanAllChannels() -> [{channel, freq, level},...] (level > 0 only)
     if (!nrfJsEnsureReady(nrfCaptureGetChannel())) return JS_NewArray(ctx, 0);
 
     int dwell = 2;
@@ -439,7 +439,7 @@ JSValue native_nrf24ScanAllChannels(JSContext *ctx, JSValue *this_val, int argc,
 }
 
 JSValue native_nrf24CaptureRaw(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.captureRaw(durationMs) -> [{channel,freq,len,timestamp,data}, ...]
+ // usage: nrf24.captureRaw(durationMs) -> [{channel,freq,len,timestamp,data},...]
     if (!nrfJsEnsureReady(nrfCaptureGetChannel())) return JS_NewArray(ctx, 0);
     int ms = 1000;
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) JS_ToInt32(ctx, &ms, argv[0]);
@@ -507,7 +507,7 @@ JSValue native_nrf24SaveSignal(JSContext *ctx, JSValue *this_val, int argc, JSVa
 }
 
 JSValue native_nrf24LoadSignal(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.loadSignal(name) -> [{channel,freq,len,timestamp,data}, ...]
+ // usage: nrf24.loadSignal(name) -> [{channel,freq,len,timestamp,data},...]
     if (argc < 1) return JS_NewArray(ctx, 0);
     String name = js_tocstring_copy(ctx, argv[0]);
     NrfCapturedPacket *pkts = nrfJsScratch();
@@ -546,7 +546,7 @@ JSValue native_nrf24SetFrequencyRange(JSContext *ctx, JSValue *this_val, int arg
 
 JSValue native_nrf24DetectMultiFreqSignals(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: nrf24.detectMultiFreqSignals(durationMs?) ->
-    //   { channels:[...], freqs:[...], pairs:<n>, multiFreq:<bool> }
+ // { channels:[...], freqs:[...], pairs:<n>, multiFreq:<bool> }
     if (!nrfJsEnsureReady(nrfCaptureGetChannel())) {
         return JS_ThrowOutOfMemory(ctx);
     }
@@ -645,7 +645,7 @@ JSValue native_nrf24CaptureChannels(JSContext *ctx, JSValue *this_val, int argc,
 }
 
 JSValue native_nrf24SetProfile(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: nrf24.setProfile(indexOrName)  -1 = generic noise-address RX
+ // usage: nrf24.setProfile(indexOrName) -1 = generic noise-address RX
     if (!nrfJsEnsureReady(nrfCaptureGetChannel())) return JS_NewBool(false);
     int idx = NRF_PROFILE_GENERIC;
     if (argc > 0 && JS_IsString(ctx, argv[0])) {

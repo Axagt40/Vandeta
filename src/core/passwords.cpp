@@ -123,9 +123,9 @@ String readDecryptedFile(FS &fs, String filepath) {
         // cypertextDataDec += decimal;
         // cypertextDataDec_index += 1;
 
-        // temp[0] = cypertextData[i];        // First hex nibble
-        // temp[1] = cypertextData[i + 1];    // Second hex nibble
-        // temp[2] = '\0';                // Null-terminate the string
+ // temp[0] = cypertextData[i]; // First hex nibble
+ // temp[1] = cypertextData[i + 1]; // Second hex nibble
+ // temp[2] = '\0'; // Null-terminate the string
 
         // Convert the hex pair to a byte (char)
         // char decimal = (char) strtol(temp, NULL, 16);

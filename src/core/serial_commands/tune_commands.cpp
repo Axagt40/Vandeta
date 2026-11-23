@@ -3,7 +3,7 @@
 #include "core/dev/tunables.h"
 #include <globals.h>
 
-// Task 1, phase 1: the `tune` verbs.
+ // the `tune` verbs.
 //
 // One command with a `mode` argument, exactly like `mitm` - this CLI matches
 // whole command words, so registering "tune/list" and friends only produced

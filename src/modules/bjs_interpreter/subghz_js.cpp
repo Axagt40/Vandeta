@@ -11,7 +11,7 @@ static bool _txSessionActive = false;
 static int _txPin = -1;
 
 JSValue native_subghzTransmitFile(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: subghzTransmitFile(filename : string, hideDefaultUI : boolean);
+ // usage: subghzTransmitFile(filename: string, hideDefaultUI: boolean);
     // returns: bool==true on success, false on any error
 
     const char *filename = NULL;
@@ -30,7 +30,7 @@ JSValue native_subghzTransmitFile(JSContext *ctx, JSValue *this_val, int argc, J
 }
 
 JSValue native_subghzTransmit(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: subghzTransmit(data : string, frequency : int, te : int, count : int);
+ // usage: subghzTransmit(data: string, frequency: int, te: int, count: int);
     // returns: bool==true on success, false on any error
     const char *data = NULL;
     JSCStringBuf data_buf;
@@ -69,7 +69,7 @@ JSValue native_subghzTransmit(JSContext *ctx, JSValue *this_val, int argc, JSVal
 
 JSValue native_subghzRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: subghzRead();
-    // usage: subghzRead(timeout_in_seconds : number);
+ // usage: subghzRead(timeout_in_seconds: number);
     // returns a string of the generated sub file, empty string on timeout or other errors
     String r = "";
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) {
@@ -108,13 +108,13 @@ JSValue native_subghzSetFrequency(JSContext *ctx, JSValue *this_val, int argc, J
 // Raw pulse TX API — allows JS brute-force apps to send arbitrary pulse
 // sequences without per-code init/deinit overhead.
 //
-//   subghz.txSetup(freq_mhz)  — init CC1101 for TX at given frequency
-//   subghz.txPulses(array)    — send array of signed µs durations (+HIGH/−LOW)
-//   subghz.txEnd()            — deinit the RF module
+ // subghz.txSetup(freq_mhz) — init CC1101 for TX at given frequency
+ // subghz.txPulses(array) — send array of signed µs durations (+HIGH/−LOW)
+ // subghz.txEnd() — deinit the RF module
 // ============================================================================
 
 JSValue native_subghzTxSetup(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: subghz.txSetup(freq_mhz : number)
+ // usage: subghz.txSetup(freq_mhz: number)
     // returns: true on success, false on error
     float freq = 433.92f;
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) {
@@ -137,10 +137,10 @@ JSValue native_subghzTxSetup(JSContext *ctx, JSValue *this_val, int argc, JSValu
 }
 
 JSValue native_subghzTxPulses(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: subghz.txPulses(pulses : int[])
+ // usage: subghz.txPulses(pulses: int[])
     // pulses: array of signed integers in microseconds
-    //   positive value → set pin HIGH for that many µs
-    //   negative value → set pin LOW  for |value| µs
+ // positive value → set pin HIGH for that many µs
+ // negative value → set pin LOW for |value| µs
     // returns: true on success, false on error
     if (!_txSessionActive || _txPin < 0) { return JS_NewBool(false); }
     if (argc < 1) return JS_NewBool(false);
@@ -184,9 +184,9 @@ JSValue native_subghzTxEnd(JSContext *ctx, JSValue *this_val, int argc, JSValue 
 
 JSValue native_subghzScan(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: subghz.scan(startFreq?: float, stopFreq?: float, maxLoops?: int)
-    //   frequencies are in MHz, maxLoops -1 means keep scanning until a signal
-    //   is found
-    // returns: string with the captured .sub content, empty string on timeout
+ // frequencies are in MHz, maxLoops -1 means keep scanning until a signal
+ // is found
+ // returns: string with the captured.sub content, empty string on timeout
     float startFreq = 300.0f;
     float stopFreq = 928.0f;
     int maxLoops = 1;

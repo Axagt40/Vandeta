@@ -12,10 +12,10 @@ extern "C" {
 // that hands the image to the TV, the AP a TV can be put on, and the CASTV2
 // sender itself. Registered on the existing `wifi` object in mqjs_stdlib.c.
 
-// wifi.ssdp(type?, timeoutMs?) -> ["ip|friendlyName|http://ip:port/ctrl", ...]
+ // wifi.ssdp(type?, timeoutMs?) -> ["ip|friendlyName|http://ip:port/ctrl",...]
 JSValue native_wifiSsdp(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv);
 
-// wifi.mdnsCast(timeoutMs?) -> ["ip|8009|Friendly name", ...]
+ // wifi.mdnsCast(timeoutMs?) -> ["ip|8009|Friendly name",...]
 JSValue native_wifiMdnsCast(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv);
 
 // wifi.serveFile(path, port?) -> "http://ip:port/name" ("" on failure)

@@ -21,8 +21,22 @@ void setBrightnessMenu();
 void applyBatterySaver();
 
 void applyChargeLimit();
+/// Re-assert the configured charge limit while the board sits at a menu.
+///
+/// The BQ25896 drops back to its datasheet default (4.208 V) when VBUS is
+/// removed and re-applied, and its I2C watchdog can reload the defaults on its
+/// own. Applying the limit only when the setting changes therefore loses it on
+/// the next replug - which is exactly the "charging limit stopped working"
+/// report. Cheap to call from loop(): it touches I2C at most once every two
+/// seconds and writes only on a charge-state edge or every 30 s.
+void chargeLimitTick();
 
 int chargeLimitPercent();
+
+/// Board temperature in C - the ESP32-S3's own sensor. The T-Embed has no
+/// battery thermistor, and the pack sits against this chip, so this is the
+/// temperature Charging Optimization watches.
+float deviceTemperatureC();
 
 // Brightness the firmware will apply: bruceConfig.bright, capped while Battery
 // Saver is on. Lets the `battery` console verb report the setting rather than

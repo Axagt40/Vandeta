@@ -23,12 +23,12 @@
 // and the keystore format are ports of the Flipper Zero ecosystem. The
 // encrypted built-in keystore (decrypted at runtime as a fallback) mirrors how
 // Momentum ships its `keeloq_mfcodes` asset:
-//   - Flipper Zero firmware (KeeLoq + keeloq_common, SubGhz keystore):
-//       https://github.com/flipperdevices/flipperzero-firmware
-//       (lib/subghz/protocols/keeloq.c, lib/subghz/blocks/*)
-//   - Momentum firmware (extended manufacturer list / encrypted keystore):
-//       https://github.com/Next-Flip/Momentum-Firmware
-//       (applications/main/subghz/.../assets/keeloq_mfcodes)
+ // Flipper Zero firmware (KeeLoq + keeloq_common, SubGhz keystore):
+ // https://github.com/flipperdevices/flipperzero-firmware
+ // (lib/subghz/protocols/keeloq.c, lib/subghz/blocks/*)
+ // Momentum firmware (extended manufacturer list / encrypted keystore):
+ // https://github.com/Next-Flip/Momentum-Firmware
+ // (applications/main/subghz/.../assets/keeloq_mfcodes)
 // The learning-type ids below match that keystore's `type` column so a
 // `/mfcodes` exported from there works verbatim.
 

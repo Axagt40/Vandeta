@@ -26,13 +26,13 @@
 #endif
 
 // #include "modules/reverseShell/reverseShell.h"
-//  Developed by Fourier (github.com/9dl)
-//  Use BruceC2 to interact with the reverse shell server
-//  BruceC2: https://github.com/9dl/Bruce-C2
-//  To use BruceC2:
-//  1. Start Reverse Shell Mode in Bruce
-//  2. Start BruceC2 and wait.
-//  3. Visit 192.168.4.1 in your browser to access the web interface for shell executing.
+ // Developed by Fourier (github.com/9dl)
+ // Use BruceC2 to interact with the reverse shell server
+ // BruceC2: https://github.com/9dl/Bruce-C2
+ // To use BruceC2:
+ // 1. Start Reverse Shell Mode in Bruce
+ // 2. Start BruceC2 and wait.
+ // 3. Visit 192.168.4.1 in your browser to access the web interface for shell executing.
 
 // 32bit: https://github.com/9dl/Bruce-C2/releases/download/v1.0/BruceC2_windows_386.exe
 // 64bit: https://github.com/9dl/Bruce-C2/releases/download/v1.0/BruceC2_windows_amd64.exe
@@ -87,7 +87,7 @@ void WifiMenu::attacksMenu() {
                         EvilPortal();
                     }});
     atks.push_back({"NetCut", [=]() { netcutMenu(); }});
-    // atks.push_back({"ReverseShell", [=]()       { ReverseShell(); }});
+ // atks.push_back({"ReverseShell", [=]() { ReverseShell(); }});
 #ifndef LITE_VERSION
     atks.push_back({"Responder", responder});
     atks.push_back({"Brucegotchi", brucegotchi_start});

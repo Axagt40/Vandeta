@@ -16,14 +16,14 @@
 // Pwnagotchi-style state machine for Brucegotchi
 // ============================================================================
 // Phases mirror the real Pwnagotchi algorithm:
-//   RECON   → hop all channels to discover APs
-//   INTERACT→ process channels by AP density (deauth, wait for handshake)
-//   ADVERTISE→ pwngrid beacon spam + friend discovery
+ // RECON → hop all channels to discover APs
+ // INTERACT→ process channels by AP density (deauth, wait for handshake)
+ // ADVERTISE→ pwngrid beacon spam + friend discovery
 // ============================================================================
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Constants (tuned for ESP32-S3 — less powerful than RPi zero)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 #define BRUCE_RECON_HOP_MS 350           // ms per channel during recon hop
 #define BRUCE_RECON_DEAUTH_MS 300        // ms to send deauths on a channel
 #define BRUCE_HOP_RECON_MS 3500          // ms to wait on channel after deauth
@@ -35,9 +35,9 @@
 // Phase enum
 enum class BrucePhase : uint8_t { RECON, INTERACT, ADVERTISE };
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Old globals kept for compatibility
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 uint8_t state;
 uint8_t current_channel = 255;
 uint32_t last_mood_switch = 10001;
@@ -48,17 +48,17 @@ const uint8_t pri_wifi_channels_default[] = {1, 6, 11};
 const uint8_t *active_channels = pri_wifi_channels_default;
 uint8_t active_channels_size = sizeof(pri_wifi_channels_default) / sizeof(pri_wifi_channels_default[0]);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Forward declarations
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void advertise(uint8_t channel);
 void wakeUp();
 void toggle_all_channels();
 static uint64_t bruceMacToKey(const void *mac);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static uint64_t bruceMacToKey(const void *mac) {
     const uint8_t *u = (const uint8_t *)mac;
     uint64_t key = 0;
@@ -75,9 +75,9 @@ static int countBeaconsOnChannel(uint8_t channel) {
     return cnt;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // State machine context
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 struct BruceState {
     BrucePhase phase;
     uint32_t phaseStart;
@@ -95,9 +95,9 @@ static void reconPhase(BruceState &s);
 static void interactPhase(BruceState &s);
 static void advertisePhase(BruceState &s);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // toggle_all_channels — swap between 3-chan (1,6,11) and all 12
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void toggle_all_channels() {
     use_all_channels = !use_all_channels;
     if (use_all_channels) {
@@ -110,18 +110,18 @@ void toggle_all_channels() {
     current_channel = 255;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // brucegotchi_setup — init pwngrid + UI
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void brucegotchi_setup() {
     initPwngrid();
     initUi();
     state = 0; // STATE_INIT
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // wakeUp — startup animation across channels
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void wakeUp() {
     for (uint8_t i = 0; i < active_channels_size; i++) {
         ch = active_channels[i];
@@ -132,9 +132,9 @@ void wakeUp() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // advertise — send pwngrid beacon, check for errors
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void advertise(uint8_t channel) {
     uint32_t elapsed = millis() - last_mood_switch;
     if (elapsed > 2500) {
@@ -157,9 +157,9 @@ void advertise(uint8_t channel) {
 
 void set_pwnagotchi_exit(bool new_value) { pwnagotchi_exit = new_value; }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // RECON phase — hop all channels, build sorted AP list
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void reconPhase(BruceState &s) {
     uint8_t nCh = active_channels_size;
 
@@ -210,9 +210,9 @@ static void reconPhase(BruceState &s) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // INTERACT phase — per-channel deauth + handshake waiting
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void interactPhase(BruceState &s) {
     if (s.interactIdx < s.sortedChannels.size()) {
         uint8_t currentChan = s.sortedChannels[s.interactIdx];
@@ -289,9 +289,9 @@ static void interactPhase(BruceState &s) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // ADVERTISE phase — pwngrid beacon spam
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void advertisePhase(BruceState &s) {
     if (s.lastAdvertise == 0 || millis() - s.lastAdvertise >= BRUCE_ADVERTISE_INTERVAL_MS) {
         advertise(ch);
@@ -314,9 +314,9 @@ static void advertisePhase(BruceState &s) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // brucegotchi_start — main entry point
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void brucegotchi_start() {
     set_pwnagotchi_exit(false);
 
@@ -355,7 +355,7 @@ void brucegotchi_start() {
     TouchFooter();
 #endif
 
-    // --- State machine ---
+ // -- State machine ---
     BruceState s;
     s.phase = BrucePhase::RECON;
     s.phaseStart = millis();
@@ -374,10 +374,10 @@ void brucegotchi_start() {
     s.reconIdx = 0;
 
     while (true) {
-        // --- Global exit checks ---
+ // -- Global exit checks ---
         if (check(EscPress) || pwnagotchi_exit) break;
 
-        // --- Menu trigger ---
+ // -- Menu trigger ---
         if (check(SelPress)) {
             String channel_status = use_all_channels ? "All Ch: ON" : "All Ch: OFF";
             options = {
@@ -395,7 +395,7 @@ void brucegotchi_start() {
             s.lastAdvertise = 0;
         }
 
-        // --- Handshake celebration ---
+ // -- Handshake celebration ---
         if (num_HS > s.prevHS) {
             s.prevHS = num_HS;
             setMood(0, "(0__0)", "Got handshake!");
@@ -403,14 +403,14 @@ void brucegotchi_start() {
             vTaskDelay(800 / portTICK_PERIOD_MS);
         }
 
-        // --- Dispatch current phase ---
+ // -- Dispatch current phase ---
         switch (s.phase) {
             case BrucePhase::RECON: reconPhase(s); break;
             case BrucePhase::INTERACT: interactPhase(s); break;
             case BrucePhase::ADVERTISE: advertisePhase(s); break;
         }
 
-        // --- Periodic UI update ---
+ // -- Periodic UI update ---
         static unsigned long lastUiUpdate = 0;
         if (millis() - lastUiUpdate > 2000) {
             updateUi(true);

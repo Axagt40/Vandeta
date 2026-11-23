@@ -101,7 +101,7 @@ public:
     virtual int load() = 0;
     // Load + parse a dump file by path (shared by the GUI and the serial CLI so
     // their behavior never diverges). The base class provides a generic Bruce
-    // .rfid parser; drivers may override it for richer handling (e.g. MIFARE
+ //.rfid parser; drivers may override it for richer handling (e.g. MIFARE
     // Classic blocks/keys, NTAG version/signature/counters in ST25R3916).
     virtual int loadFromFile(const String &filepath);
     virtual int save(const String &filename) = 0;

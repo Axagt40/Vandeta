@@ -4,30 +4,30 @@
 // NRF24 raw signal capture, replay and analysis.
 //
 // This is the engine behind both the JavaScript bindings (nrf24.captureRaw,
-// nrf24.replayRaw, ...) and the NRF24 > Raw Capture menu, so the scripted and
+ // nrf24.replayRaw,...) and the NRF24 > Raw Capture menu, so the scripted and
 // on-device paths share one implementation.
 //
 // PSEUDO-PROMISCUOUS MODE (CRC off, auto-ack off, 2-byte "noise" addresses)
-//   The nRF24L01 hardware filters received packets by address, so it cannot be
-//   put in a true promiscuous mode. There is, however, a well-known receive
-//   configuration that makes the chip hand over packets addressed to somebody
-//   else: CRC off, auto-ack off, the address width set to the shortest value the
-//   chip accepts (2 bytes), and all six pipes loaded with the deliberately
-//   degenerate "noise" addresses (0x55/0xAA patterns). Those addresses confuse
-//   the address correlator into treating the RF preamble as the address, so a
-//   burst from a remote with an unknown address is delivered anyway. This is the
-//   exact configuration the Spectrum view uses to SEE a 2.4 GHz signal, and it
-//   is the only configuration under which an unknown remote can be read.
+ // The nRF24L01 hardware filters received packets by address, so it cannot be
+ // put in a true promiscuous mode. There is, however, a well-known receive
+ // configuration that makes the chip hand over packets addressed to somebody
+ // else: CRC off, auto-ack off, the address width set to the shortest value the
+ // chip accepts (2 bytes), and all six pipes loaded with the deliberately
+ // degenerate "noise" addresses (0x55/0xAA patterns). Those addresses confuse
+ // the address correlator into treating the RF preamble as the address, so a
+ // burst from a remote with an unknown address is delivered anyway. This is the
+ // exact configuration the Spectrum view uses to SEE a 2.4 GHz signal, and it
+ // is the only configuration under which an unknown remote can be read.
 //
-//   The older capture code used a 3-byte fixed address (E7 E7 E7). That still
-//   requires the first three address bytes to match, which is why a remote could
-//   be visible in Spectrum but never be captured. Do not go back to it:
-//     * 2-byte width + the six noise addresses -> any burst is received
-//     * CRC disabled        -> payloads with a bad CRC are delivered too
-//     * auto-ack is disabled   -> no ACK requirement
-//     * a fixed 32-byte payload keeps the FIFO readable for any length
-//   It is still not true promiscuous mode (the payload may include a few bits of
-//   preamble/address framing), so captures are treated as raw bytes to replay.
+ // The older capture code used a 3-byte fixed address (E7 E7 E7). That still
+ // requires the first three address bytes to match, which is why a remote could
+ // be visible in Spectrum but never be captured. Do not go back to it:
+ // * 2-byte width + the six noise addresses -> any burst is received
+ // * CRC disabled -> payloads with a bad CRC are delivered too
+ // * auto-ack is disabled -> no ACK requirement
+ // * a fixed 32-byte payload keeps the FIFO readable for any length
+ // It is still not true promiscuous mode (the payload may include a few bits of
+ // preamble/address framing), so captures are treated as raw bytes to replay.
 
 #include <Arduino.h>
 #include <functional>
@@ -75,9 +75,9 @@ struct NrfChannelActivity {
     uint8_t level; // 0..100, mapped from RPD (carrier detected) sampling
 };
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Known 2.4 GHz RGB / LED-controller profiles
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// A known on-air parameter set for the family of 2.4 GHz LED/RGB remotes that
 /// use a Nordic-clone (PL1167 / nRF24-compatible) radio. These remotes always
@@ -112,9 +112,9 @@ struct NrfSignalAnalysis {
     const char *kind = "unknown"; // "RGB", "PT2262", "EV1527", "repeated", "raw"
 };
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Module lifecycle
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Bring the NRF24 up (SPI) and apply a capture configuration.
 bool nrfCaptureInit(const NrfCaptureConfig &cfg);
@@ -143,9 +143,9 @@ bool nrfCaptureIsPromiscuous();
 /// Current data rate remembered by the module (kept for replay/profile apply).
 uint8_t nrfCaptureGetRate();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Capture
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Progress reported while a capture or a channel scan runs.
 struct NrfCaptureProgress {
@@ -197,9 +197,9 @@ int nrfFindStrongestChannels(
     uint8_t *out, int maxOut, uint32_t dwellMs = 8, const NrfCaptureProgressFn &progress = nullptr
 );
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Unknown-remote hunt
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Result of nrfCaptureHunt(): the on-air parameters of a remote whose protocol
 /// is NOT one of the known profiles. Everything a replay needs is here.
@@ -268,9 +268,9 @@ int nrfCaptureChannelSummary(uint8_t *channelsOut, uint8_t *countsOut, int maxOu
 /// (2 * maxPairs entries) and returns the number of pairs found.
 int nrfFilterMultiFreqChannels(uint8_t *channelsOut, int maxOut);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Replay
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Transmit one payload on one channel `repeat` times.
 bool nrfReplayRaw(const uint8_t *data, uint8_t len, uint8_t channel, uint8_t repeat, uint8_t rate);
@@ -278,9 +278,9 @@ bool nrfReplayRaw(const uint8_t *data, uint8_t len, uint8_t channel, uint8_t rep
 /// Transmit one payload on several channels (dual-frequency replay).
 bool nrfReplayMultiFreq(const uint8_t *data, uint8_t len, const uint8_t *channels, int channelCount, uint8_t repeat);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Channel scanning
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Sample the carrier-detect flag on every channel in [startCh, endCh] and map
 /// it to a 0..100 activity level. Returns the number of channels written.
@@ -293,9 +293,9 @@ int nrfScanChannelActivity(
 /// above `thresholdPct`, most active first.
 int nrfFindBusyChannels(uint8_t startCh, uint8_t endCh, uint32_t dwellMs, uint8_t thresholdPct, uint8_t *out, int maxOut);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Files
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Save a capture as a text signal profile. `/BruceNRF24/` is created on demand.
 bool nrfSaveSignal(const String &path, const NrfCapturedPacket *pkts, int count, const char *label);
@@ -307,9 +307,9 @@ int nrfLoadSignal(const String &path, NrfCapturedPacket *out, int maxOut, String
 /// Default folder for signal profiles.
 const char *nrfCaptureFolder();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Analysis / RGB helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Analyse one payload (protocol guess, repeat detection, bit statistics).
 NrfSignalAnalysis nrfAnalyzeSignal(const uint8_t *data, uint8_t len);
@@ -318,9 +318,9 @@ NrfSignalAnalysis nrfAnalyzeSignal(const uint8_t *data, uint8_t len);
 /// packets when two are present, otherwise the single busiest one.
 int nrfChooseReplayChannels(const NrfCapturedPacket *pkts, int count, uint8_t *channelsOut, int maxOut);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // On-device menus
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// NRF24 > Raw Capture: capture, list, save/load, replay and analyse.
 void nrfRawCaptureMenu();

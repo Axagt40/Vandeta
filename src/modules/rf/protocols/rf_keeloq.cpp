@@ -52,7 +52,7 @@ uint64_t keeloq_normal_learning(uint32_t data, const uint64_t key) {
     return ((uint64_t)k2 << 32) | k1;
 }
 
-// --- Manufacturer-specific learning schemes (ported from keeloq_common) ------
+ // -- Manufacturer-specific learning schemes (ported from keeloq_common) ------
 
 uint64_t keeloq_secure_learning(uint32_t data, uint32_t seed, const uint64_t key) {
     data &= 0x0FFFFFFF;
@@ -256,7 +256,7 @@ uint32_t keeloq_build_hop(const String &mf_name, uint8_t btn, uint32_t serial, u
 }
 
 #if RF_DEBUG
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // KeeLoq golden self-test (`subghz keeloqtest`).
 //
 // Cipher fidelity is already pinned by code-equivalence to the reference
@@ -270,7 +270,7 @@ uint32_t keeloq_build_hop(const String &mf_name, uint8_t btn, uint32_t serial, u
 // BOTH sides — matching the reference encoder (keeloq.c). The test also probes
 // the legacy `man = normal_learning(hop)` derivation to show it does NOT survive
 // the round-trip (the bug this milestone fixes in keeloq_step).
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // An arbitrary manufacturer key (value is irrelevant to a round-trip; we only
 // require encrypt/decrypt to use the same derived key).
@@ -339,7 +339,7 @@ bool rf_keeloq_selftest() {
             legacy_ok ? "PASS" : "FAIL"
         );
     }
-    // --- Learning-type round-trip --------------------------------------------
+ // -- Learning-type round-trip --------------------------------------------
     // For every supported learning type, encrypt the hop with the derived
     // manufacturer key (encode side) and decrypt it back with the same
     // derivation (decode side), exactly as keeloq_step / keeloq_identify do.
@@ -396,7 +396,7 @@ static bool kl_type_supported(uint32_t type) {
         case KEELOQ_PUJOL_LEARNING:
         case KEELOQ_AERF_LEARNING:
         case KEELOQ_SIMPLE_JCM_LEARNING: return true;
-        default: return false; // 5 FAAC, 10 KingGates, 11 Jarolift, ...
+        default: return false; // 5 FAAC, 10 KingGates, 11 Jarolift,...
     }
 }
 

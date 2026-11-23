@@ -239,9 +239,9 @@ void bleAtkFlood() {
     bleAtkResult("BLE Flood", packets > 0, String("Names sent: ") + String(packets), "20s window");
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Auth Capture
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Pair once with a peripheral in pairing mode, then write the bond material to
 // the SD card in a form a Linux host can read. The T-Embed does not need to
 // know any address beforehand: it records its own BLE address and the peer

@@ -176,7 +176,7 @@ void EMVReader::emv_read_visa(std::vector<uint8_t> *pdol_data, EMVCard *card) {
     uint8_t response_len = 0;
 
     uint8_t payload[] = {
-        // --- HEADER ---
+ // -- HEADER ---
         0x80,
         0xA8,
         0x00,
@@ -184,7 +184,7 @@ void EMVReader::emv_read_visa(std::vector<uint8_t> *pdol_data, EMVCard *card) {
 
         0x23, // Len: 35 bytes (0x23 Hex)
 
-        // --- DATA FIELD ---
+ // -- DATA FIELD ---
         0x83,
         0x21, // Payload len
 
@@ -211,13 +211,13 @@ void EMVReader::emv_read_visa(std::vector<uint8_t> *pdol_data, EMVCard *card) {
         0x00,
         0x00,
         0x00,
-        0x00, // 95   (TVR: No errors)
+        0x00, // 95 (TVR: No errors)
         0x09,
         0x78, // 5F2A (Currency: Euro)
         0x25,
         0x11,
-        0x25, // 9A   (Date: 25 Nov 25)
-        0x00, // 9C   (Tx Type: Purchase)
+        0x25, // 9A (Date: 25 Nov 25)
+        0x00, // 9C (Tx Type: Purchase)
         0x12,
         0x34,
         0x56,
@@ -423,10 +423,10 @@ EMVCard EMVReader::read_emv_card() {
 
                 // std::vector<uint8_t> afl = emv_get_processing_options_no_pdol();
                 // if (!afl.empty()) {
-                //     read_afl(&res, &afl);
-                //     Serial.println("Got AFL with PDOL");
+ // read_afl(&res, &afl);
+ // Serial.println("Got AFL with PDOL");
                 // } else {
-                //     Serial.println("Can't get AFL with PDOL");
+ // Serial.println("Can't get AFL with PDOL");
                 // }
             }
         }

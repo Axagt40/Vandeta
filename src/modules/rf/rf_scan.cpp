@@ -1,6 +1,6 @@
 #include "core/dev/iram_patch.h"
 #include "rf_scan.h"
-#include "core/dev/tunables.h" // task 1: rf.scan_dwell_ms / rf.park_ms
+#include "core/dev/tunables.h" // rf.scan_dwell_ms / rf.park_ms
 #include "core/led_control.h"
 #include "core/sd_functions.h"
 #include "core/type_convertion.h"
@@ -176,31 +176,31 @@ void RFScan::init_freqs() {
     _try = 0;
 }
 
-// --- Sweep parameters (taken from Flipper's frequency analyzer) -------------
+ // -- Sweep parameters (taken from Flipper's frequency analyzer) -------------
 // The reference implementation is Flipper's subghz_frequency_analyzer_worker:
 //
-//   coarse pass : 650 kHz RX filter, 2 ms receiver settle per frequency, and a
-//                 -93 dBm detection threshold (SUBGHZ_FREQUENCY_ANALYZER_THRESHOLD);
-//   fine pass   : only for a detected carrier - +-300 kHz in 20 kHz steps with
-//                 the 58 kHz filter, and the narrow result is what gets reported.
+ // coarse pass: 650 kHz RX filter, 2 ms receiver settle per frequency, and a
+ // 93 dBm detection threshold (SUBGHZ_FREQUENCY_ANALYZER_THRESHOLD);
+ // fine pass: only for a detected carrier - +-300 kHz in 20 kHz steps with
+ // the 58 kHz filter, and the narrow result is what gets reported.
 //
 // This scan previously used the 256 kHz profile with a -65 dBm threshold and a
 // ~2 ms RSSI sample per hop, so a keyfob pressed at an unpredictable moment was
 // almost never seen. Same filters/threshold/step sizes as Flipper are used here,
 // plus a real listening window per hop so a frame is captured even when RSSI is
 // inconclusive (the RMT receiver does not need RSSI to catch an OOK edge).
-// Task 1 tunable `rf.noise_floor` (default -93, Flipper's analyzer threshold):
+ // tunable `rf.noise_floor` (default -93, Flipper's analyzer threshold):
 // the dBm a carrier has to clear before this sweep calls it a signal.
 static int rfScanCarrierRssi() { return (int)tuneGetByName("rf.noise_floor", nullptr); }
 
-// Task 1, phase 2: the sweep's structural choice, `rf.scan_variant`.
-//   0 seq      - a plain hop: `rf.scan_dwell_ms` per frequency, the absolute
-//                floor as the threshold, no fine pass, nothing parked on. It is
-//                the "walk the band and report what is there" sweep.
-//   1 park     - the same plain hop, but a pass that sees carriers parks on the
-//                strongest for `rf.park_ms` (no fine pass, no floor tracking).
-//   2 adaptive - today's behaviour (default): track the ambient noise floor, run
-//                the fine pass on a carrier, park after _MAX_TRIES carriers.
+ // the sweep's structural choice, `rf.scan_variant`.
+ // 0 seq - a plain hop: `rf.scan_dwell_ms` per frequency, the absolute
+ // floor as the threshold, no fine pass, nothing parked on. It is
+ // the "walk the band and report what is there" sweep.
+ // 1 park - the same plain hop, but a pass that sees carriers parks on the
+ // strongest for `rf.park_ms` (no fine pass, no floor tracking).
+ // 2 adaptive - today's behaviour (default): track the ambient noise floor, run
+ // the fine pass on a carrier, park after _MAX_TRIES carriers.
 static int rfScanVariant() {
     int v = (int)tuneGetByName("rf.scan_variant", nullptr);
     return (v < 0 || v > 2) ? 2 : v;
@@ -214,8 +214,8 @@ static const char *rfScanVariantName(int v) {
     }
 }
 
-#define RF_SCAN_CARRIER_MARGIN 6     // ...and stay this far above the noise floor
-// Sweep pace is the task 1 tunable `rf.scan_dwell_ms` (default 70 ms: ~4 s for
+#define RF_SCAN_CARRIER_MARGIN 6 //...and stay this far above the noise floor
+ // Sweep pace is the tunable `rf.scan_dwell_ms` (default 70 ms: ~4 s for
 // all 57). The carrier dwell below stays a constant - it is the "something is
 // here" window that catches a frame, not the sweep pace.
 #define RF_SCAN_CARRIER_DWELL_MS 400 // listen at a detected carrier
@@ -223,10 +223,10 @@ static const char *rfScanVariantName(int v) {
 #define RF_SCAN_FINE_RXBW 58
 #define RF_SCAN_FINE_SPAN 0.30f // +-300 kHz around the coarse hit
 #define RF_SCAN_FINE_STEP 0.02f // 20 kHz
-// How long a sweep-found frequency is listened to is the task 1 tunable
+ // How long a sweep-found frequency is listened to is the tunable
 // `rf.park_ms` (default 15000 ms).
 
-// Task 1, phase 3: patchable slot rf_scan_step. This is the park decision a
+ // patchable slot rf_scan_step. This is the park decision a
 // sweep makes on a carrier - the value the acceptance changes live.
 __attribute__((noinline, used)) uint32_t rf_scan_step_body() {
     return (uint32_t)tuneGetByName("rf.park_ms", nullptr);
@@ -248,7 +248,7 @@ bool RFScan::fast_scan() {
     }
     float checkFrequency = subghz_frequency_list[idx];
 
-    // Task 1, phase 2: which structural sweep to run.
+ // which structural sweep to run.
     const int variant = rfScanVariant();
     const bool adaptive = variant == 2;
 
@@ -871,18 +871,18 @@ void display_signal_data(RfCodes received, bool headless) {
     }
 
     // if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
-    //     int rssi = rfGetRssi();
-    //     tft.drawPixel(0, 0, 0);
-    //     padprintln("Rssi: " + String(rssi));
+ // int rssi = rfGetRssi();
+ // tft.drawPixel(0, 0, 0);
+ // padprintln("Rssi: " + String(rssi));
     // }
 
     // if (!received.indexed_durations.empty()) {
-    //     padprint("PulseLenghts: ");
-    //     for (int i = 0; i < received.indexed_durations.size(); i++) {
-    //         if (i < received.indexed_durations.size() - 1)
-    //             tft.print(String(received.indexed_durations[i]) + "us, ");
-    //         else tft.println(String(received.indexed_durations[i]) + "us");
-    //     }
+ // padprint("PulseLenghts: ");
+ // for (int i = 0; i < received.indexed_durations.size(); i++) {
+ // if (i < received.indexed_durations.size() - 1)
+ // tft.print(String(received.indexed_durations[i]) + "us, ");
+ // else tft.println(String(received.indexed_durations[i]) + "us");
+ // }
     // } else if (received.te) padprintln("PulseLenght: " + String(received.te) + "us");
     // else padprintln("PulseLenght: unknown");
 
@@ -989,7 +989,7 @@ String rf_scan(float start_freq, float stop_freq, int max_loops) {
 
     rfSetRxBW(256);
 
-    // Task 1, phase 2: the same `rf.scan_variant` the interactive sweep reads, so
+ // the same `rf.scan_variant` the interactive sweep reads, so
     // a headless run and the menu run the same policy.
     const int variant = rfScanVariant();
     Serial.printf(
@@ -1026,7 +1026,7 @@ String rf_scan(float start_freq, float stop_freq, int max_loops) {
             last_reported = String(freq, 3);
         }
         // Same permissive floor as the interactive sweep / Flipper analyzer;
-        // -75 was strict enough to miss ordinary keyfobs a few metres away.
+ // 75 was strict enough to miss ordinary keyfobs a few metres away.
         if (rssi > rfScanCarrierRssi() && rssi > mark_rssi) {
             mark_rssi = rssi;
             mark_freq = freq;

@@ -1,5 +1,5 @@
 #include "nrf_commands.h"
-#include "core/dev/tunables.h" // task 1: nrf.repeat
+#include "core/dev/tunables.h" // nrf.repeat
 #include "helpers.h"
 #include "modules/NRF24/nrf_capture.h"
 #include "modules/NRF24/nrf_common.h"
@@ -8,22 +8,22 @@
 // Console driver for the NRF24 raw capture / replay / analysis engine so it can
 // be exercised over the Developer Options console without the on-device menu.
 //
-//   nrfcap info
-//   nrfcap init [channel]
-//   nrfcap promisc <0|1>
-//   nrfcap channel <n>
-//   nrfcap rate <0|1|2>
-//   nrfcap power <0..3>
-//   nrfcap freqrange <startMhz> <endMhz>
-//   nrfcap scan [dwellMs]
-//   nrfcap capture <ms> [hop]
-//   nrfcap hunt [msPerCombo]   - bring own remote, press it during the sweep
-//   nrfcap multifreq [ms]
-//   nrfcap list
-//   nrfcap replay <hex> [channel] [repeat]
-//   nrfcap save <name>
-//   nrfcap load <name>
-//   nrfcap analyze <hex>
+ // nrfcap info
+ // nrfcap init [channel]
+ // nrfcap promisc <0|1>
+ // nrfcap channel <n>
+ // nrfcap rate <0|1|2>
+ // nrfcap power <0..3>
+ // nrfcap freqrange <startMhz> <endMhz>
+ // nrfcap scan [dwellMs]
+ // nrfcap capture <ms> [hop]
+ // nrfcap hunt [msPerCombo] - bring own remote, press it during the sweep
+ // nrfcap multifreq [ms]
+ // nrfcap list
+ // nrfcap replay <hex> [channel] [repeat]
+ // nrfcap save <name>
+ // nrfcap load <name>
+ // nrfcap analyze <hex>
 
 static String nrfHex(const uint8_t *data, uint8_t len) {
     String hex;
@@ -184,11 +184,11 @@ uint32_t nrfCapCallback(cmd *c) {
         return true;
     }
     if (mode == "capture") {
-        // No window typed: the task 1 tunable `nrf.cap_ms` (default 3000).
+ // No window typed: the tunable `nrf.cap_ms` (default 3000).
         uint32_t ms = a.length() ? a.toInt() : (uint32_t)tuneGetByName("nrf.cap_ms", nullptr);
         bool hop = b == "1" || b.equalsIgnoreCase("hop");
         int n = nrfCaptureRun(ms, hop);
-        // The layout comes from `nrf.capture_variant` (task 1, phase 2); naming
+ // The layout comes from `nrf.capture_variant`; naming
         // it here is how a headless run proves which one ran.
         const char *variant = tuneVariantName(tuneFind("nrf.capture_variant"));
         serialDevice->println(
@@ -321,7 +321,7 @@ uint32_t nrfCapCallback(cmd *c) {
         return true;
     }
     if (mode == "repeat") {
-        // nrfcap repeat [minCount]  - list payloads seen more than once.
+ // nrfcap repeat [minCount] - list payloads seen more than once.
         nrfReportRepeats(a.length() ? a.toInt() : 2);
         return true;
     }
@@ -410,7 +410,7 @@ uint32_t nrfCapCallback(cmd *c) {
         return true;
     }
     if (mode == "profile") {
-        // nrfcap profile <index|-1> [rate]   (-1 = generic noise-address RX)
+ // nrfcap profile <index|-1> [rate] (-1 = generic noise-address RX)
         int idx = a.length() ? a.toInt() : -1;
         if (idx >= NRF_PROFILE_COUNT) idx = -1;
         uint8_t rate = b.length() ? (uint8_t)b.toInt() : nrfCaptureGetRate();
@@ -453,7 +453,7 @@ uint32_t nrfCapCallback(cmd *c) {
             return false;
         }
         int channel = b.length() ? b.toInt() : nrfCaptureGetChannel();
-        // No count typed: the task 1 tunable `nrf.repeat` (default 3).
+ // No count typed: the tunable `nrf.repeat` (default 3).
         int repeat = d.length() ? d.toInt() : (int)tuneGetByName("nrf.repeat", nullptr);
         bool ok = nrfReplayRaw(bytes, (uint8_t)len, (uint8_t)channel, (uint8_t)repeat, nrfCaptureGetDataRate());
         serialDevice->println(String("RESULT replay ok=") + (ok ? "1" : "0") + " ch=" + String(channel) + " bytes=" + String(len));

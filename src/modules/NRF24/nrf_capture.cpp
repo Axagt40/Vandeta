@@ -1,7 +1,7 @@
 #include "core/dev/iram_patch.h"
 #include "nrf_capture.h"
 
-#include "core/dev/tunables.h" // task 1: nrf.capture_variant
+#include "core/dev/tunables.h" // nrf.capture_variant
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/sd_functions.h"
@@ -55,7 +55,7 @@ static int nrfCurrProfile = NRF_PROFILE_GENERIC;
 // guess from the radio state.
 static uint8_t nrfRxPayloadLen = 0;
 
-// The capture ring lives in PSRAM, not in .bss. As a static array it cost 5 KB
+ // The capture ring lives in PSRAM, not in.bss. As a static array it cost 5 KB
 // of INTERNAL DRAM for the whole boot, and internal DRAM is exactly what the
 // Wi-Fi/BLE bring-up (and the MITM page) has to fit into. It is scratch data
 // that only exists between a capture and the next Clear, so it is allocated on
@@ -321,7 +321,7 @@ static uint8_t nrfReadOne(uint8_t *buf) {
     return len;
 }
 
-// Task 1, phase 3: patchable slot nrf_capture_raw. The capture window is the
+ // patchable slot nrf_capture_raw. The capture window is the
 // one decision every raw capture makes; the consumer below calls through the
 // cell, so a payload changes the window live.
 __attribute__((noinline, used)) uint32_t nrf_capture_raw_body(uint32_t durationMs) {
@@ -412,15 +412,15 @@ int nrfCaptureRun(uint32_t durationMs, bool forceHop, uint32_t hopIntervalMs, co
     if (!nrfCapReady) return 0;
     nrfCaptureClear();
 
-    // Task 1, phase 2: the capture layout, `nrf.capture_variant`.
-    //   single (0) - the configured mode, exactly as before: hop only if
-    //                nrfCfg.hop, listen on one channel otherwise.
-    //   hop    (1) - force a sweep of the configured channel range.
-    //   locked (2) - rotate only through the three channels of the applied
-    //                profile. A 3-channel remote sends its whole command in a
-    //                few ms, so a 0-125 sweep never spends enough time on any
-    //                one of them to see it. With no profile applied there is
-    //                nothing to lock to, so it stays on the current channel.
+ // the capture layout, `nrf.capture_variant`.
+ // single (0) - the configured mode, exactly as before: hop only if
+ // nrfCfg.hop, listen on one channel otherwise.
+ // hop (1) - force a sweep of the configured channel range.
+ // locked (2) - rotate only through the three channels of the applied
+ // profile. A 3-channel remote sends its whole command in a
+ // few ms, so a 0-125 sweep never spends enough time on any
+ // one of them to see it. With no profile applied there is
+ // nothing to lock to, so it stays on the current channel.
     // An explicit forceHop from the caller still wins: `nrfcap capture <ms> hop`
     // is a direct instruction, not a default.
     int variant = (int)tuneGetByName("nrf.capture_variant", nullptr);

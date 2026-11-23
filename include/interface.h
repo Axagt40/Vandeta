@@ -100,3 +100,21 @@ bool setChargeLimitPercent(int percent);
 **                board has no readable charger.
 ***************************************************************************************/
 int getChargeLimitVoltage();
+
+/***************************************************************************************
+** Function name: setChargeEnabled()
+** location: interface.cpp (per board)
+** Description:   Enables or disables charging without changing the charge-target
+**                voltage. Returns false when the board has no programmable charger.
+***************************************************************************************/
+bool setChargeEnabled(bool on);
+
+/***************************************************************************************
+** Function name: isChargeEnabled()
+** location: interface.cpp (per board)
+** Description:   Reads CHG_CONFIG back off the charger. False on a board without
+**                a programmable charger.
+***************************************************************************************/
+bool isChargeEnabled();
+bool chargerIsCharging();
+bool chargerVbusPresent();

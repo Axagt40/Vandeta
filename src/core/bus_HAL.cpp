@@ -152,7 +152,7 @@ private:
 };
 
 // Every boards/*/interface.cpp maps sysWire (Wire/Wire1) to whichever port M5.In_I2C sits on
-// (see setSysI2CBus(M5.In_I2C.getPort() == I2C_NUM_1 ? &Wire1 : &Wire)), so M5.In_I2C is always
+ // (see setSysI2CBus(M5.In_I2C.getPort() == I2C_NUM_1 ? &Wire1: &Wire)), so M5.In_I2C is always
 // the bus handle that actually owns the sys_i2c port.
 static TwoWire *sysWireAdapter() {
     static M5SysWireAdapter *adapter = nullptr;
@@ -334,7 +334,7 @@ bool checkAndRecoverSysI2CBus() {
     return true;
 }
 
-// ---------------- SPI bus arbitration ----------------
+ // --------------- SPI bus arbitration ----------------
 
 // Pins currently configured on the shared auxiliary bus (AUX_SPI), so repeated acquisitions
 // with the same pins skip a redundant end()/begin() cycle that could disturb whoever else is

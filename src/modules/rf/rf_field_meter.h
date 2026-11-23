@@ -1,7 +1,7 @@
 #ifndef __RF_FIELD_METER_H__
 #define __RF_FIELD_METER_H__
 
-// Task 2.1 - RF field-strength meter ("find the transmitter").
+ // RF field-strength meter ("find the transmitter").
 //
 // A coarse sweep of the standard sub-GHz channels finds the strongest source,
 // then the meter locks to it and samples continuously: big live level, peak

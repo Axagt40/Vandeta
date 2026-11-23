@@ -1,7 +1,7 @@
 #ifndef __CORE_DEV_BUILD_INFO_H__
 #define __CORE_DEV_BUILD_INFO_H__
 
-// Build identity (task 1, phase 4).
+ // Build identity.
 //
 // BRUCE_VERSION used to live in build_flags, so every version bump changed the
 // compile flags and invalidated the whole object cache - a 15-25 minute rebuild

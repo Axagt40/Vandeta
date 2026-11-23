@@ -35,7 +35,7 @@ constexpr size_t RADIO_WIFI_MIN_DMA_BLOCK = 15 * 1024;
 
 // Minimum contiguous DMA block required before bringing the BLE stack up.
 // NimBLE still has single DMA allocations, so this stays a necessary condition
-// - but on its own it is NOT sufficient (see below).
+ // but on its own it is NOT sufficient (see below).
 constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = 15 * 1024;
 
 // TOTAL free internal DRAM NimBLE needs before its bring-up can succeed.

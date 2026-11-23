@@ -5,7 +5,7 @@
 
 // Brand AC remotes for the Universal Remote > AC page.
 //
-// The .ir libraries on the card hold fixed button codes from one captured
+ // The.ir libraries on the card hold fixed button codes from one captured
 // remote (Electrolux in ac.ir), so the AC page could only ever switch *that*
 // unit on and off. An air conditioner is not a button remote though: every
 // transmission carries the whole state (power, mode, temperature, fan), which
@@ -26,7 +26,7 @@ struct IrAcState {
 // cannot encode.
 bool irAcSend(int brand, const IrAcState &state);
 
-// Brand list, index -> name ("Daikin", "Gree", ...). -1 for an unknown index.
+ // Brand list, index -> name ("Daikin", "Gree",...). -1 for an unknown index.
 const char *irAcBrandName(int brand);
 int irAcBrandCount();
 

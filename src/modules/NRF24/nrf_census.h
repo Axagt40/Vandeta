@@ -1,7 +1,7 @@
 #ifndef __NRF_CENSUS_H
 #define __NRF_CENSUS_H
 
-// 2.4 GHz census on the nRF24 (task 2.2).
+ // 2.4 GHz census on the nRF24.
 //
 // The nRF24L01+ has no promiscuous mode: it hears a packet only when it is
 // tuned to that channel AND its address correlator matches the packet's

@@ -42,7 +42,7 @@ uint32_t listCallback(cmd *c) {
                     serialDevice->print("\t");
                     serialDevice->println(file.size());
                     // serialDevice->println(file.path());
-                    // serialDevice->println(file.getLastWrite());  // TODO: parse to localtime
+ // serialDevice->println(file.getLastWrite()); // TODO: parse to localtime
                     file.close();
                 }
             }

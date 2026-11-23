@@ -2,10 +2,10 @@
 //
 // Part of Bruce (AGPL-3.0-or-later). This file contains code DERIVED FROM and
 // modified after:
-//   - rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
-//     the classic OOK protocol capture/decode state machine;
-//   - Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
-//     contributors — the KeeLoq frame decoder framing.
+ // rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
+ // the classic OOK protocol capture/decode state machine;
+ // Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
+ // contributors — the KeeLoq frame decoder framing.
 // See THIRD_PARTY.md for full attribution.
 #pragma once
 
@@ -26,11 +26,11 @@
 // References / credits — the SubGhz protocol set and decode behavior mirror
 // the Flipper Zero ecosystem; timings and protocol identities were validated
 // against these sources:
-//   - Flipper Zero firmware (SubGhz):
-//       https://github.com/flipperdevices/flipperzero-firmware
-//       (lib/subghz/protocols/*)
-//   - Momentum firmware (Flipper fork with an extended protocol set):
-//       https://github.com/Next-Flip/Momentum-Firmware
+ // Flipper Zero firmware (SubGhz):
+ // https://github.com/flipperdevices/flipperzero-firmware
+ // (lib/subghz/protocols/*)
+ // Momentum firmware (Flipper fork with an extended protocol set):
+ // https://github.com/Next-Flip/Momentum-Firmware
 // ===========================================================================
 
 // One-shot RMT RX capture session. Wraps channel + queue lifecycle so callers
@@ -75,11 +75,11 @@ bool rf_decode_ook(const std::vector<int> &durations, RfCodes &out);
 bool rf_decode_keeloq(const std::vector<int> &durations, RfCodes &out);
 
 // Build the RAW representation from `durations`:
-//  - `dataOut`  : "+a -b +c ..." string of signed durations.
-//  - `teOut`    : first positive duration (base pulse estimate).
-//  - when a repeated pattern is detected, sets `hasCrc=true` and fills
-//    `crcOut` (CRC-64 of the pulse-index sequence), `indexedOut` (distinct
-//    pulse lengths) and `bitsOut` (number of indexed transitions).
+ // `dataOut`: "+a -b +c..." string of signed durations.
+ // `teOut`: first positive duration (base pulse estimate).
+ // when a repeated pattern is detected, sets `hasCrc=true` and fills
+ // `crcOut` (CRC-64 of the pulse-index sequence), `indexedOut` (distinct
+ // pulse lengths) and `bitsOut` (number of indexed transitions).
 // Returns the number of transitions written to `dataOut`.
 int rf_build_raw(
     const std::vector<int> &durations, String &dataOut, bool &hasCrc, uint64_t &crcOut,

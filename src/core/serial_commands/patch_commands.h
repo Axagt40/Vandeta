@@ -3,7 +3,7 @@
 
 #include <SimpleCLI.h>
 
-// Developer-only console surface for the task 1 variant tables (phase 2).
+ // Developer-only console surface for the variant tables (phase 2).
 //
 // `patch list` names every table with its current index and its variants;
 // `patch <name> <index>` selects one. The selection is stored in the phase 1

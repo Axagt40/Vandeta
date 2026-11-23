@@ -7,8 +7,8 @@ JSValue native_menuShow(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
     // returns: selected index (0-based), or -1 if user pressed back
     //
     // Example:
-    //   let choice = menu.show("Pick One", ["Scan RF", "Replay", "Settings"]);
-    //   if (choice == 0) { /* Scan RF */ }
+ // let choice = menu.show("Pick One", ["Scan RF", "Replay", "Settings"]);
+ // if (choice == 0) { /* Scan RF */ }
 
     if (argc < 2) return JS_NewInt32(ctx, -1);
 

@@ -1,7 +1,7 @@
 #include "core/dev/iram_patch.h"
 #include "custom_ir.h"
 #include "TV-B-Gone.h" // for checkIrTxPin()
-#include "core/dev/tunables.h" // task 1: ir.repeat_variant
+#include "core/dev/tunables.h" // ir.repeat_variant
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/sd_functions.h"
@@ -17,22 +17,22 @@ uint32_t swap32(uint32_t value) {
            ((value & 0xFF000000) >> 24);
 }
 
-// Task 1, phase 2: the IR repeat variant table (`ir.repeat_variant`).
+ // the IR repeat variant table (`ir.repeat_variant`).
 //
 // The repeat path used to be "send the same frame irTxRepeats more times". That
 // stays the default (`fixed`, index 0). The other two are precompiled shapes of
 // the same frames, selected by index, and apply to the next send with no
 // rebuild:
 //
-//   fixed        - irTxRepeats extra identical frames, one send call each.
-//   adaptive_len - the count scales with the payload, so a short frame (RC5, 13
-//                  bits) repeats more often and a long one (Kaseikyo, 48 bits)
-//                  less: ceil(irTxRepeats * 32 / nbits), capped at 32. A remote
-//                  that needs roughly constant airtime still gets enough.
-//   burst        - the same count handed to the library's native repeat argument
-//                  in ONE call, i.e. a compact repeat train instead of N frames.
-//                  A raw buffer has no protocol repeat form, so burst sends the
-//                  same frames as fixed there.
+ // fixed - irTxRepeats extra identical frames, one send call each.
+ // adaptive_len - the count scales with the payload, so a short frame (RC5, 13
+ // bits) repeats more often and a long one (Kaseikyo, 48 bits)
+ // less: ceil(irTxRepeats * 32 / nbits), capped at 32. A remote
+ // that needs roughly constant airtime still gets enough.
+ // burst - the same count handed to the library's native repeat argument
+ // in ONE call, i.e. a compact repeat train instead of N frames.
+ // A raw buffer has no protocol repeat form, so burst sends the
+ // same frames as fixed there.
 static int irRepeatMode() {
     int m = (int)tuneGetByName("ir.repeat_variant", nullptr);
     return (m < 0 || m > 2) ? 0 : m;
@@ -40,7 +40,7 @@ static int irRepeatMode() {
 
 static bool irRepeatIsBurst() { return irRepeatMode() == 2; }
 
-// Task 1, phase 3: patchable slot ir_transmit_button. This is the repeat-count
+ // patchable slot ir_transmit_button. This is the repeat-count
 // decision every transmitted button goes through (phase 2's whole IR surface),
 // kept as the spec's function name in the slot table.
 __attribute__((noinline)) static uint16_t irRepeatCount(uint16_t nbits) {
@@ -267,7 +267,7 @@ bool txIrFile(FS *fs, const String &filepath, bool hideDefaultUI) {
                 vTaskDelay(pdMS_TO_TICKS(1));
             }
             while (check(SelPress)) { vTaskDelay(pdMS_TO_TICKS(1)); }
-            if (endingEarly) break; // Cancels  custom IR Spam
+            if (endingEarly) break; // Cancels custom IR Spam
             if (!hideDefaultUI) { displayTextLine("Running, Wait"); }
         }
     } // end while file has lines to process
@@ -338,7 +338,7 @@ void otherIRcodes() {
 
         // Choose cmd:
         // chooseCmdIrFile returns false = short back → loop back to file browser
-        //                          true  = long press / Main Menu → exit
+ // true = long press / Main Menu → exit
         bool goToMain = chooseCmdIrFile(fs, filepath);
         if (goToMain) return;
         // else: loop back to loopSD, starting in the same folder (startPath)
@@ -582,7 +582,7 @@ bool sendDecodedCommand(String protocol, String value, uint8_t bits, bool hideDe
     IRsend irsend(bruceConfigPins.irTx); // Set the GPIO to be used to sending the message.
     irsend.begin();
     bool success = false;
-    // Task 1, phase 2: set per branch below, printed once at the end.
+ // set per branch below, printed once at the end.
     uint16_t reps = 0;
     if (!hideDefaultUI) { displayTextLine("Sending.."); }
 
@@ -591,7 +591,7 @@ bool sendDecodedCommand(String protocol, String value, uint8_t bits, bool hideDe
         uint8_t state[bits / 8] = {0};
         uint16_t state_pos = 0;
         for (uint16_t i = 0; i < value.length(); i += 3) {
-            // parse  value -> state
+ // parse value -> state
             uint8_t highNibble = hexCharToDecimal(value[i]);
             uint8_t lowNibble = hexCharToDecimal(value[i + 1]);
             state[state_pos] = (highNibble << 4) | lowNibble;
@@ -809,7 +809,7 @@ bool chooseCmdIrFile(FS *fs, const String &filepath) {
         // Reset returnToMenu so loopOptions chain doesn't cascade-exit everything
         returnToMenu = false;
     }
-    // true  = go to main menu (long press or "Main Menu" item selected)
+ // true = go to main menu (long press or "Main Menu" item selected)
     // false = go back to file browser (short Esc press)
     return goToMainMenu;
 }

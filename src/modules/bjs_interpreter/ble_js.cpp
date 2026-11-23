@@ -30,7 +30,7 @@ static bool bleJsEnsureStack(const char *name) {
 
 JSValue native_bleScan(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.scan(timeout_seconds)
-    // returns: array of objects [{name, address, rssi, addrType, connectable}, ...]
+ // returns: array of objects [{name, address, rssi, addrType, connectable},...]
     int timeout = 5; // default 5 seconds
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) {
         JS_ToInt32(ctx, &timeout, argv[0]);
@@ -140,8 +140,8 @@ JSValue native_bleSpamModes(JSContext *ctx, JSValue *this_val, int argc, JSValue
 
 JSValue native_bleSpam(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.spam(type?: int | string, seconds?: int)
-    //   type: index into ble.spamModes() (default 0), or a mode name such as
-    //         "Samsung BLE Spam" / "Random / All"
+ // type: index into ble.spamModes() (default 0), or a mode name such as
+ // "Samsung BLE Spam" / "Random / All"
     // returns: number of advertisement packets sent
     int type = 0;
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) {
@@ -233,9 +233,9 @@ static void bleJsDropClient() {
     bleJsForgetHandles();
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Small conversions
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static void bleJsToHex(const uint8_t *data, size_t len, char *out) {
     static const char digits[] = "0123456789ABCDEF";
@@ -322,15 +322,15 @@ static String bleJsAddressOf(const BleCapturedPacket &p) {
     return String(b);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Connection management
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 JSValue native_bleInit(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.init(name?)
     // Brings the BLE stack up and clears any previous connection.
     // returns: false when the stack cannot be started (usually not enough free
-    //          internal RAM while a script is running - try the BLE menu instead)
+ // internal RAM while a script is running - try the BLE menu instead)
     bleJsDropClient();
     JSCStringBuf nb;
     const char *name = "";
@@ -340,7 +340,7 @@ JSValue native_bleInit(JSContext *ctx, JSValue *this_val, int argc, JSValue *arg
 
 JSValue native_bleSetAddress(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.setAddress("AA:BB:CC:DD:EE:FF", type?)
-    //   type: 0 public (default), 1 random
+ // type: 0 public (default), 1 random
     if (argc < 1) return JS_NewBool(false);
     int type = 0;
     if (argc > 1 && JS_IsNumber(ctx, argv[1])) JS_ToInt32(ctx, &type, argv[1]);
@@ -357,7 +357,7 @@ JSValue native_bleSetAddress(JSContext *ctx, JSValue *this_val, int argc, JSValu
 
 JSValue native_bleConnect(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.connect("AA:BB:CC:DD:EE:FF", timeout_ms?, addrType?)
-    //   addrType comes from ble.scan()/scanDetailed(): 0 public, 1 random
+ // addrType comes from ble.scan()/scanDetailed(): 0 public, 1 random
     // returns: true once connected and the service list is readable
     if (argc < 1 || !JS_IsString(ctx, argv[0])) return JS_NewBool(false);
     JSCStringBuf sb;
@@ -440,7 +440,7 @@ static bool bleJsCharIndex(NimBLERemoteService *svc, const char *uuid, int *outI
 }
 
 JSValue native_bleGetService(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: ble.getService("180f")   (full or 16-bit UUID, case insensitive)
+ // usage: ble.getService("180f") (full or 16-bit UUID, case insensitive)
     // returns: service index for getCharacteristic()/characteristics(), or -1
     if (argc < 1 || !JS_IsString(ctx, argv[0])) return JS_NewInt32(ctx, -1);
     JSCStringBuf sb;
@@ -471,7 +471,7 @@ JSValue native_bleServices(JSContext *ctx, JSValue *this_val, int argc, JSValue 
 
 JSValue native_bleCharacteristics(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.characteristics(serviceIndex | "180f")
-    // returns: [{uuid, handle, index, readable, writable, notify}, ...]
+ // returns: [{uuid, handle, index, readable, writable, notify},...]
     if (argc < 1) return JS_NewArray(ctx, 0);
 
     NimBLERemoteService *svc = nullptr;
@@ -524,7 +524,7 @@ JSValue native_bleCharacteristics(JSContext *ctx, JSValue *this_val, int argc, J
 
 JSValue native_bleGetCharacteristic(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.getCharacteristic(serviceIndex, "2a19")
-    //        ble.getCharacteristic("2a19")   (searches every discovered service)
+ // ble.getCharacteristic("2a19") (searches every discovered service)
     // returns: characteristic index for read/write/notify, or -1
     if (argc < 1) return JS_NewInt32(ctx, -1);
 
@@ -560,7 +560,7 @@ JSValue native_bleGetCharacteristic(JSContext *ctx, JSValue *this_val, int argc,
 JSValue native_bleRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.read(charIndex, asText?)
     // returns: hex string by default, a latin1 string when asText is true,
-    //          or null when the read fails
+ // or null when the read fails
     if (argc < 1 || !JS_IsNumber(ctx, argv[0])) return JS_NULL;
     int idx = -1;
     JS_ToInt32(ctx, &idx, argv[0]);
@@ -581,8 +581,8 @@ JSValue native_bleRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *arg
 
 JSValue native_bleWrite(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.write(charIndex, data, asText?, withResponse?)
-    //   data: hex string ("0102FF"), array of byte values, or typed array.
-    //         When asText is true a plain string is written as its raw bytes.
+ // data: hex string ("0102FF"), array of byte values, or typed array.
+ // When asText is true a plain string is written as its raw bytes.
     if (argc < 2 || !JS_IsNumber(ctx, argv[0])) return JS_NewBool(false);
     int idx = -1;
     JS_ToInt32(ctx, &idx, argv[0]);
@@ -600,8 +600,8 @@ JSValue native_bleWrite(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
 
 JSValue native_bleNotify(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.notify(charIndex, enable = true, callback?)
-    //   The callback is stored as the global __bleNotify and invoked by
-    //   ble.pollEvents() with {characteristic, length, hex, data}.
+ // The callback is stored as the global __bleNotify and invoked by
+ // ble.pollEvents() with {characteristic, length, hex, data}.
     if (argc < 1 || !JS_IsNumber(ctx, argv[0])) return JS_NewBool(false);
     int idx = -1;
     JS_ToInt32(ctx, &idx, argv[0]);
@@ -690,7 +690,7 @@ JSValue native_bleCaptureStart(JSContext *ctx, JSValue *this_val, int argc, JSVa
 }
 
 JSValue native_bleCaptureStop(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: ble.captureStop()  -- returns the number of packets captured
+ // usage: ble.captureStop() -- returns the number of packets captured
     return JS_NewInt32(ctx, bleCaptureStop());
 }
 
@@ -712,7 +712,7 @@ JSValue native_bleCaptureClear(JSContext *ctx, JSValue *this_val, int argc, JSVa
 
 JSValue native_bleCaptureList(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.captureList(filter?, max?)
-    // returns: [{index, description, address, rssi, length, hex, name}, ...]
+ // returns: [{index, description, address, rssi, length, hex, name},...]
     String filter;
     if (argc > 0 && JS_IsString(ctx, argv[0])) {
         JSCStringBuf fb;
@@ -803,7 +803,7 @@ JSValue native_bleCaptureLoad(JSContext *ctx, JSValue *this_val, int argc, JSVal
 JSValue native_bleCaptureAnalyze(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.captureAnalyze(index?)
     // returns: {index, description, address, rssi, length, hex, companyId,
-    //           advType, connectable, addrType} or null
+ // advType, connectable, addrType} or null
     int idx = 0;
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) JS_ToInt32(ctx, &idx, argv[0]);
     BleCapturedPacket p;
@@ -884,7 +884,7 @@ void ble_js_cleanup() {
 
 JSValue native_bleScanDetailed(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ble.scanDetailed(seconds?, max?)
-    // returns: [{address, name, rssi, advType, payloadLen, connectable}, ...]
+ // returns: [{address, name, rssi, advType, payloadLen, connectable},...]
     int seconds = 3;
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) JS_ToInt32(ctx, &seconds, argv[0]);
     if (seconds < 1) seconds = 1;
@@ -893,7 +893,7 @@ JSValue native_bleScanDetailed(JSContext *ctx, JSValue *this_val, int argc, JSVa
     if (argc > 1 && JS_IsNumber(ctx, argv[1])) JS_ToInt32(ctx, &max, argv[1]);
     if (max <= 0 || max > 64) max = 64;
 
-    // 64 entries x 56 B = 3.0 KB that used to sit in .bss for the whole
+ // 64 entries x 56 B = 3.0 KB that used to sit in.bss for the whole
     // session. Only this binding uses the table, so it is allocated on first
     // call, from PSRAM when the board has it.
     static BleScanEntry *entries = nullptr;

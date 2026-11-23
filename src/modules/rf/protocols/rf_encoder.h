@@ -2,17 +2,17 @@
 //
 // Part of Bruce (AGPL-3.0-or-later). This file contains code DERIVED FROM and
 // modified after:
-//   - rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
-//     the classic OOK protocol send state machine;
-//   - Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
-//     contributors — the KeeLoq OOK framing.
+ // rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
+ // the classic OOK protocol send state machine;
+ // Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
+ // contributors — the KeeLoq OOK framing.
 // See THIRD_PARTY.md for full attribution.
 #pragma once
 
 #include "../structs.h"
 #include "rf_protocol.h"
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Native RMT TX motor.
 //
 // Replaces the former library / bit-bang transmit paths. Every send goes
@@ -21,7 +21,7 @@
 // the configured RF TX pin (CC1101 GDO0/io0, or rfTx on single-pinned modules).
 // The radio (CC1101 modulation / PA / SetTx) is configured by the caller via
 // initRfModule()/sendRfCommand(); this module only generates the pulse train.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // Transmit a sequence of signed µs durations once. Blocks until the RMT
 // hardware reports the whole frame done; leaves the line idle LOW.

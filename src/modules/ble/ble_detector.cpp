@@ -14,8 +14,8 @@
 #include <freertos/task.h>
 #include <globals.h>
 
-// ---------------------------------------------------------------------------
-// BLE Detector (task 1: "BLE Detector, like the Momentum ESP32 port, restyled")
+ // --------------------------------------------------------------------------
+ // BLE Detector
 //
 // A live radar table over one continuous active scan. NimBLEScan::start() is
 // asynchronous in this NimBLE-Arduino (getResults() is the blocking wrapper), so
@@ -25,7 +25,7 @@
 //
 // The table is static and small on purpose: internal DRAM is the scarce
 // resource on this board and BLE bring-up needs ~56 KB free (DISCOVERIES 64).
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define BLE_DET_MAX 32        // devices tracked at once
 #define BLE_DET_ROWS 8        // rows that fit the 170 px panel
@@ -59,7 +59,7 @@ struct BleDetEntry {
 
 // The device table is only live while the detector page is open, so it comes from
 // PSRAM on first use (internal heap as the fallback) rather than holding 1.4 KB of
-// internal DRAM in .bss for the whole session (DISCOVERIES 79). The allocation
+ // internal DRAM in.bss for the whole session (DISCOVERIES 79). The allocation
 // happens once in bleDetectorRun(), before the first scan is armed; the callback
 // only ever reads the pointer.
 #define BLE_DET_BYTES (sizeof(BleDetEntry) * BLE_DET_MAX)
@@ -82,8 +82,8 @@ static uint32_t bleDetTotal = 0;
 static uint32_t bleDetStartMs = 0;
 static portMUX_TYPE bleDetMux = portMUX_INITIALIZER_UNLOCKED;
 
-// ---------------------------------------------------------------------------
-// Who is this?  (task 1.1)
+ // --------------------------------------------------------------------------
+ // Who is this?
 //
 // Apple decodes its own Continuity payload (bleDetAppleLabel below); every other
 // tracker puts a 16-bit service UUID or a company id in the advertisement, and
@@ -92,13 +92,13 @@ static portMUX_TYPE bleDetMux = portMUX_INITIALIZER_UNLOCKED;
 // and a Chipolo all drew as "<?>" and were indistinguishable from each other.
 //
 // Sources for the ids, so the next person does not have to guess:
-//   0xFEED  Tile service                     (Bluetooth SIG assigned numbers)
-//   0xFD5A  Samsung SmartTag service         (Samsung "SmartThings Find")
-//   0xFE2C  Google Fast Pair service         (Fast Pair spec, "Find My Device")
-//   0xFDF0  ASHA hearing-aid service         (Android hearing aid audio spec)
-//   0x004C  Apple, type 0x12 = Find My network accessory (AirTag and clones)
-//   0x0075  Samsung Electronics company id
-//   0x00E0  Google company id
+ // 0xFEED Tile service (Bluetooth SIG assigned numbers)
+ // 0xFD5A Samsung SmartTag service (Samsung "SmartThings Find")
+ // 0xFE2C Google Fast Pair service (Fast Pair spec, "Find My Device")
+ // 0xFDF0 ASHA hearing-aid service (Android hearing aid audio spec)
+ // 0x004C Apple, type 0x12 = Find My network accessory (AirTag and clones)
+ // 0x0075 Samsung Electronics company id
+ // 0x00E0 Google company id
 // A clone advertising Apple's Find My frame is reported as "FindMy tag" and not
 // as an AirTag: the frame says what protocol it speaks, never who made it.
 struct BleDetVendor {
@@ -212,13 +212,13 @@ static String bleDetDistance(int8_t rssi) {
     return String(m, 1) + "m";
 }
 
-// ---------------------------------------------------------------------------
-// Remote ID (task 1.2)
+ // --------------------------------------------------------------------------
+ // Remote ID
 //
 // ASTM F3411 over BLE: service data on 0xFFFA, laid out as
-//   [0x0D application code][counter][message pack]
+ // [0x0D application code][counter][message pack]
 // and the pack itself as
-//   [0xF? proto|type][25 single message size][count][message * count]
+ // [0xF? proto|type][25 single message size][count][message * count]
 // Each 25-byte message starts with [proto:4|type:4], and every multi-byte field
 // is big-endian. The field order below is taken from the reference decoder
 // (opendroneid-core-c, opendroneid.h `*_encoded` structs: bit fields are LSb
@@ -274,7 +274,7 @@ static bool bleDetIsDrone(const uint8_t *addr, uint8_t addrType) {
     return yes;
 }
 
-// A/Apple, G/Google, M/Microsoft, B/BLE-SIG member data, . plain advertisement.
+ // A/Apple, G/Google, M/Microsoft, B/BLE-SIG member data,. plain advertisement.
 static char bleDetVendorLetter(uint16_t company) {
     switch (company) {
         case 0x004C: return 'A';
@@ -302,7 +302,7 @@ static bool bleDetBeaconLike(const BleDetEntry &e, uint32_t now) {
     return (now - e.firstSeen) >= 20000 && (now - e.lastSeen) <= BLE_DET_HOLD_MS;
 }
 
-// --- BLE Detector: what the table is looking for --------------------------
+ // -- BLE Detector: what the table is looking for --------------------------
 //
 // One scan engine serves every mode: a filter only decides which rows the table
 // draws, so switching class is instant and never restarts the radio. The classes
@@ -409,7 +409,7 @@ class BleDetCallbacks : public NimBLEScanCallbacks {
             }
         }
 
-        // Task 1.1: name the non-Apple trackers. A matched rule also supplies a
+ // name the non-Apple trackers. A matched rule also supplies a
         // name when the advertisement carries none, and marks which rows get the
         // Track page (only things that actually are trackers, not every beacon).
         const int vendor = bleDetVendorMatch(dev, name, company, haveMfr, appleType);
@@ -512,9 +512,9 @@ static void bleDetArmScan(NimBLEScan *scan) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Drawing
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // Devices beyond the eight rows that fit the panel are reachable by turning
 // the encoder (Prev/Next). Before this the table simply stopped drawing at row
@@ -643,9 +643,9 @@ static void bleDetDraw(bool full, int count, uint32_t total, uint32_t uptimeMs, 
     );
 }
 
-// ---------------------------------------------------------------------------
-// Track page (task 1.1)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
+ // Track page
+ // --------------------------------------------------------------------------
 
 // Reads one entry by address. The callback keeps updating the table while this
 // page is open - that is the whole point - so every value here is live, not a
@@ -666,7 +666,7 @@ static bool bleDetFind(const uint8_t *addr, uint8_t type, BleDetEntry &out) {
     return found;
 }
 
-// -95 dBm (edge of usable) to -40 dBm (on top of it). A relative bar, like the
+ // 95 dBm (edge of usable) to -40 dBm (on top of it). A relative bar, like the
 // distance figure: RSSI depends on the antenna and the body in the way.
 static int bleDetSignalPct(int8_t rssi) {
     if (rssi == 0) return 0;
@@ -787,9 +787,9 @@ static void bleDetTrack(NimBLEScan *scan, const uint8_t *addr, uint8_t type, boo
     while (check(SelPress) || check(EscPress)) vTaskDelay(pdMS_TO_TICKS(10));
 }
 
-// ---------------------------------------------------------------------------
-// Remote ID detail page (task 1.2)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
+ // Remote ID detail page
+ // --------------------------------------------------------------------------
 
 // Everything here is what the drone itself broadcast - position, altitude and
 // the pilot's position come from its own frames, never from a guess. The one
@@ -853,9 +853,9 @@ static void bleDetDronePage() {
     while (check(SelPress) || check(EscPress)) vTaskDelay(pdMS_TO_TICKS(10));
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Entry point
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 void bleDetectorRun() {
     if (!NimBLEDevice::isInitialized() && !radioEnsureMemForBle()) {
@@ -1059,9 +1059,9 @@ void bleDetectorRun() {
     returnToMenu = true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // BLE Detector - the BLE class picker
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 //
 // The table above already shows a device's name, address, RSSI and estimated
 // distance, and holds a device for 15 s after it goes quiet. The classes only

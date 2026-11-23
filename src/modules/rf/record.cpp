@@ -79,7 +79,12 @@ void rf_raw_record_draw(RawRecordingStatus status) {
         // Draw the latest bar
         int rssi = status.latestRssi;
         // Normalize RSSI to bar height (RSSI values are typically negative)
+        // Clamped: map() extrapolates, so an RSSI below -90 dBm produced a
+        // NEGATIVE bar height and drawFastVLine drew nothing - a quiet band
+        // (or a recording made with no carrier present) looked like a dead trace.
         int barHeight = map(rssi, -90, -45, 1, maxBarHeight);
+        if (barHeight < 1) barHeight = 1;
+        if (barHeight > maxBarHeight) barHeight = maxBarHeight;
 
         // Calculate bar position
         int x = 20 + (int)(status.rssiCount * 1.35);

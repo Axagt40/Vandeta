@@ -4,7 +4,7 @@
 
 #include "helpers_js.h"
 
-// #include <USBHIDConsumerControl.h>  // used for badusbPressSpecial
+ // #include <USBHIDConsumerControl.h> // used for badusbPressSpecial
 // USBHIDConsumerControl cc;
 
 // Module registration is performed in `mqjs_stdlib.c`.

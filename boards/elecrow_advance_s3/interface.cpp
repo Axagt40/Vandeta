@@ -6,11 +6,11 @@
 #include <interface.h>
 
 // =============================================================================
-//  CrowPanel Advance 3.5" (ESP32-S3) interface
-//  - Display: ILI9488 over SPI (handled by TFT_eSPI)
-//  - Touch:   GT911 capacitive, directly on I2C (SDA=15, SCL=16, INT=47),
-//             no IO expander, no dedicated RST line.
-//  - Backlight: direct PWM on GPIO38.
+ // CrowPanel Advance 3.5" (ESP32-S3) interface
+ // Display: ILI9488 over SPI (handled by TFT_eSPI)
+ // Touch: GT911 capacitive, directly on I2C (SDA=15, SCL=16, INT=47),
+ // no IO expander, no dedicated RST line.
+ // Backlight: direct PWM on GPIO38.
 // =============================================================================
 
 #if defined(HAS_CAPACITIVE_TOUCH) && defined(TOUCH_GT911_I2C)

@@ -60,13 +60,13 @@ size_t BLESerialService::println(size_t n) {
 void BLESerialService::vprintf(const char *fmt, va_list args) {
     // Three defects lived here, all of them invisible until the BLE serial was
     // the active output (`ble serial`):
-    //  * vsnprintf() consumes its va_list, so the sprintf() on the next line
-    //    formatted from a used-up list - undefined behaviour, garbage text;
-    //  * that sprintf() had no bound, so anything longer than BUFFER_SIZE
-    //    (a menu dump, a log line with a path) overflowed a stack buffer;
-    //  * the length handed to the notification was vsnprintf()'s answer - the
-    //    UNTRUNCATED size - so a long line made the radio read past the end of
-    //    the string that was actually written.
+ // * vsnprintf() consumes its va_list, so the sprintf() on the next line
+ // formatted from a used-up list - undefined behaviour, garbage text;
+ // * that sprintf() had no bound, so anything longer than BUFFER_SIZE
+ // (a menu dump, a log line with a path) overflowed a stack buffer;
+ // * the length handed to the notification was vsnprintf()'s answer - the
+ // UNTRUNCATED size - so a long line made the radio read past the end of
+ // the string that was actually written.
     // Format once, into the buffer, and send exactly what was written. This is
     // the same shape as Serial's own vprintf().
     va_list copy;

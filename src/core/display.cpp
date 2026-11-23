@@ -15,7 +15,7 @@
 #define MAX_MENU_SIZE (int)(tftHeight / 25)
 
 /***************************************************************************************
-** Task 06 - more intuitive navigation (DEMO SHELL)
+** Navigation: scroll indicator, breadcrumb, hints
 **   Visible chrome only: a breadcrumb of the open menu path, a position counter /
 **   scroll indicator for long lists and a bottom control-hint bar. The behavioural
 **   parts of the task (consistent Back, bounded history jump, keyboard search) are
@@ -156,6 +156,15 @@ bool __attribute__((weak)) setChargeLimitPercent(int percent) {
     return false;
 }
 int __attribute__((weak)) getChargeLimitVoltage() { return 0; }
+// Charging on/off without changing the target: the charge-limit cutoff and
+// Charging Optimization need it. A board without a programmable charger says no.
+bool __attribute__((weak)) setChargeEnabled(bool on) {
+    (void)on;
+    return false;
+}
+bool __attribute__((weak)) isChargeEnabled() { return false; }
+bool __attribute__((weak)) chargerIsCharging() { return false; }
+bool __attribute__((weak)) chargerVbusPresent() { return false; }
 /***************************************************************************************
 ** Function name: displayScrollingText
 ** Description:   Scroll large texts into screen
@@ -1035,7 +1044,7 @@ Opt_Coord drawOptions(
         if (cont > MAX_MENU_SIZE) break;
     }
 
-    // Task 06 demo shell: scroll indicator + position badge + control hints.
+ // demo shell: scroll indicator + position badge + control hints.
     if (menuOptionType != MENU_TYPE_MAIN) {
         int total = (int)options.size();
         bool scrolls = total > MAX_MENU_SIZE;
@@ -1157,7 +1166,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     tft.setTextSize(FP);
     tft.drawPixel(0, 0, 0);
-    // Task 06 demo shell: full path breadcrumb (+ n/total) replaces the bare title.
+ // demo shell: full path breadcrumb (+ n/total) replaces the bare title.
     // Titles go through the language table too, so "System Config" reads in the
     // selected language while the breadcrumb crumbs keep their recorded names.
     String menuTitle = i18n(title);
@@ -1205,7 +1214,7 @@ void drawSubmenu(int index, std::vector<Option> &options, const char *title) {
     tft.fillRect(tftWidth - 5, 0, 5, tftHeight, bruceConfig.bgColor);
     tft.fillRect(tftWidth - 5, index * tftHeight / menuSize, 5, tftHeight / menuSize, bruceConfig.priColor);
 
-    // Task 06 demo shell: bottom control hints (TURN / SEL / BACK).
+ // demo shell: bottom control hints (TURN / SEL / BACK).
     drawMenuHintBar();
 
 #if defined(HAS_TOUCH)
@@ -1568,12 +1577,12 @@ void drawMfkey64Icon(int x, int y) {
 }
 
 // ####################################################################################################
-//  Draw a JPEG on the TFT, images will be cropped on the right/bottom sides if they do not fit
+ // Draw a JPEG on the TFT, images will be cropped on the right/bottom sides if they do not fit
 // ####################################################################################################
-//  from:
-//  https://github.com/Bodmer/TFT_eSPI/blob/master/examples/Generic/ESP32_SDcard_jpeg/ESP32_SDcard_jpeg.ino
-//  This function assumes xpos,ypos is a valid screen coordinate. For convenience images that do not
-//  fit totally on the screen are cropped to the nearest MCU size and may leave right/bottom borders.
+ // from:
+ // https://github.com/Bodmer/TFT_eSPI/blob/master/examples/Generic/ESP32_SDcard_jpeg/ESP32_SDcard_jpeg.ino
+ // This function assumes xpos,ypos is a valid screen coordinate. For convenience images that do not
+ // fit totally on the screen are cropped to the nearest MCU size and may leave right/bottom borders.
 void jpegRender(int xpos, int ypos) {
 
     // jpegInfo(); // Print information from the JPEG file (could comment this line out)
@@ -1743,10 +1752,10 @@ bool showJpeg(const uint8_t *data_array, size_t data_size, int x, int y, bool ce
 
 #if !defined(LITE_VERSION)
 // ####################################################################################################
-//  Draw a GIF on the TFT
-//  derived from
-//  https://github.com/bitbank2/AnimatedGIF/blob/master/examples/TFT_eSPI_memory/TFT_eSPI_memory.ino and
-//  https://github.com/bitbank2/AnimatedGIF/blob/master/examples/best_practices_example/best_practices_example.ino
+ // Draw a GIF on the TFT
+ // derived from
+ // https://github.com/bitbank2/AnimatedGIF/blob/master/examples/TFT_eSPI_memory/TFT_eSPI_memory.ino and
+ // https://github.com/bitbank2/AnimatedGIF/blob/master/examples/best_practices_example/best_practices_example.ino
 // ####################################################################################################
 
 Gif::Gif() : gifPosition(0, 0) {}

@@ -287,7 +287,7 @@ JSValue native_storageExists(JSContext *ctx, JSValue *this_val, int argc, JSValu
 JSValue native_storageSize(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     (void)this_val;
     (void)argc;
-    // usage: storage.size(path: string | Path): number  (-1 when missing)
+ // usage: storage.size(path: string | Path): number (-1 when missing)
     FileParamsJS fileParams = js_get_path_from_params(ctx, argv, true);
     if (!fileParams.path.startsWith("/")) fileParams.path = "/" + fileParams.path;
     if (!fileParams.exist) return JS_NewInt32(ctx, -1);

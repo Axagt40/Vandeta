@@ -14,19 +14,19 @@
 #include <globals.h>
 #include <math.h>
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // SubGHz Wardriver
 //
 // Capture primitive: one RMT RX channel with a 20 ms idle threshold, re-armed
 // after every burst. A burst therefore ends at the gap between two button
-// presses, which is exactly the unit that should become one .sub file.
+ // presses, which is exactly the unit that should become one.sub file.
 //
 // Why not reuse rf_raw_record(): that one records a single burst for 20 s after
 // the first signal and then stops. A wardriver has to run for hours, must never
 // grow its memory use, and must not keep the previous burst around - so the
 // pulse train is hashed, compared against a ring of recent fingerprints and
 // streamed to the card immediately.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define WR_RX_SYMBOLS_MAX 128 // 256 pulses per RMT read. A whole KeeLoq press (~140
                               // pulses) then fits in a single read, so not a single pulse
@@ -51,6 +51,10 @@
 // written, the radio was not listening. The pulses in that window are in no read
 // at all, so the capture is chopped and must not be kept.
 #define WR_OVERLAP_US 4000
+// A band that is not the configured one is only listened to this long when the
+// carrier-sense bit says the band is quiet, so the wardriver returns to the
+// band the remotes are on instead of parking on an empty one for a full dwell.
+#define WR_QUIET_PROBE_MS 50
 
 // The bands worth covering on a walk: EU/Asia 433 and 868, US 315 and 915.
 // A capture records the band it was heard on, so replays go back out on it.
@@ -184,7 +188,7 @@ static bool wrSaveBurst(FS *fs, const rmt_symbol_word_t *s, size_t n, WardriverS
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Streaming burst writer
 //
 // An RMT read holds only as many symbols as the driver's buffer (64 by default,
@@ -201,7 +205,7 @@ static bool wrSaveBurst(FS *fs, const rmt_symbol_word_t *s, size_t n, WardriverS
 // RAM, so a long press costs card space and nothing else, and the card is not
 // touched at all until a burst is known to be long (short noise bursts still
 // take the old path, so they never create files).
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The CC1101's OOK slicer emits random edges when no carrier is present, and
 // those edges are only a few µs long - a 10 s walk collected bursts of ~1000
 // two-to-twenty-µs pulses and saved them as "signals". A real OOK remote never
@@ -210,7 +214,7 @@ static bool wrSaveBurst(FS *fs, const rmt_symbol_word_t *s, size_t n, WardriverS
 // many edges it has.
 #define WR_SHORT_PULSE_US 50
 
-// Task 1, phase 3: patchable slot ward_capture_burst. It is the burst filter
+ // patchable slot ward_capture_burst. It is the burst filter
 // that decides what a wardriver run keeps, so a payload can change capture
 // behaviour without a reflash.
 __attribute__((noinline)) static bool
@@ -377,7 +381,7 @@ static void wrCloseBurst(WardriverStats &st) {
     }
 }
 
-// Mode helpers (task 7). The suffix is the same slot the old " HOP" tag used.
+ // Mode helpers. The suffix is the same slot the old " HOP" tag used.
 static const char *wrModeTag(uint8_t mode) {
     switch (mode) {
         case WR_MODE_FAST_HOP: return " FASTHOP";
@@ -417,20 +421,23 @@ static bool wrCarrierSense() {
 }
 
 // The frame is painted once and then only the rows that can change are
-// cleared. `full` used to mean a fillScreen(), and the run sets it on every
-// band hop - in fast hop that is the whole 320x170 panel going blank and
-// repainting several times a second, which is the constant flashing on the
-// wardriver screen. Static chrome is drawn on the first pass; every dynamic
-// field owns a small rectangle that is repainted opaque.
+// cleared. The run still sets `full` on every band hop and every saved burst,
+// but that is only a request to redraw the DYNAMIC rows now - it must never
+// repaint the chrome, because a hop would then blank the whole 320x170 panel
+// several times a second (the constant flashing on the wardriver screen; the
+// quiet-probe hop made it worse by hopping more often). drawMainBorder() runs
+// exactly once per run, on the first pass, and every dynamic field owns a small
+// rectangle that is repainted opaque.
 static bool wrChrome = false;
 
-static void wrDraw(bool full, const WardriverStats &st, bool listening, float freqMhz, const char *modeTag) {
+static void wrDraw(const WardriverStats &st, bool listening, float freqMhz, const char *modeTag) {
     // No String on this path: it redraws once a second for the whole walk, and
     // a growing String per field is exactly the heap churn this loop avoids.
     char line[64];
     const uint16_t bg = bruceConfig.bgColor;
 
-    if (full || !wrChrome) {
+    if (!wrChrome) {
+        if (bruceConfig.usbDebug) Serial.println("[wardriver] chrome painted (once per run)");
         drawMainBorder(true);
         tft.setTextSize(1);
         tft.setTextColor(bruceConfig.priColor, bg);
@@ -498,15 +505,15 @@ static void wrDraw(bool full, const WardriverStats &st, bool listening, float fr
     tft.print(line);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Session browser: replay a capture, or hand it to the decoders
 //
-// The capture screen only writes raw .sub files. Everything a session is worth
+ // The capture screen only writes raw.sub files. Everything a session is worth
 // is on the card afterwards: each capture can be replayed exactly as recorded
-// (the same RAW_Data path Files > .sub uses), or run through the OOK/KeeLoq
+ // (the same RAW_Data path Files >.sub uses), or run through the OOK/KeeLoq
 // decoders once and written out a second time as a protocol code, which is what
 // makes it reusable later. The raw file is never modified or removed.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define WR_LIST_MAX 40
 
@@ -631,7 +638,7 @@ static String wrIdentifyFile(FS *fs, const String &path, String *decodedPath) {
         // gaps until a protocol matches. The gap is not free-form: the decoder
         // divides it by the protocol's sync factor to recover `te`, so the sweep
         // covers the usual sync*te products (Princeton 31*350, CAME 36*700,
-        // Nice 36*700, KeeLoq 10*400, ...).
+ // Nice 36*700, KeeLoq 10*400,...).
         static const int gaps[] = {10850, 25200, 7000, 14000, 21000, 33600, 42000, 70000, 5000, 4000, 9000, 12000};
         // The stitch triples the capture in RAM; only attempt it when the result
         // still fits the timings ceiling, or a long capture would exhaust the
@@ -911,7 +918,7 @@ String rfWardriverSelfTest() {
     return out;
 }
 
-// --- console helpers (same code paths as the on-device menus) ----------------
+ // -- console helpers (same code paths as the on-device menus) ----------------
 
 String rfWardriverListFiles() {
     FS *fs = nullptr;
@@ -940,7 +947,7 @@ bool rfWardriverReplay(const String &path) {
     if (!p.startsWith("/")) p = String(RF_WARDRIVER_DIR) + "/" + p;
 
     // Raw captures go back out exactly as recorded: the pulse train is read from
-    // RAW_Data and replayed through the RMT TX motor. (The generic .sub path
+ // RAW_Data and replayed through the RMT TX motor. (The generic.sub path
     // would refuse them - a wardriver file carries no protocol preset, and
     // replaying it through the protocol encoder would re-encode, not replay.)
     std::vector<int> durs;
@@ -1119,7 +1126,7 @@ void rfWardriverRun(int maxSeconds) {
     WardriverStats st;
     wrChrome = false; // repaint the static frame on entry
 
-    // Three modes, one loop (task 7). A config value outside the enum can only
+ // Three modes, one loop. A config value outside the enum can only
     // come from a hand edit that slipped past fromFile(); treat it as Hop rather
     // than run a loop whose mode has no branch.
     const uint8_t mode =
@@ -1210,10 +1217,12 @@ void rfWardriverRun(int maxSeconds) {
 
     // Hop and fast hop start on the configured band and then walk the list;
     // wideband parks on that frequency and stays there for the whole run.
-    int bandIdx = 0;
+    int homeIdx = 0;
     for (int i = 0; i < WR_BAND_COUNT; i++) {
-        if (fabsf(WR_BANDS[i] - bruceConfig.rfWardriverFreq) < 0.01f) bandIdx = i;
+        if (fabsf(WR_BANDS[i] - bruceConfig.rfWardriverFreq) < 0.01f) homeIdx = i;
     }
+    int bandIdx = homeIdx;
+    bool bandBusy = false; // a burst was heard since the last band change
     float curFreq = hopping ? WR_BANDS[bandIdx] : bruceConfig.rfWardriverFreq;
 
     // Arm on the idle buffer and flip: the pulses that arrive while the read we
@@ -1394,24 +1403,51 @@ void rfWardriverRun(int maxSeconds) {
             lastSquelchPoll = millis();
         }
 
-        // Fast hop restarts its 120 ms dwell from the end of a burst, not from
-        // the last hop: the dwell is shorter than a 50-300 ms frame, so timing it
-        // from the hop would move the band in the middle of the next press.
-        if (burstEnded && fastHop) lastHop = millis();
+        // A burst restarts the dwell in BOTH hop modes, not only in fast hop: a
+        // keyfob press repeats its frame, and a band change in the gap between
+        // repeats would record the tail on a frequency it was never sent on (or
+        // miss it altogether).
+        if (burstEnded) {
+            lastHop = millis();
+            bandBusy = true;
+        }
 
         // Never hop in the middle of a burst: the tail would be recorded on a
         // different band than the header says, and replaying the file would
-        // then send half of it on the wrong frequency.
-        if (hopping && !wrStream.active && millis() - lastHop > wrDwellMs(fastHop)) {
-            bandIdx = (bandIdx + 1) % WR_BAND_COUNT;
-            curFreq = WR_BANDS[bandIdx];
-            setMHZ(curFreq);
-            lastHop = millis();
-            full = true;
+        // then send half of it on the wrong frequency. The configured band gets
+        // the whole dwell; a band with no energy on it is only probed for
+        // WR_QUIET_PROBE_MS, so a walk stays where the remotes are instead of
+        // spending three quarters of every cycle on 315/868/915.
+        if (hopping && !wrStream.active) {
+            const uint32_t dwell = wrDwellMs(fastHop);
+            bool visitDone;
+            if (bandIdx == homeIdx || bandBusy) {
+                visitDone = millis() - lastHop > dwell;
+            } else {
+                visitDone = millis() - lastHop > WR_QUIET_PROBE_MS && !wrCarrierSense();
+            }
+            if (visitDone) {
+                bandIdx = (bandIdx + 1) % WR_BAND_COUNT;
+                curFreq = WR_BANDS[bandIdx];
+                setMHZ(curFreq);
+                lastHop = millis();
+                bandBusy = false;
+                full = true;
+                // With Developer Mode on, the band schedule is visible over the
+                // cable: the configured band should own most of the lines.
+                if (bruceConfig.usbDebug) {
+                    // dtostrf, not %f: this image is linked without float printf.
+                    char bandText[12];
+                    dtostrf((double)curFreq, 0, 2, bandText);
+                    Serial.printf(
+                        "[wardriver] band %s MHz (%s)\n", bandText, bandIdx == homeIdx ? "home" : "probe"
+                    );
+                }
+            }
         }
 
         if (full || millis() - lastDraw > 1000) {
-            wrDraw(full, st, running, curFreq, wrModeTag(mode));
+            wrDraw(st, running, curFreq, wrModeTag(mode));
             full = false;
             lastDraw = millis();
         }

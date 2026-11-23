@@ -9,7 +9,7 @@
 // after they stop advertising, so a phone that walks past is still readable.
 //
 // Names beyond Apple (Tile, Samsung SmartTag, Chipolo, Fast Pair / Find My,
-// ASHA hearing aids) come from the vendor table in the .cpp, keyed on the
+ // ASHA hearing aids) come from the vendor table in the.cpp, keyed on the
 // advertised 16-bit service UUID, company id or name. A recognised tracker can
 // be opened with SEL -> Track: big live RSSI, since-listed min/max, a proximity
 // bar in the theme ramp, and a rising-signal cue.

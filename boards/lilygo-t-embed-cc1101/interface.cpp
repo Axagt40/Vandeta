@@ -355,7 +355,7 @@ void checkReboot() {
                     powerDownNFC();
                     powerDownCC1101();
                     tft.sleep(true);
-                    delay(1000); // Delay for debouncing ;)
+                    delay(1000); // Delay for debouncing;)
                     digitalWrite(PIN_POWER_ON, LOW);
                     if (powerOffHold) {
                         // BQ25896 shutdown: on a healthy PMU the rail is cut and
@@ -446,5 +446,63 @@ int getChargeLimitVoltage() {
     return chargerReady ? (int)PPM.getChargeTargetVoltage() : 0;
 #else
     return 0;
+#endif
+}
+
+/***************************************************************************************
+** Function name: setChargeEnabled()
+** Description:   Turns the BQ25896's charging FET on or off without touching the
+**                charge-target voltage. Used by two callers in settings.cpp:
+**                  - the charge limit, which stops charging at the limit and
+**                    restarts a few percent below it (a target voltage alone
+**                    leaves the charger topping off in a loop), and
+**                  - Charging Optimization, which pauses charging while the
+**                    board is hot.
+**                VBUS keeps powering the board while charging is off, so this
+**                never forces a run from the battery. Returns false when the
+**                charger is absent or refused the write.
+***************************************************************************************/
+bool setChargeEnabled(bool on) {
+#ifdef T_EMBED_1101
+    if (!chargerReady) return false;
+    // An armed watchdog would reload the defaults - including CHG_CONFIG - on
+    // its own, silently undoing this within 40 s.
+    if (PPM.isEnableWatchdog()) PPM.disableWatchdog();
+    if (on)
+        PPM.enableCharge();
+    else
+        PPM.disableCharge();
+    return PPM.isEnableCharge() == on;
+#else
+    (void)on;
+    return false;
+#endif
+}
+
+/// Readback of CHG_CONFIG. The charge-limit cutoff uses this to prove that the
+/// pause really landed on the chip instead of trusting its own flag.
+bool isChargeEnabled() {
+#ifdef T_EMBED_1101
+    return chargerReady ? PPM.isEnableCharge() : false;
+#else
+    return false;
+#endif
+}
+
+/// The charger chip's own charge status (not the gauge's). `battery` prints it
+/// next to the gauge value so a stale gauge reading cannot look like a failure.
+bool chargerIsCharging() {
+#ifdef T_EMBED_1101
+    return chargerReady ? PPM.isCharging() : false;
+#else
+    return false;
+#endif
+}
+
+bool chargerVbusPresent() {
+#ifdef T_EMBED_1101
+    return chargerReady ? PPM.isVbusIn() : false;
+#else
+    return false;
 #endif
 }

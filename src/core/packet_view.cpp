@@ -21,8 +21,8 @@
 #include <nvs_flash.h>
 #include <vector>
 
-// ---------------------------------------------------------------------------
-// Task 17 - real-time packet monitoring dashboard  (phase 2: live capture)
+ // --------------------------------------------------------------------------
+ // real-time packet monitoring dashboard (phase 2: live capture)
 //
 // The dashboard is a bounded, thread-safe ring of RADIO METADATA. Each radio
 // tap parses only what is needed to describe a frame (source, channel,
@@ -33,7 +33,7 @@
 // Producers: the WiFi promiscuous callback (WiFi task context), the BLE scan
 // task, an NRF24 capture task, and the CC1101 pulse ISR. Consumer: the main
 // loop. All access to the ring goes through a tiny critical section.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define PV_ROWS 6
 #define PV_RING 64
@@ -53,7 +53,7 @@ struct PvEntry {
     char text[20];  // open SSID / device name when advertised
 };
 
-// The ring is pure scratch (64 x 56 = 3.5 KB) and used to sit in .bss, i.e. it
+ // The ring is pure scratch (64 x 56 = 3.5 KB) and used to sit in.bss, i.e. it
 // cost internal DRAM from boot even for users who never open the packet
 // monitor. It is allocated when the monitor starts, from PSRAM when available
 // (internal heap as the fallback on a board without it). pvFeed() is also
@@ -83,11 +83,11 @@ static uint32_t pvLastSampleTotal = 0;
 static uint32_t pvDirtySeq = 0; // last seq the dashboard already drew
 static float pvPps = 0.0f;
 
-// --- filters ---------------------------------------------------------------
+ // -- filters ---------------------------------------------------------------
 struct PvFilter {
-    int radio = -1;   // -1 any, else PacketSource
-    int cat = -1;     // -1 any, else PV_CAT_*
-    int channel = -1; // -1 any
+    int radio = -1; // 1 any, else PacketSource
+    int cat = -1; // 1 any, else PV_CAT_*
+    int channel = -1; // 1 any
     uint8_t oui[3] = {0, 0, 0};
     bool hasOui = false;
     String text;
@@ -97,7 +97,7 @@ static PvFilter pvFilter;
 static bool pvDirty = true;
 static bool pvPaused = false;
 
-// --- WiFi raw frames for the pcap export -----------------------------------
+ // -- WiFi raw frames for the pcap export -----------------------------------
 #define PV_PCAP_MAX 48
 #define PV_PCAP_SNAP 512
 struct PvPcapSlot {
@@ -109,6 +109,7 @@ struct PvPcapSlot {
 static PvPcapSlot *pvPcap = nullptr;
 static volatile uint16_t pvPcapWrite = 0;
 static volatile uint16_t pvPcapTotal = 0;
+static volatile uint16_t pvPcapRead = 0; // streaming cursor (see pktPcapNext)
 
 // ===========================================================================
 // Ring
@@ -127,6 +128,7 @@ static void pvResetAll() {
     portEXIT_CRITICAL(&pvMux);
     pvPcapWrite = 0;
     pvPcapTotal = 0;
+    pvPcapRead = 0;
     pvStartMs = millis();
     pvLastSampleMs = pvStartMs;
     pvLastSampleTotal = 0;
@@ -507,6 +509,69 @@ static void pvWifiStop() {
         heap_caps_free(pvPcap);
         pvPcap = nullptr;
     }
+}
+
+// ===========================================================================
+// Live PCAP streaming (USB)
+//
+// The dashboard's Export screen writes the ring to /packets.pcap on the card
+// when the user asks. This is the same ring, consumed live: the framed USB
+ // protocol drains it and the host writes a.pcap as the frames arrive, so
+// Packet Monitor can be piped into Wireshark without a card write and without
+// leaving a file behind. There is one reader by design (the USB pump) and the
+// ring is bounded (PV_PCAP_MAX frames), so a host that stops reading simply
+// loses the oldest frames - pktPcapSeen() still counts everything captured.
+// ===========================================================================
+
+static volatile bool pvPcapStream = false;
+
+bool pktPcapStreaming() { return pvPcapStream; }
+uint32_t pktPcapSeen() { return pvPcapTotal; }
+
+bool pktPcapStart(uint8_t channel) {
+    if (pvPcapStream) return true;
+    pvResetAll();
+    if (!pvWifiStart()) return false; // it prints the reason to the console
+    // pvWifiStart allocates the slot ring, picks channel 1 and enables
+    // promiscuous mode. A live capture must not hop: the ring is drained by the
+    // USB pump, not by a screen, so pvWifiHop() never runs and the channel stays
+    // where it was asked to sit.
+    if (channel >= 1 && channel <= 14) {
+        pvWifiCh = channel;
+        esp_wifi_set_channel(pvWifiCh, WIFI_SECOND_CHAN_NONE);
+    }
+    pvPcapRead = 0;
+    pvPcapStream = true;
+    return true;
+}
+
+void pktPcapStop() {
+    if (!pvPcapStream) return;
+    pvPcapStream = false;
+    pvPcapRead = 0;
+    // Frees the slot ring and the WiFi driver, the same way leaving the
+    // dashboard does - otherwise a later BLE/NRF tap finds ~60 KB of internal
+    // DRAM gone (measured on this board when the driver was left up).
+    pvWifiStop();
+}
+
+bool pktPcapNext(uint32_t *sec, uint32_t *usec, uint8_t *buf, uint16_t *len) {
+    bool ok = false;
+    if (!pvPcap) return false;
+    portENTER_CRITICAL(&pvMux);
+    if (pvPcapRead != pvPcapWrite) {
+        PvPcapSlot &s = pvPcap[pvPcapRead];
+        if (s.len > 0) {
+            *sec = s.sec;
+            *usec = s.usec;
+            *len = s.len;
+            memcpy(buf, s.data, s.len);
+            ok = true;
+        }
+        pvPcapRead = (uint16_t)((pvPcapRead + 1) % PV_PCAP_MAX);
+    }
+    portEXIT_CRITICAL(&pvMux);
+    return ok;
 }
 
 // Hop the WiFi channel periodically. Never touches the user's other radios.

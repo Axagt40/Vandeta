@@ -1,5 +1,5 @@
 #include "mitm_uc.h"
-#include "core/dev/tunables.h" // task 1: portal.hold_ms
+#include "core/dev/tunables.h" // portal.hold_ms
 
 #if !defined(LITE_VERSION)
 
@@ -22,14 +22,14 @@
 // Without the password that link does not exist, so this path attacks the only
 // surface that is readable and writable without a key:
 //
-//   * 802.11 headers. Data frames carry their transmitter address in the clear
-//     even when the body is encrypted, so the clients of the picked AP can be
-//     listed without joining it; probe requests carry the SSID they are looking
-//     for, which is the passive recon this file reports.
-//   * Management frames. Deauth/disassoc are not encrypted, so the real AP's
-//     clients can be pushed off it.
-//   * The twin AP. Once a client lands on it, every DHCP lease, DNS query and
-//     HTTP request is ours - no key involved.
+ // * 802.11 headers. Data frames carry their transmitter address in the clear
+ // even when the body is encrypted, so the clients of the picked AP can be
+ // listed without joining it; probe requests carry the SSID they are looking
+ // for, which is the passive recon this file reports.
+ // * Management frames. Deauth/disassoc are not encrypted, so the real AP's
+ // clients can be pushed off it.
+ // * The twin AP. Once a client lands on it, every DHCP lease, DNS query and
+ // HTTP request is ours - no key involved.
 //
 // The engine that does the twin itself is wifi_portal_run() (wifi_atks.cpp);
 // this file owns the network picker, the client discovery and the payload glue.
@@ -46,15 +46,15 @@ static uint8_t sChannel = 0;
 
 static uint8_t sClients[MITM_UC_MAX_CLIENTS][6];
 static volatile int sClientCount = 0;
-static int sTargetIdx = -1; // -1 = every client
+static int sTargetIdx = -1; // 1 = every client
 
 static volatile bool sSniffing = false;
 static String sSeeked[MITM_UC_MAX_SEEKED];
 static volatile int sSeekedCount = 0;
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // State
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 bool mitmUcEnabled() { return sEnabled; }
 
@@ -89,9 +89,9 @@ static void ucSetNetwork(const String &ssid, const uint8_t *bssid, bool bssidOk,
     sTargetIdx = -1;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Passive discovery
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static String ucMacLabel(const uint8_t mac[6]) {
     char buf[18];
@@ -256,7 +256,7 @@ String mitmUcProbeSsid(int idx) {
 
 bool mitmUcSetTargetClient(int idx) {
     if (idx >= sClientCount) return false;
-    sTargetIdx = idx; // -1 is accepted: "all devices"
+    sTargetIdx = idx; // 1 is accepted: "all devices"
     return true;
 }
 
@@ -267,9 +267,9 @@ String mitmUcTargetLabel() {
     return String("All devices (deauth + twin)");
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Pickers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static void ucClearKeys() {
     EscPress = false;
@@ -393,9 +393,9 @@ void mitmUcPickTarget() {
     ucClearKeys();
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The run
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 String mitmUcRun(const MitmScriptResult &payload, uint32_t durationMs, bool draw, String &summary) {
     mitmUcEnsureNetwork();
@@ -437,7 +437,7 @@ String mitmUcRun(const MitmScriptResult &payload, uint32_t durationMs, bool draw
     cfg.redirect = redirect;
     cfg.hijackDns = true;
     cfg.draw = draw;
-    // No explicit duration: the task 1 tunable `portal.hold_ms` decides how long
+ // No explicit duration: the tunable `portal.hold_ms` decides how long
     // the twin holds (default 600000 = the WIFI_PORTAL_MAX_MS it replaced).
     cfg.durationMs =
         durationMs > 0 ? durationMs : (uint32_t)tuneGetByName("portal.hold_ms", nullptr);

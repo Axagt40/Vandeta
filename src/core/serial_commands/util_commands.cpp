@@ -297,7 +297,7 @@ uint32_t helpCallback(cmd *c) {
     serialDevice->println("  livepatch apply|reload|list|status - Change the JS layer live, no reflash.");
     serialDevice->println("  liveboot enable|disable|status - Run a script automatically at boot.");
     if (bruceConfig.usbDebug) {
-        // Task 1: developer-only, so it is not part of a stock `help` at all.
+ // developer-only, so it is not part of a stock `help` at all.
         // Gated on the switch itself, not the legacy devMode alias.
         serialDevice->println(
             "  tune list|get <name>|set <name> <value>|reset [name]|save|load - RAM tunables "
@@ -435,7 +435,7 @@ uint32_t navCallback(cmd *c) {
 uint32_t optionsCallback(cmd *c) {
     Command cmd(c);
     Argument arg = cmd.getArgument("run");
-    // int opt = arg.getValue().startsWith("-") ? -1 : arg.getValue().toInt();
+ // int opt = arg.getValue().startsWith("-") ? -1: arg.getValue().toInt();
     int opt = arg.getValue().toInt();
 
     std::vector<Option> &opts = activeMenuOptions();
@@ -599,13 +599,28 @@ uint32_t batteryCallback(cmd *c) {
         serialDevice->println("Backlight     : " + String(effective) + "%");
     }
     serialDevice->println("Charge limit  : " + String(chargeLimitPercent()) + "%");
+    serialDevice->println(
+        "Charge opt    : " + String(bruceConfig.chargeOptimize ? "ON" : "OFF") + " (" +
+        String(deviceTemperatureC(), 1) + " C)"
+    );
     if (mv > 0) {
         serialDevice->println("Charge target : " + String(mv) + " mV");
     } else {
         serialDevice->println("Charge target : unavailable (no readable charger)");
     }
+    // Gauge and charger are two different sources: with the limit cutoff the
+    // BQ27220 can still call itself "charging" while the BQ25896 is idle, and
+    // printing that as the battery state is exactly what looked like the limit
+    // not working. Both are reported, each under its own name.
+    serialDevice->println("Battery       : " + String(getBattery()) + "%");
+    serialDevice->println(String("Gauge         : ") + (isCharging() ? "charging" : "idle"));
+    // The charger chip, not the gauge: CHG_CONFIG is what the limit cutoff and
+    // Charging Optimization actually switch, so its readback is the proof that
+    // a pause landed (and stays landed after a watchdog reload or a replug).
+    serialDevice->println(String("Charge cfg    : ") + (isChargeEnabled() ? "ENABLED" : "DISABLED"));
     serialDevice->println(
-        "Battery       : " + String(getBattery()) + "%" + (isCharging() ? " (charging)" : "")
+        String("Charger       : ") + (chargerIsCharging() ? "charging" : "idle") +
+        (chargerVbusPresent() ? ", VBUS present" : ", no VBUS")
     );
     return true;
 }

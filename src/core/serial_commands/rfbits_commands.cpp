@@ -7,12 +7,12 @@
 // `devflash`: this CLI matches whole command words.
 //
 // Modes:
-//   show                          what is loaded
-//   load <file.sub>               from the SD card
-//   set <bits> <te> <MHz>         a hand-typed capture
-//   flip <bit> | trim <n> | stretch <pct> | shorten <pct> | te <us> | repeat <n>
-//   tx                            re-modulate and send
-//   debruijn <n> [te] [MHz]       generate B(2,n) and force it
+ // show what is loaded
+ // load <file.sub> from the SD card
+ // set <bits> <te> <MHz> a hand-typed capture
+ // flip <bit> | trim <n> | stretch <pct> | shorten <pct> | te <us> | repeat <n>
+ // tx re-modulate and send
+ // debruijn <n> [te] [MHz] generate B(2,n) and force it
 static uint32_t rfbitsCallback(cmd *c) {
     Command cmd(c);
     String mode = cmd.getArgument(0).getValue();

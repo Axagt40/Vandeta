@@ -169,7 +169,7 @@ static void soundTask(void *) {
 #elif defined(BUZZ_PIN)
         for (int i = 0; i < count; i++) {
             if (!cueAllowed()) break; // muted or a radio started mid-cue
-            // tone(BUZZ_PIN, ...) has no gain, so the level is ignored on these
+ // tone(BUZZ_PIN,...) has no gain, so the level is ignored on these
             // boards. Do not fake one by shortening the note.
             tone(BUZZ_PIN, notes[i].freq, notes[i].ms);
             vTaskDelay(pdMS_TO_TICKS(notes[i].ms));

@@ -50,7 +50,7 @@ String scanChannels(bool web) {
     }
 
     if (web) result += "}";
-    return result; // return a string in this format "{1,32,45,32,84,32 .... 12,54,65}" with 80 values to be
+    return result; // return a string in this format "{1,32,45,32,84,32.... 12,54,65}" with 80 values to be
                    // used in the WebUI (Future)
 }
 

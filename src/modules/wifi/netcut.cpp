@@ -492,7 +492,7 @@ static void _activeLoop() {
     }
 
     while (!check(EscPress)) {
-        // --- NON-BLOCKING ARP SCANNER (1 IP per 50ms, like original NetCut) ---
+ // -- NON-BLOCKING ARP SCANNER (1 IP per 50ms, like original NetCut) ---
         if (iface && (s_cutAllActive || s_trollAllActive)) {
             if (millis() - lastScanStep > 50) {
                 lastScanStep = millis();
@@ -525,7 +525,7 @@ static void _activeLoop() {
             }
         }
 
-        // --- Troll timer logic (individual per device, same as original NetCut) ---
+ // -- Troll timer logic (individual per device, same as original NetCut) ---
         for (int i = 0; i < s_deviceCount; i++) {
             if (!s_devices[i].isTroll || s_devices[i].isVip) continue;
 
@@ -549,7 +549,7 @@ static void _activeLoop() {
             }
         }
 
-        // --- Periodic re-poison for CUT devices + TROLL(offline phase) ---
+ // -- Periodic re-poison for CUT devices + TROLL(offline phase) ---
         if (millis() - lastPoison > NETCUT_ARP_INTERVAL_MS) {
             lastPoison = millis();
             for (int i = 0; i < s_deviceCount; i++) {
@@ -570,7 +570,7 @@ static void _activeLoop() {
             }
         }
 
-        // --- Update display every 500ms ---
+ // -- Update display every 500ms ---
         if (millis() - lastRedraw > 500) {
             lastRedraw = millis();
 

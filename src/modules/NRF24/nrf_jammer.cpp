@@ -42,9 +42,17 @@
     PLL locks "spreads energy like a sweep". It does not: the PA output is on a
     frequency the PLL has not settled to, so the carrier is a chirp that a
     receiver tuned to any one channel only sees as a few microseconds of
-    off-frequency noise. 150 us is the first value at or above the ~130 us lock
-    time, so every channel now radiates on-frequency; a 40-channel rotation still
-    finishes in ~6 ms, well inside a BLE connection event interval.
+    off-frequency noise. It was then raised to 150 us - exactly the ~130 us PLL
+    lock - which is still useless: only ~20 us of every 150 us visit is on-air,
+    so a 40-channel rotation spent 0.3 % of the time on any one frequency while
+    the stock sweep (one loop pass per channel) kept jamming. Measured verdict on
+    the board: "Enchanted does not jam at all" while Sequential did.
+
+    A visit must be a multiple of the lock time for the extra to radiate, so the
+    base dwell is 2 ms: ~1.87 ms of locked carrier per channel, i.e. the same
+    1/N share a sweep gets, with no off-frequency chirp. Hot channels park for
+    ENCH_TARGET_DWELL_US or more. A 40-channel rotation is ~80 ms, still inside
+    a BLE connection event cadence.
 
     The activity map is the nRF24's own RPD bit (received power > ~-64 dBm),
     sampled per channel while the carrier is briefly down.
@@ -53,9 +61,9 @@
 #define ENCH_SCAN_MS 800          // re-scan period (carrier is off while it runs)
 #define ENCH_RPD_SETTLE_US 250    // RX settle before the RPD bit is valid
 #define ENCH_MAX_TARGETS 12       // busiest channels that get a parked dwell
-#define ENCH_BASE_DWELL_US 150    // >= the nRF24 PLL re-lock (~130 us): every channel locks
-#define ENCH_TARGET_DWELL_US 300  // a hot channel parks >= nRF24 PLL re-lock (~130 us)
-#define ENCH_MAX_DWELL_US 1600    // ...and at most this long, so a rotation stays short
+#define ENCH_BASE_DWELL_US 2000   // 15x the ~130 us PLL lock: the visit is on-air, not a chirp
+#define ENCH_TARGET_DWELL_US 6000 // a hot channel parks for a full packet burst
+#define ENCH_MAX_DWELL_US 12000 //...and at most this long, so a rotation stays bounded
 
 // Enchanted's own BLE coverage, swapped in for the two BLE rows only. BLE data
 // channel k sits at 2402 + 2k MHz, i.e. nRF24 channel 2 + 2k, so the 40 data
@@ -153,7 +161,7 @@ static void enchScan(const NrfJamMode &m) {
         }
         uint8_t ch = cand[best];
         enchTargets[enchTargetCount] = ch;
-        uint16_t dwell = ENCH_TARGET_DWELL_US + (uint16_t)enchScore[ch] * 5;
+        uint16_t dwell = ENCH_TARGET_DWELL_US + (uint16_t)enchScore[ch] * 10;
         if (dwell > ENCH_MAX_DWELL_US) dwell = ENCH_MAX_DWELL_US;
         enchDwellByCh[ch] = dwell;
         enchTargetCount++;
@@ -184,8 +192,9 @@ static void enchScan(const NrfJamMode &m) {
 }
 
 // One step of the Enchanted engine: re-scan when due, then hold the carrier on
-// the next target for its weighted dwell. If nothing was heard, fall back to a
-// short dwell sweep of the whole list so a quiet-but-present target is covered.
+// the next channel of the rotation for its dwell (the base dwell when the last
+// scan heard nothing there). Nothing is ever skipped, so a quiet-but-present
+// target is covered on every rotation even while the activity map is empty.
 static void enchantedTick(const NrfJamMode &m) {
     if ((uint32_t)(millis() - enchLastScan) >= ENCH_SCAN_MS) {
         enchScan(m);

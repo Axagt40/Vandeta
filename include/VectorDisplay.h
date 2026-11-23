@@ -327,7 +327,7 @@ public:
 
             return;
             // if (!waitForAck)
-            //     return;
+ // return;
 
             while ((millis() - t0) < 500) {
                 if (readMessage(NULL) && !memcmp(readBuf, "Acknwld", 7) && readBuf[7] == c) {
@@ -1016,7 +1016,7 @@ public:
         drawRoundRect(x, y, w, h, r, fg_color);
     }
 
-    // Draw a filled rounded rectangle , corner radius r and bounding box defined by x,y and w,h
+ // Draw a filled rounded rectangle, corner radius r and bounding box defined by x,y and w,h
     void fillSmoothRoundRect(
         int32_t x, int32_t y, int32_t w, int32_t h, int32_t radius, uint32_t color,
         uint32_t bg_color = 0x00FFFFFF

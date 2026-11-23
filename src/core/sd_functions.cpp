@@ -527,7 +527,7 @@ String crc32File(FS &fs, const String &filepath) {
 
     // esp_rom_crc32_le() chains across calls, so the running value is fed back
     // in. It hashes to the same value as the old one-shot call, which reduced
-    // to esp_rom_crc32_le(0, ...) once `~x ^ 0xffffffff` was folded away.
+ // to esp_rom_crc32_le(0,...) once `~x ^ 0xffffffff` was folded away.
     uint8_t buf[HASH_CHUNK];
     uint32_t romCRC = 0;
     while (file.available()) {
@@ -669,7 +669,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
         }
     }
     bool exit = false;
-    // returnToMenu=true;  // make sure menu is redrawn when quitting in any point
+ // returnToMenu=true; // make sure menu is redrawn when quitting in any point
 
     readFs(fs, Folder, allowed_ext);
 

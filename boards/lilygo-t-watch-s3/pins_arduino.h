@@ -19,7 +19,7 @@ static const uint8_t LED_BUILTIN = SOC_GPIO_PIN_COUNT + PIN_NEOPIXEL;
 #define RGB_BUILTIN LED_BUILTIN
 #define RGB_BRIGHTNESS 64
 
-// #define HAS_KEYBOARD    //has keyboard to use
+ // #define HAS_KEYBOARD //has keyboard to use
 // #define HAS_KEYBOARD_HID //has keyboard to use
 #define KB_HID_EXIT_MSG "Mid Btn + Space to exit"
 

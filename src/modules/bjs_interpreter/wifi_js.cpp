@@ -257,7 +257,7 @@ JSValue native_httpFetch(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
                     if (keyRaw == NULL) break;
                     // JS_GetOwnPropertyByIndex() returns JS_ToCString() over a
                     // JSCStringBuf that is local to itself, so for a short name
-                    // ("Host", "Date", ...) the pointer is already dangling the
+ // ("Host", "Date",...) the pointer is already dangling the
                     // moment it returns. Copy immediately, before any engine call.
                     String key = keyRaw;
                     JSValue hv = JS_GetPropertyStr(ctx, *headers, key.c_str());
@@ -649,8 +649,8 @@ JSValue native_wifiDeauthAll(JSContext *ctx, JSValue *this_val, int argc, JSValu
 
 JSValue native_wifiBeaconSpam(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.beaconSpam(mode?: int, seconds?: int, ssid?: string)
-    //   mode 0 = funny SSID list, 1 = rickroll list, 2 = random SSIDs,
-    //   4 = single SSID (ssid followed by a counter)
+ // mode 0 = funny SSID list, 1 = rickroll list, 2 = random SSIDs,
+ // 4 = single SSID (ssid followed by a counter)
     // returns: number of beacon frames sent
     int mode = 0;
     if (argc > 0 && JS_IsNumber(ctx, argv[0])) JS_ToInt32(ctx, &mode, argv[0]);
@@ -886,11 +886,11 @@ JSValue native_wifiInjectPacket(JSContext *ctx, JSValue *this_val, int argc, JSV
 
 JSValue native_wifiSendRaw80211(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.sendRaw80211(frameHex: string, channel?: int, options?: {
-    //            repeat?: int,     // 1-64 transmissions (default 1)
-    //            iface?: string,   // "auto" (default), "sta" or "ap"
-    //            fcs?: bool,       // append a CRC32 FCS (default false)
-    //            gapMs?: int       // delay between repeats, 0-100 (default 0)
-    //        })
+ // repeat?: int, // 1-64 transmissions (default 1)
+ // iface?: string, // "auto" (default), "sta" or "ap"
+ // fcs?: bool, // append a CRC32 FCS (default false)
+ // gapMs?: int // delay between repeats, 0-100 (default 0)
+ // })
     // returns: { ok, sent, failed, len, channel, iface, error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0]))
         return JS_ThrowTypeError(ctx, "wifiSendRaw80211(frameHex:string, channel?:int, options?:object)");
@@ -1000,7 +1000,7 @@ JSValue native_wifiCaptureStop(JSContext *ctx, JSValue *this_val, int argc, JSVa
 
 JSValue native_wifiGetCapturedPackets(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.getCapturedPackets(sessionId: int, maxPackets?: int)
-    // returns: [{ timestamp, channel, rssi, data: "hexstring" }, ...]
+ // returns: [{ timestamp, channel, rssi, data: "hexstring" },...]
     if (argc < 1 || !JS_IsNumber(ctx, argv[0]))
         return JS_ThrowTypeError(ctx, "wifiGetCapturedPackets(sessionId:int, maxPackets?:int)");
 
@@ -1128,17 +1128,17 @@ static bool js_get_bool_prop(JSContext *ctx, JSValue obj, const char *name, bool
 
 JSValue native_wifiPortal(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.portal(ssid: string, channel?: int, options?: {
-    //            html?: string,       // page served for every request
-    //            htmlFile?: string,   // page loaded from SD/LittleFS when html is absent
-    //            redirect?: string,   // 302 target for every request (beats html)
-    //            durationMs?: int,    // 2000-600000, default 60000
-    //            deauth?: bool,       // kick clients off the real AP
-    //            bssid?: string,      // real AP to deauth, required by deauth:true
-    //            password?: string,   // twin AP password, empty = open
-    //            dns?: bool,          // hijack every DNS name (default true)
-    //            gateway?: string,    // twin IP, default bruceConfig.evilPortalGatewayIp
-    //            maxClients?: int     // 1-8, default 4
-    //        })
+ // html?: string, // page served for every request
+ // htmlFile?: string, // page loaded from SD/LittleFS when html is absent
+ // redirect?: string, // 302 target for every request (beats html)
+ // durationMs?: int, // 2000-600000, default 60000
+ // deauth?: bool, // kick clients off the real AP
+ // bssid?: string, // real AP to deauth, required by deauth:true
+ // password?: string, // twin AP password, empty = open
+ // dns?: bool, // hijack every DNS name (default true)
+ // gateway?: string, // twin IP, default bruceConfig.evilPortalGatewayIp
+ // maxClients?: int // 1-8, default 4
+ // })
     // returns: { ok, ssid, channel, ip, requests, deauthFrames, clients, elapsedMs, error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0]))
         return JS_ThrowTypeError(ctx, "wifiPortal(ssid:string, channel?:int, options?:object)");
@@ -1351,18 +1351,18 @@ static JSValue wifi_js_http_inject(JSContext *ctx, JSValue *argv, int argc, cons
 
 JSValue native_wifiInjectDns(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.injectDns(clientMac, domain, answerIp, channel?, options?: {
-    //            bssid?: string,   // the AP's BSSID (addr2/addr3); default broadcast
-    //            srcIp?: string,   // DNS server to spoof, e.g. the client's gateway
-    //            dstIp?: string,   // client IP; default 255.255.255.255 (broadcast)
-    //            srcPort?: int,    // default 53
-    //            dstPort?: int,    // the client's query source port, from the capture
-    //            txid?: int,       // transaction id of the client's query
-    //            ttl?: int,        // answer TTL, default 300
-    //            repeat?: int,     // 1-64 transmissions, default 3
-    //            gapMs?: int       // delay between them, default 0
-    //        })
+ // bssid?: string, // the AP's BSSID (addr2/addr3); default broadcast
+ // srcIp?: string, // DNS server to spoof, e.g. the client's gateway
+ // dstIp?: string, // client IP; default 255.255.255.255 (broadcast)
+ // srcPort?: int, // default 53
+ // dstPort?: int, // the client's query source port, from the capture
+ // txid?: int, // transaction id of the client's query
+ // ttl?: int, // answer TTL, default 300
+ // repeat?: int, // 1-64 transmissions, default 3
+ // gapMs?: int // delay between them, default 0
+ // })
     // returns: { ok, frames, len, payloadLen, channel, clientMac, domain,
-    //            answerIp, srcIp, dstIp, dstPort, txid, error? }
+ // answerIp, srcIp, dstIp, dstPort, txid, error? }
     if (argc < 3 || !JS_IsString(ctx, argv[0]) || !JS_IsString(ctx, argv[1]) || !JS_IsString(ctx, argv[2]))
         return JS_ThrowTypeError(
             ctx, "wifiInjectDns(clientMac:string, domain:string, answerIp:string, channel?:int, options?:object)"
@@ -1479,13 +1479,13 @@ JSValue native_wifiInjectDns(JSContext *ctx, JSValue *this_val, int argc, JSValu
 
 JSValue native_wifiInjectHttp(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.injectHttp(clientMac, serverIp, payload, channel?, options?)
-    //   Sends an arbitrary L4 payload as a TCP data segment from `serverIp`.
-    //   options: { bssid, dstIp, srcPort (default 80), dstPort (default 80),
-    //              seq, ack, flags (default 0x18 PSH+ACK), repeat (3), gapMs }
-    //   To be accepted, dstPort/seq/ack must match the real connection - read
-    //   them from a captured packet with wifi.packetInfo().
+ // Sends an arbitrary L4 payload as a TCP data segment from `serverIp`.
+ // options: { bssid, dstIp, srcPort (default 80), dstPort (default 80),
+ // seq, ack, flags (default 0x18 PSH+ACK), repeat (3), gapMs }
+ // To be accepted, dstPort/seq/ack must match the real connection - read
+ // them from a captured packet with wifi.packetInfo().
     // returns: { ok, frames, len, payloadLen, status, channel, clientMac,
-    //            serverIp, dstIp, srcPort, dstPort, seq, ack, error? }
+ // serverIp, dstIp, srcPort, dstPort, seq, ack, error? }
     if (argc < 3 || !JS_IsString(ctx, argv[0]) || !JS_IsString(ctx, argv[1]) || !JS_IsString(ctx, argv[2]))
         return JS_ThrowTypeError(
             ctx, "wifiInjectHttp(clientMac:string, serverIp:string, payload:string, channel?:int, options?:object)"
@@ -1498,9 +1498,9 @@ JSValue native_wifiInjectHttp(JSContext *ctx, JSValue *this_val, int argc, JSVal
 
 JSValue native_wifiInjectHttpRedirect(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.injectHttpRedirect(clientMac, serverIp, url, channel?, options?)
-    //   Same options as wifi.injectHttp(). Sends a forged HTTP response:
-    //     HTTP/1.1 302 Found / Location: <url> / Content-Length: 0
-    //   returns: injectHttp() shape plus { status: 302, location }
+ // Same options as wifi.injectHttp(). Sends a forged HTTP response:
+ // HTTP/1.1 302 Found / Location: <url> / Content-Length: 0
+ // returns: injectHttp() shape plus { status: 302, location }
     if (argc < 3 || !JS_IsString(ctx, argv[0]) || !JS_IsString(ctx, argv[1]) || !JS_IsString(ctx, argv[2]))
         return JS_ThrowTypeError(
             ctx, "wifiInjectHttpRedirect(clientMac:string, serverIp:string, url:string, channel?:int, options?:object)"
@@ -1522,9 +1522,9 @@ JSValue native_wifiInjectHttpRedirect(JSContext *ctx, JSValue *this_val, int arg
 
 JSValue native_wifiInjectHtml(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.injectHtml(clientMac, serverIp, html, channel?, options?)
-    //   Sends a forged "HTTP/1.1 200 OK" response carrying `html`.
-    //   options: everything wifi.injectHttp() takes, plus
-    //            { status?: int (default 200), contentType?: string (default text/html) }
+ // Sends a forged "HTTP/1.1 200 OK" response carrying `html`.
+ // options: everything wifi.injectHttp() takes, plus
+ // { status?: int (default 200), contentType?: string (default text/html) }
     // returns: injectHttp() shape plus { status, contentType }
     if (argc < 3 || !JS_IsString(ctx, argv[0]) || !JS_IsString(ctx, argv[1]) || !JS_IsString(ctx, argv[2]))
         return JS_ThrowTypeError(
@@ -1556,14 +1556,14 @@ JSValue native_wifiInjectHtml(JSContext *ctx, JSValue *this_val, int argc, JSVal
 
 JSValue native_wifiPacketInfo(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: wifi.packetInfo(packetHex) -> object
-    //   Decodes a captured frame so its values can be fed straight back into the
-    //   injectors. returns:
-    //   { valid, type, subtype, typeName, protected, toDs, fromDs, src, dst,
-    //     bssid, hasIp, ipProtocol, ipSrc, ipDst, ipTotalLen,
-    //     udp: { srcPort, dstPort } | null,
-    //     tcp: { srcPort, dstPort, seq, ack, flags } | null,
-    //     dns: { txid, response, qname, qtype, qclass } | null,
-    //     error? }
+ // Decodes a captured frame so its values can be fed straight back into the
+ // injectors. returns:
+ // { valid, type, subtype, typeName, protected, toDs, fromDs, src, dst,
+ // bssid, hasIp, ipProtocol, ipSrc, ipDst, ipTotalLen,
+ // udp: { srcPort, dstPort } | null,
+ // tcp: { srcPort, dstPort, seq, ack, flags } | null,
+ // dns: { txid, response, qname, qtype, qclass } | null,
+ // error? }
     if (argc < 1 || !JS_IsString(ctx, argv[0]))
         return JS_ThrowTypeError(ctx, "wifiPacketInfo(packetHex:string)");
 

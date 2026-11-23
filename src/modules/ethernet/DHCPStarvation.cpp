@@ -160,7 +160,7 @@ void DHCPStarvation::setup() {
     prepare_udp_ipv4_hdr();
     prepare_dhcp_hdr();
 
-    //  UDP Header
+ // UDP Header
     memcpy(ethernet_frame + ETH_HDRLEN + IP_HLEN, &udp_payload, DHCP_HDRLEN + UDP_HLEN);
 
     // Fill payload

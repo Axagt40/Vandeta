@@ -11,7 +11,7 @@ enum SoundCue : uint8_t {
     CUE_NAV_TICK,   // cursor moved one row
     CUE_ERROR,      // an action failed
     CUE_REC_START,  // capture or transmit started
-    CUE_REC_STOP,   // ... and stopped
+    CUE_REC_STOP, //... and stopped
     CUE_TRACKER,    // a BLE tracker's signal is rising
     CUE_REMOTE_ID,  // a Remote ID beacon was decoded
     CUE_SUSPECT,    // rogue AP / camera / skimmer pattern

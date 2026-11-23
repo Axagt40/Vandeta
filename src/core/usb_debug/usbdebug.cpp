@@ -11,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include <globals.h>
+#include "core/packet_view.h" // pktPcap* - live PCAP over USB
 
 /*********************************************************************
 **  Developer Options engine (previously "USB Debugging")
@@ -28,9 +29,9 @@
 
 namespace UsbDebug {
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Binary protocol constants
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 #define USBDBG_MAGIC0 0xA5
 #define USBDBG_MAGIC1 0x5A
 // A frame is 5 header bytes + payload + 2 CRC bytes. USBDBG_MAX_PAYLOAD must
@@ -57,6 +58,8 @@ enum : uint8_t {
     FR_SET_MODE = 0x09, // 0 = text, 1 = binary
     FR_EXEC_BATCH = 0x0A,
     FR_INFO = 0x0B,
+    // Live PCAP over USB: control (start/stop/status) and one record per frame.
+    FR_PCAP = 0x10,
     // Phase 4: app-only OTA upload.
     FR_OTA_BEGIN = 0x0C,
     FR_OTA_DATA = 0x0D,
@@ -73,15 +76,17 @@ enum : uint8_t {
     FR_GET_DONE = 0x89,   // download finished
     FR_MODE_R = 0x8A,     // protocol switch acknowledged
     FR_INFO_R = 0x8B,     // key=value system information
-    FR_OTA_R = 0x8C,      // devflash status line (OK ... / ERR ...)
+    FR_OTA_R = 0x8C, // devflash status line (OK... / ERR...)
+    FR_PCAP_DATA = 0x90,  // one captured 802.11 frame (12-byte record header + bytes)
+    FR_PCAP_R = 0x91, // pcap control acknowledged (OK... / ERR...)
 };
 
 const char *UsbDebug_verbs = "cd pwd usbdebug batch queue history complete hotreload liveupdate errors log proc sys "
-                            "mem proto ui move press file livepatch liveboot";
+                            "mem proto pcap ui move press file livepatch liveboot";
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // State
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static String s_cwd = "/";
 static bool s_batchMode = false;
 static bool s_batchBusy = false;
@@ -114,7 +119,7 @@ static uint32_t s_lastPoll = 0;
 #define USBDBG_ERR_LEN 180
 // The error ring (4,320 B) and the binary RX buffer (2,108 B) are static scratch
 // that only exists for the Developer Options session, so they are allocated on
-// first use - from PSRAM when the board has it - instead of sitting in .bss for
+ // first use - from PSRAM when the board has it - instead of sitting in.bss for
 // every boot. On this board internal DRAM is the scarce resource (DISCOVERIES 64,
 // 73, 79), and 6.4 KB of it is worth having back even when the mode is on.
 static char (*s_errRing)[USBDBG_ERR_LEN] = nullptr;
@@ -154,9 +159,9 @@ static uint32_t s_putWritten = 0;
 static bool s_logHookInstalled = false;
 static vprintf_like_t s_prevLog = nullptr;
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Small helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void outln(const String &s) { serialDevice->println(s); }
 
 // Normalise an absolute path: collapse //, /./ and resolve /../
@@ -218,15 +223,15 @@ static uint32_t get32(const uint8_t *p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Error / log ring (fed from the ESP log hook, safe from any task)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void recordLogLine(const char *line) {
     if (!line || !line[0]) return;
     // Only keep things that look like failures. The hook receives the fully
     // formatted line, whose header depends on the build's logger: ESP-IDF's
     // plain form starts with "E (123)", while this Arduino target prints
-    // "[  123][E][file:line] ...". Match both, plus plain-text failure words.
+ // "[ 123][E][file:line]...". Match both, plus plain-text failure words.
     bool isErr = strstr(line, "[E]") != nullptr ||
                  (line[0] == 'E' && (line[1] == ' ' || line[1] == '(')) ||
                  strstr(line, "ERROR") || strstr(line, "error:") || strstr(line, "abort") ||
@@ -295,7 +300,7 @@ extern "C" int __wrap_log_printf(const char *format, ...) {
 }
 
 // Some components log through plain printf(): NimBLE's console_printf IS printf,
-// so every BLE error line (`E NimBLEDevice: ...`) reached neither esp_log nor
+ // so every BLE error line (`E NimBLEDevice:...`) reached neither esp_log nor
 // log_printf and was the one common class the ring still missed. The board env
 // links `-Wl,--wrap=printf` for this. Forwarding goes through vprintf(), which is
 // printf's own core, so stdout output is byte-for-byte unchanged. Same gate and
@@ -316,9 +321,9 @@ extern "C" int __wrap_printf(const char *format, ...) {
     return r;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Lifecycle
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 bool enabled() { return bruceConfig.usbDebug != 0; }
 
 bool devMode() { return bruceConfig.usbDebugDevMode != 0; }
@@ -398,9 +403,9 @@ void applyEnabled(bool on) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Working directory
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 String cwd() { return s_cwd; }
 
 String resolve(const String &path) {
@@ -433,9 +438,9 @@ bool changeDir(const String &path) {
     return true;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // History
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void remember(const String &line) {
     String cmd = line;
     cmd.trim();
@@ -481,9 +486,9 @@ void printHistory(size_t limit) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Autocomplete
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static const char *UsbDebug_stockVerbs =
     "ls cat md5 crc32 rm mkdir rmdir storage rename copy stat info free uptime date i2c help "
     "nav option options optionsJSON display loader led clock power gpio ir subghz music_player "
@@ -508,9 +513,9 @@ String complete(const String &prefix) {
 
 const char *verbList() { return UsbDebug_verbs; }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Text line editor
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The stock text path read a whole line with Stream::readStringUntil(), which
 // waits for the newline inside the call (up to the stream timeout) and has no
 // idea about editing keys: an Up arrow arrived as three ordinary bytes in the
@@ -523,7 +528,7 @@ const char *verbList() { return UsbDebug_verbs; }
 // line exists, so a host that writes "wifi on\r\n" behaves exactly as before.
 static String s_editLine;
 static String s_editSaved;
-static int s_editHistPos = -1; // -1 = the fresh line, 0 = last command
+static int s_editHistPos = -1; // 1 = the fresh line, 0 = last command
 static uint8_t s_editEsc = 0;  // 0 idle, 1 after ESC, 2 inside a CSI sequence
 static bool s_editCR = false;  // last line ended in CR: swallow the following LF
 
@@ -577,7 +582,7 @@ bool pollText(String &line) {
             }
             continue;
         }
-        if (s_editEsc == 2) { // inside ESC [ ...
+        if (s_editEsc == 2) { // inside ESC [...
             s_editEsc = 0;
             if (c == 'A') editHistory(-1);
             else if (c == 'B') editHistory(1);
@@ -665,9 +670,9 @@ bool pollText(String &line) {
     return ready;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Command queue / batch execution
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void queueCommand(const String &line) {
     if (s_queueCount >= USBDBG_QUEUE_MAX) {
         outln("Queue full (" + String(USBDBG_QUEUE_MAX) + " max)");
@@ -713,9 +718,9 @@ static void pumpQueue() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Hot reload
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void setHotReload(bool on) { s_hotReload = on; }
 
 bool hotReload() { return s_hotReload; }
@@ -801,9 +806,9 @@ static void pollWatches() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Live update (apply a change without reflashing)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 String liveUpdate(const String &what) {
     if (what == "config" || what == "settings") {
         bruceConfig.fromFile(false);
@@ -827,9 +832,9 @@ String liveUpdate(const String &what) {
     return "usage: liveupdate config|assets|script:<path>|status";
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Error stream
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void pushError(const String &msg) { recordLogLine(msg.c_str()); }
 
 void setErrorStream(bool on) {
@@ -889,9 +894,9 @@ static void streamErrors() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Text / frame output
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 void sendFrame(uint8_t type, const uint8_t *payload, size_t len) {
     if (len > USBDBG_MAX_PAYLOAD) len = USBDBG_MAX_PAYLOAD;
     uint8_t head[5];
@@ -946,9 +951,9 @@ void setBinaryMode(bool on) {
     // the flash. `settings usbDebugBinary 1` records a preference instead.
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Binary frame handling
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void handleFrame(uint8_t type, const uint8_t *payload, size_t len) {
     switch (type) {
         case FR_PING: sendTextFrame(FR_MSG, "PONG"); break;
@@ -1004,6 +1009,29 @@ static void handleFrame(uint8_t type, const uint8_t *payload, size_t len) {
                 start = nl + 1;
             }
             sendTextFrame(FR_EXEC_OK, "QUEUED " + String(count));
+        } break;
+
+        case FR_PCAP: {
+            // payload = [0] action (0 start, 1 stop, 2 status), [1] channel
+            if (len < 1) {
+                sendTextFrame(FR_PCAP_R, "ERR pcap header");
+                break;
+            }
+            uint8_t action = payload[0];
+            uint8_t ch = len > 1 ? payload[1] : 0;
+            if (action == 0) {
+                bool ok = pktPcapStart(ch);
+                sendTextFrame(FR_PCAP_R, ok ? "OK pcap on ch=" + String(ch ? ch : 1) : String("ERR pcap start"));
+            } else if (action == 1) {
+                uint32_t seen = pktPcapSeen();
+                pktPcapStop();
+                sendTextFrame(FR_PCAP_R, "OK pcap stopped seen=" + String(seen));
+            } else {
+                sendTextFrame(
+                    FR_PCAP_R,
+                    String("OK pcap ") + (pktPcapStreaming() ? "on" : "off") + " seen=" + String(pktPcapSeen())
+                );
+            }
         } break;
 
         case FR_OTA_BEGIN: {
@@ -1172,7 +1200,7 @@ static void handleFrame(uint8_t type, const uint8_t *payload, size_t len) {
                 break;
             }
             // 2 KB of transfer scratch, allocated once from PSRAM when the
-            // board has it instead of living in .bss for every session.
+ // board has it instead of living in.bss for every session.
             static uint8_t *getBuf = nullptr;
             if (!getBuf) {
                 getBuf = (uint8_t *)(psramFound() ? ps_malloc(4 + USBDBG_CHUNK)
@@ -1248,14 +1276,43 @@ bool pollSerial() {
     return true; // consumed: the stock text path must not re-read the port
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Pump
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
+// Live PCAP: drain the packet monitor's frame ring into frames. A few records
+// per pass is enough for a 50-100 frame/s capture and keeps the main loop's
+// other work (the UI, the console) responsive; the ring is the buffer, so a
+// slow pass costs frames rather than blocking the radio.
+static uint8_t s_pcapOut[12 + PKT_PCAP_SNAP];
+
+static void pumpPcap() {
+    if (!s_binary || !pktPcapStreaming()) return;
+    for (int i = 0; i < 4; i++) {
+        uint32_t sec = 0, usec = 0;
+        uint16_t n = 0;
+        if (!pktPcapNext(&sec, &usec, s_pcapOut + 12, &n)) break;
+        s_pcapOut[0] = (uint8_t)(sec & 0xFF);
+        s_pcapOut[1] = (uint8_t)((sec >> 8) & 0xFF);
+        s_pcapOut[2] = (uint8_t)((sec >> 16) & 0xFF);
+        s_pcapOut[3] = (uint8_t)((sec >> 24) & 0xFF);
+        s_pcapOut[4] = (uint8_t)(usec & 0xFF);
+        s_pcapOut[5] = (uint8_t)((usec >> 8) & 0xFF);
+        s_pcapOut[6] = (uint8_t)((usec >> 16) & 0xFF);
+        s_pcapOut[7] = (uint8_t)((usec >> 24) & 0xFF);
+        s_pcapOut[8] = (uint8_t)(n & 0xFF);
+        s_pcapOut[9] = (uint8_t)(n >> 8);
+        s_pcapOut[10] = s_pcapOut[8]; // orig_len: the capture keeps whole frames
+        s_pcapOut[11] = s_pcapOut[9];
+        sendFrame(FR_PCAP_DATA, s_pcapOut, (size_t)n + 12);
+    }
+}
+
 void loop() {
     if (!enabled()) return;
     streamErrors();
     pollWatches();
     pumpQueue();
+    pumpPcap();
     // Live screen watcher (`ui watch on`): prints the UI whenever it changes, so
     // a host sees navigation happen in real time without polling or rebooting.
     debugPollUiWatch();

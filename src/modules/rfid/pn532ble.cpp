@@ -200,7 +200,7 @@ void Pn532ble::loadNdefEmulateMenu() {
 
     options = {
         {"Visit Bruce", [&]() { prefix = "https://bruce.computer"; }},
-        {"Open Url",    [&]() { prefix = "https://"; }              },
+        {"Open Url",    [&]() { prefix = "https://"; } },
         {"Phone Call",  [&]() { prefix = "tel:"; }                  },
         {"Send Email",  [&]() { prefix = "mailto:"; }               },
         {"Custom",      [&]() { prefix = ""; }                      },

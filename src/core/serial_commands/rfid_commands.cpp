@@ -9,12 +9,12 @@
 #include <globals.h>
 
 // Common workflows via serial:
-//   Read a tag:                    rfid read [timeout=5000]
-//   Emulate NDEF over ISO14443-4:  rfid emulate t4t [url|text <value>]
-//   Emulate over FeliCa:           rfid emulate felica
-//   Emulate from a saved file:     rfid loadfile [filepath] -> rfid emulate [t4t|felica]
-//   Write NDEF to a tag:           rfid ndef [url|text] [value]
-//   Write to a tag from a file:    rfid loadfile [filepath] -> rfid write [timeout=5000]
+ // Read a tag: rfid read [timeout=5000]
+ // Emulate NDEF over ISO14443-4: rfid emulate t4t [url|text <value>]
+ // Emulate over FeliCa: rfid emulate felica
+ // Emulate from a saved file: rfid loadfile [filepath] -> rfid emulate [t4t|felica]
+ // Write NDEF to a tag: rfid ndef [url|text] [value]
+ // Write to a tag from a file: rfid loadfile [filepath] -> rfid write [timeout=5000]
 
 static RFIDInterface *_rfid = nullptr;
 
@@ -209,7 +209,7 @@ uint32_t rfidInfoCallback(cmd *c) {
     return true;
 }
 
-// rfid reset  — destroys the module instance (forces re-init on next command)
+ // rfid reset — destroys the module instance (forces re-init on next command)
 // rfid save [filename=rfid_dump] [format=bruce|flipper]
 uint32_t rfidSaveCallback(cmd *c) {
     Command cmd(c);

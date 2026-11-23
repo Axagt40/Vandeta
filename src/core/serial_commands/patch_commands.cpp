@@ -4,8 +4,8 @@
 #include "core/dev/tunables.h"
 #include <globals.h>
 
-// Task 1, phase 2: `patch` selects a precompiled variant by index.
-// Task 1, phase 3: the same verb applies/reverts IRAM code payloads.
+ // `patch` selects a precompiled variant by index.
+ // the same verb applies/reverts IRAM code payloads.
 //
 // One command with a `mode` argument, not `patch/list`: this CLI matches whole
 // command words, so a slash form never routes (phase 1 learned that with
@@ -13,7 +13,7 @@
 //
 // The spec names the three tables `rf_scan`, `ir_repeat` and `nrf_capture`; the
 // tunables table uses the dotted namespace of its other entries
-// (`rf.scan_variant`, ...). This map is the only place the two spellings meet -
+ // (`rf.scan_variant`,...). This map is the only place the two spellings meet -
 // there is still one value, in one entry, with one conf key.
 //
 // A selection is saved immediately: there is no `patch save` verb, and a variant
@@ -153,7 +153,7 @@ static bool patchOverlayMode(const String &mode, const String &arg1, const Strin
             serialDevice->println("ERR: patch apply <slot> <file|hex> [--force]");
             return true;
         }
-        // heap, not .bss: the cap is one 4 KB flash slot plus the header, and
+ // heap, not.bss: the cap is one 4 KB flash slot plus the header, and
         // putting that in every build would regress the non-dev image by ~3.5 KB
         const size_t cap = VND_HEADER_BYTES + VND_PAYLOAD_MAX + 64;
         uint8_t *payload = (uint8_t *)malloc(cap);

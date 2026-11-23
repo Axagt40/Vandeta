@@ -4,7 +4,7 @@
 #include "core/dev/devflash.h"
 #include <globals.h>
 
-// Task 1, phase 4: `devflash` moves an app-only image into the inactive OTA
+ // `devflash` moves an app-only image into the inactive OTA
 // partition. It is one command with a `mode` argument, like `tune` and `patch`:
 // this CLI matches whole command words, so a slash form never routes.
 //

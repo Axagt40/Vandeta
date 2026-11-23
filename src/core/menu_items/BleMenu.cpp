@@ -7,6 +7,7 @@
 #include "modules/ble/ble_detector.h"
 #include "modules/ble/ble_ninebot.h"
 #include "modules/ble/ble_capture.h"
+#include "modules/ble/flipper_link.h"
 #include "modules/ble/ble_spam.h"
 #include "modules/ble/ble_attacks.h"
 #if !defined(LITE_VERSION)
@@ -35,7 +36,7 @@ void BleMenu::optionsMenu() {
     // every tool keeps its own name inside its group.
     options.push_back({"Scan & Detect", [this]() { scanMenu(); }});
     options.push_back({"Attacks", [this]() { attacksMenu(); }});
-    options.push_back({"HID & BadUSB", [this]() { hidMenu(); }});
+    options.push_back({"HID", [this]() { hidMenu(); }});
     options.push_back({"Tools", [this]() { toolsMenu(); }});
 #else
     options.push_back({"BLE Spam", [=]() { spamMenu(); }});
@@ -77,14 +78,15 @@ void BleMenu::hidMenu() {
     hid.push_back({"Presenter mode", [=]() { PresenterMode(hid_ble, true); }});
     hid.push_back({"Media Cmds", [=]() { MediaCommands(hid_ble, true); }});
     hid.push_back({"Back", [this]() { optionsMenu(); }});
-    loopOptions(hid, MENU_TYPE_SUBMENU, "HID & BadUSB");
+    loopOptions(hid, MENU_TYPE_SUBMENU, "HID");
 }
 
 void BleMenu::toolsMenu() {
     std::vector<Option> tools;
-    tools.push_back({"Capture & Replay", [=]() { bleCaptureMenu(); }});
-    tools.push_back({"Ninebot", [=]() { BLENinebot(); }});
-    tools.push_back({"Back", [this]() { optionsMenu(); }});
+    tools.push_back({"Capture & Replay", [=]() { bleCaptureMenu(); }});        tools.push_back({"Ninebot", [=]() { BLENinebot(); }});
+        // Speaks Flipper's BLE serial service; advertises as Vandeta.
+        tools.push_back({"Flipper Link", [=]() { flipperLinkMenu(); }});
+        tools.push_back({"Back", [this]() { optionsMenu(); }});
     loopOptions(tools, MENU_TYPE_SUBMENU, "BLE Tools");
 }
 #endif

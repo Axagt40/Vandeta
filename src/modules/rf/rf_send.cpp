@@ -51,7 +51,7 @@ void sendCustomRF() {
         num_signal_repeat = 4;
         delay(200);
         filepath = loopSD(*filesystem, true, "SUB", startPath);
-        if (filepath == "" || check(EscPress)) return; //  cancelled
+        if (filepath == "" || check(EscPress)) return; // cancelled
 
         startPath = filepath.substring(0, filepath.lastIndexOf("/"));
         if (startPath == "") startPath = "/";
@@ -247,7 +247,7 @@ bool readSubFile(FS *fs, const String &filepath, RfCodes &data) {
 
     // These lists describe exactly ONE file. They used to be cleared only at the
     // end of a successful send, so every read appended to whatever the previous
-    // file (or an Esc-cancelled send) left behind: replaying a second .sub sent
+ // file (or an Esc-cancelled send) left behind: replaying a second.sub sent
     // the first file's keys as well, and the lists grew without bound.
     bitList.clear();
     bitRawList.clear();
@@ -449,8 +449,8 @@ void sendRfCommand(struct RfCodes rfcode, bool hideDefaultUI) {
         pinMode(bruceConfigPins.CC1101_bus.io0, OUTPUT);
         ELECHOUSE_cc1101.setPA(
             12
-        ); // set TxPower. The following settings are possible depending on the frequency band.  (-30  -20 -15
-        // -10  -6    0    5    7    10   11   12)   Default is max!
+        ); // set TxPower. The following settings are possible depending on the frequency band. (-30 -20 -15
+ // 10 -6 0 5 7 10 11 12) Default is max!
         ioExpander.turnPinOnOff(IO_EXP_CC_RX, LOW);
         ioExpander.turnPinOnOff(IO_EXP_CC_TX, HIGH);
         ELECHOUSE_cc1101.SetTx();
@@ -511,7 +511,7 @@ void sendRfCommand(struct RfCodes rfcode, bool hideDefaultUI) {
         rfTransmitRawTimings(transmittimings);
         free(transmittimings);
     } else if (protocol == "BinRAW") {
-        // transform from "00 01 02 ... FF" into "00000000 00000001 00000010 .... 11111111"
+ // transform from "00 01 02... FF" into "00000000 00000001 00000010.... 11111111"
         rfcode.data = hexStrToBinStr(rfcode.data);
         // Serial.println(rfcode.data);
         rfcode.data.trim();

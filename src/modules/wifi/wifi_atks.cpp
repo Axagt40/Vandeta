@@ -283,12 +283,12 @@ void wifi_atk_menu() {
         // text (see mitm_menu.h). The console verbs are still `dnsinject` and
         // `htmlint`.
         {"MITM Attack",     [=]() { mitmAttackMenu(); }      },
-        // Task 3/5 blue-team tools live on the attack page next to the attacks
+ // blue-team tools live on the attack page next to the attacks
         // they detect: the dashboard (deauth/evil twin/KARMA/ARP/Remote ID +
         // BLE rotation). BLE Cadence moved to BLE > BLE Attacks, where the BLE
         // menu owns it.
         {"Counter-Surv",    [=]() { CounterSurv::dashboard(); }},
-        // Task 5 harvest now sits directly below EAPOL Logoff in Target Atks.
+ // harvest now sits directly below EAPOL Logoff in Target Atks.
 #endif
     };
     addOptionToMainMenu();
@@ -1107,7 +1107,7 @@ struct RawCaptureSession {
 
 // 8 sessions x 307 B of bookkeeping that is only touched while a raw capture is
 // armed: allocated from PSRAM on first use (internal heap as the fallback) rather
-// than holding 2.5 KB of internal DRAM in .bss for every session. The RX callback
+ // than holding 2.5 KB of internal DRAM in.bss for every session. The RX callback
 // below is the one place that must not allocate, so it only ever reads this
 // pointer - the table is put in place by wifi_raw_capture_start() before any
 // session can become active.
@@ -1681,7 +1681,7 @@ static void portal_send_probe(AsyncWebServerRequest *request) {
 }
 
 // Unknown paths: clients request their probe with the vendor host in the path
-// (/nmcheck.gnome.org, /clients3.google.com/generate_204, ...), so match on
+ // (/nmcheck.gnome.org, /clients3.google.com/generate_204,...), so match on
 // substrings rather than exact paths.
 static void portal_send_catchall(AsyncWebServerRequest *request) {
     String url = request->url();
@@ -1741,7 +1741,7 @@ static void portal_draw_screen(
     padprintln("up: " + String(upMs / 1000) + "s   BACK stops");
 }
 
-// Task 1, phase 3: patchable slot portal_serve. The portal's hold time is the
+ // patchable slot portal_serve. The portal's hold time is the
 // parameter that bounds a serve, so it is the decision this slot exposes.
 __attribute__((noinline, used)) uint32_t portal_serve_body(uint32_t durationMs) {
     uint32_t d = durationMs;

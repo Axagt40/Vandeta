@@ -10,8 +10,8 @@
 #include <RF24.h>
 #include <globals.h>
 
-// ---------------------------------------------------------------------------
-// 2.4 GHz census (task 2.2)
+ // --------------------------------------------------------------------------
+ // 2.4 GHz census
 //
 // 126 channels x N addresses, one short listen window per combination. The
 // counters saturate rather than wrap: a busy address is still "a lot" at 65535,
@@ -21,7 +21,7 @@
 // the RGB-controller syncwords this firmware already knows (NRF_SIGNAL_PROFILES
 // in nrf_capture.cpp). Anything on a different address is invisible - that is
 // the technique's limit, printed on the page.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define NRF_CENSUS_CHANNELS 126
 #define NRF_CENSUS_LISTEN_US 900
@@ -47,7 +47,7 @@ static const CensusAddr CENSUS_ADDRS[] = {
 };
 #define CENSUS_ADDR_COUNT ((int)(sizeof(CENSUS_ADDRS) / sizeof(CENSUS_ADDRS[0])))
 
-// 126 * 2 + 11 * 2 bytes of counters: small enough for .bss on every board, and
+ // 126 * 2 + 11 * 2 bytes of counters: small enough for.bss on every board, and
 // the page is the only thing that touches them.
 static uint16_t censusChan[NRF_CENSUS_CHANNELS];
 static uint16_t censusAddr[CENSUS_ADDR_COUNT];

@@ -299,7 +299,7 @@ void musicPlayerUI(FS *fs, const String &filepath) {
     unsigned long duration = 0;
     uint8_t currentVolume = bruceConfig.soundVolume;
 
-    // --- Draw functions ---
+ // -- Draw functions ---
 
     auto drawHeader = [&]() {
         tft.fillRect(0, 0, tftWidth, ui.HEADER_HEIGHT, bruceConfig.priColor);

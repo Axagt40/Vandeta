@@ -3,7 +3,7 @@
 
 // BLE raw advertisement capture, replay and analysis.
 //
-// Modern BLE remotes (TV/Android TV/Apple TV, RGB and LED controllers, ...) do
+ // Modern BLE remotes (TV/Android TV/Apple TV, RGB and LED controllers,...) do
 // not use a connection: they broadcast advertisement packets that carry a
 // vendor payload, often with a rotating address. This module records those raw
 // payloads and replays them, which is what the BLE > Capture & Replay menu and
@@ -43,9 +43,9 @@ const char *bleCaptureRemoteTypeName(int idx);
 void bleCaptureSetRemoteType(int idx);
 int bleCaptureRemoteType();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Capture
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Start a passive scan for `durationMs` and record every advertisement.
 /// Returns the number of packets captured.
@@ -75,24 +75,24 @@ int bleCaptureFilter(const String &needle, int *outIdx, int maxOut);
 /// Channel/address summary: number of distinct advertiser addresses seen.
 int bleCaptureAddressCount();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Replay
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Advertise the selected packets (cyclically) for `durationMs`.
 bool bleCaptureReplay(const int *idx, int count, uint32_t durationMs, bool spoofAddress);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Files
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 bool bleCaptureSave(const String &path, const char *label);
 int bleCaptureLoad(const String &path, String *labelOut);
 const char *bleCaptureFolder();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Analysis
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// One-line description of a captured packet (adv type, name, company id).
 String bleCaptureDescribe(const BleCapturedPacket &p);

@@ -33,7 +33,7 @@ public:
     void stopDiscovery();
 
     // Milestone 1 — advanced NFC-A info (NTAG / Ultralight)
-    String ntagVariant;        // "NTAG213", "NTAG215", "NTAG216", "MF Ultralight", ...
+    String ntagVariant; // "NTAG213", "NTAG215", "NTAG216", "MF Ultralight",...
     uint8_t ntagVersion[8];    // raw GET_VERSION response
     uint8_t ntagSignature[32]; // raw READ_SIG response (ECC-P256)
     uint32_t ntagCounters[3];  // monotonic counters 0/1/2
@@ -111,7 +111,7 @@ private:
     String _getNtagVariant();
     bool _readNtagSignature();
     bool _readNtagCounters();
-    // Explicit ::ReturnCode (RFAL's typedef, st_errno.h) - unqualified ReturnCode
+ // Explicit::ReturnCode (RFAL's typedef, st_errno.h) - unqualified ReturnCode
     // here would resolve to the inherited RFIDInterface::ReturnCode enum instead.
     ::ReturnCode _t2tReadPage(uint8_t page, uint8_t *rxBuf, uint16_t rxBufLen, uint16_t *rcvLen);
 

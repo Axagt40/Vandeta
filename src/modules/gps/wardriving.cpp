@@ -124,9 +124,9 @@ void Wardriving::loop() {
             String txt = "GPS Read: ";
             // Debuging GPS messages
             // while (GPSserial.available() > 0) {
-            //     char read = GPSserial.read();
-            //     txt += read;
-            //     gps.encode(read);
+ // char read = GPSserial.read();
+ // txt += read;
+ // gps.encode(read);
             // }
             // Serial.println(txt);
             if (gps.location.isUpdated()) {
@@ -349,7 +349,7 @@ void Wardriving::scanWiFiBLE() {
         // [BD_ADDR],[Device Name],[Capabilities],[First timestamp seen],[Channel],[Frequency],
         // [RSSI],[Latitude],[Longitude],[Altitude],[Accuracy],[RCOIs],[MfgrId],[Type]
         // Example: 63:56:ac:c4:d4:30,,Misc [LE],2018-08-03 18:14:12,0,,
-        // -67,37.76090571,-122.44877987,104,49.3120002746582,,72,BLE
+ // 67,37.76090571,-122.44877987,104,49.3120002746582,,72,BLE
 
         int deviceIndex = 0;
         for (int i = 0; i < count; i++) {

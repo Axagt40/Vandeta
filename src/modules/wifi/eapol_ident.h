@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-// Task 5, the 802.1X half.
+ // the 802.1X half.
 //
 // A PEAP/MSCHAPv2 attack needs a TLS server to open the tunnel, and the
 // challenge/response only exists inside that tunnel - so an honest passive pass

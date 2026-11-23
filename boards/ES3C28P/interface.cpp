@@ -88,11 +88,11 @@ static bool ft6336_read_touch(int16_t &x, int16_t &y) {
 ***************************************************************************************/
 void _setup_gpio() {
 #ifdef USE_SD_MMC
-    // ---- SD Card (SDIO mode, 1-bit) ----
+ // --- SD Card (SDIO mode, 1-bit) ----
     SD.setPins(PIN_SD_CLK, PIN_SD_CMD, PIN_SD_D0);
 #endif
 
-    // ---- Touch Screen Init (FT6336G) ----
+ // --- Touch Screen Init (FT6336G) ----
     // Reset touch controller
     pinMode(ES3C28P_TOUCH_RST, OUTPUT);
     digitalWrite(ES3C28P_TOUCH_RST, LOW);
@@ -108,11 +108,11 @@ void _setup_gpio() {
     Wire.begin(ES3C28P_TOUCH_SDA, ES3C28P_TOUCH_SCL);
     touchInitialized = true;
 
-    // ---- Amplifier: disable by default (active LOW, so HIGH = disabled) ----
+ // --- Amplifier: disable by default (active LOW, so HIGH = disabled) ----
     pinMode(ES3C28P_AMP_EN, OUTPUT);
     digitalWrite(ES3C28P_AMP_EN, HIGH); // FM8002E: HIGH = disabled
 
-    // ---- Start with default module configs ----
+ // --- Start with default module configs ----
     bruceConfigPins.rfModule = CC1101_SPI_MODULE;
     bruceConfigPins.rfidModule = PN532_I2C_MODULE;
     bruceConfigPins.irRx = RXLED;
@@ -184,7 +184,7 @@ void InputHandler(void) {
     static long tm = 0;
 
     if (millis() - tm > 200 || LongPress) {
-        // ---- Touch Screen Input ----
+ // --- Touch Screen Input ----
         if (touchInitialized) {
             int16_t raw_x, raw_y;
             if (ft6336_read_touch(raw_x, raw_y)) {
@@ -220,7 +220,7 @@ void InputHandler(void) {
             }
         }
 
-        // ---- BOOT Button Input ----
+ // --- BOOT Button Input ----
         if (digitalRead(ES3C28P_BTN_PIN) == ES3C28P_BTN_ACT) {
             if (!wakeUpScreen()) {
                 AnyKeyPress = true;
@@ -408,7 +408,7 @@ void _setup_codec_mic(bool enable) {
         // I2S driver doesn't output MCLK on a GPIO pin.
         // BCLK = 48000 * 16 * 2 = 1,536,000 Hz
         // pre_multi=8x (0x03) to get internal 12.288 MHz from 1.536 MHz BCLK
-        // Matches coefficient table: {1536000, 48000, 0x01, 0x03, ...}
+ // Matches coefficient table: {1536000, 48000, 0x01, 0x03,...}
         es8311_write_reg(ES8311_REG01_CLK_MGR, 0xBF); // bit7=1: MCLK from BCLK
         es8311_write_reg(ES8311_REG02_CLK_MGR, 0x18); // pre_div=1, pre_multi=8x
         es8311_write_reg(ES8311_REG03_CLK_MGR, 0x10); // ADC OSR

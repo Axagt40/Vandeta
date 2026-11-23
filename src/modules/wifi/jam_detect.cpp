@@ -154,7 +154,7 @@ void jam_detect_setup() {
 
         // Sample the current channel for one short dwell. The deauth/sec rate is
         // extrapolated from however many frames we caught in this window:
-        //   rate = deauths * (1000 / dwell_ms)
+ // rate = deauths * (1000 / dwell_ms)
         // so even a single deauth in a ~100ms window registers strongly.
         // IMMEDIATE ALERT: we poll the live counter inside the dwell and, the
         // moment the extrapolated rate reaches the threshold, we latch the alert

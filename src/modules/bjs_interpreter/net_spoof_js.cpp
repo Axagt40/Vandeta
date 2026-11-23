@@ -6,7 +6,7 @@
 
 #include <IPAddress.h>
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Shared helpers
 //
 // Every binding below returns a plain object, and the object plus any array
@@ -16,7 +16,7 @@
 // pointer returned by JS_PushGCRef() and re-reads it with *obj after every
 // allocating call (native_wifiGetCapturedPackets() in wifi_js.cpp is the
 // canonical write-up of the hazard).
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 static bool ns_ip_arg(JSContext *ctx, JSValue val, IPAddress &out, String &txt) {
     if (!JS_IsString(ctx, val)) return false;
@@ -46,8 +46,8 @@ static void ns_set_error(JSContext *ctx, JSValue *obj, const String &err) {
 
 JSValue native_arpSpoofStart(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: arpSpoof.start(targetIP: string, gatewayIP?: string)
-    //   Two-way ARP poison between targetIP and the gateway (default: the
-    //   current default gateway). Needs an associated station: wifi.connect().
+ // Two-way ARP poison between targetIP and the gateway (default: the
+ // current default gateway). Needs an associated station: wifi.connect().
     // returns: { ok, targetIP, gatewayIP, targetMAC, gatewayMAC, pairs, error? }
     if (argc < 1) return JS_ThrowTypeError(ctx, "arpSpoof.start(targetIP:string, gatewayIP?:string)");
 
@@ -104,7 +104,7 @@ JSValue native_arpSpoofStart(JSContext *ctx, JSValue *this_val, int argc, JSValu
 
 JSValue native_arpSpoofStop(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: arpSpoof.stop()
-    //   Restores the real ARP mappings and stops poisoning.
+ // Restores the real ARP mappings and stops poisoning.
     // returns: { ok, restored, pairs, error? }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
@@ -126,8 +126,8 @@ JSValue native_arpSpoofStop(JSContext *ctx, JSValue *this_val, int argc, JSValue
 JSValue native_arpSpoofGetStatus(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: arpSpoof.getStatus()
     // returns: { ok, active, pairs, frames, uptimeMs, hookInstalled, targets,
-    //            dnsRules, httpRules,
-    //            arp: [{ targetIP, gatewayIP, targetMAC, gatewayMAC }] }
+ // dnsRules, httpRules,
+ // arp: [{ targetIP, gatewayIP, targetMAC, gatewayMAC }] }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
     if (JS_IsException(*obj)) {
@@ -185,11 +185,11 @@ JSValue native_arpSpoofGetStatus(JSContext *ctx, JSValue *this_val, int argc, JS
 
 JSValue native_arpSpoofGetTargets(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: arpSpoof.getTargets(rescan?: boolean)
-    //   Hosts found on the local subnet (ARP scan). Needs a station
-    //   connection. Rescans only when the list is still empty unless
-    //   `rescan` is true.
+ // Hosts found on the local subnet (ARP scan). Needs a station
+ // connection. Rescans only when the list is still empty unless
+ // `rescan` is true.
     // returns: { ok, count, targets: [{ ip, mac, gateway, spoofed, pairedWith }],
-    //            error? }
+ // error? }
     bool rescan = false;
     if (argc > 0 && !JS_IsUndefined(argv[0])) rescan = JS_ToBool(ctx, argv[0]);
 
@@ -320,16 +320,16 @@ static JSValue ns_dns_add_rule_common(
 
 JSValue native_dnsSpoofStart(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: dnsSpoof.start(domain: string, ip: string)
-    //   Redirects `domain` (and its subdomains) to `ip` and starts answering.
-    //   Needs an ARP pair to actually see the queries: run arpSpoof.start first.
+ // Redirects `domain` (and its subdomains) to `ip` and starts answering.
+ // Needs an ARP pair to actually see the queries: run arpSpoof.start first.
     // returns: { ok, domain, ip, wildcard, active, rules, error? }
     return ns_dns_add_rule_common(ctx, argc, argv, false, "dnsSpoof.start(domain:string, ip:string)");
 }
 
 JSValue native_dnsSpoofStartAll(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: dnsSpoof.startAll(pattern?: string, ip: string)
-    //   Answers every DNS query with `ip`. '*' (or an empty pattern) matches
-    //   every name; anything else is treated as a name/suffix to match.
+ // Answers every DNS query with `ip`. '*' (or an empty pattern) matches
+ // every name; anything else is treated as a name/suffix to match.
     // returns: { ok, domain, ip, wildcard, active, rules, error? }
     return ns_dns_add_rule_common(
         ctx, argc, argv, true, "dnsSpoof.startAll(pattern:string, ip:string)"
@@ -338,7 +338,7 @@ JSValue native_dnsSpoofStartAll(JSContext *ctx, JSValue *this_val, int argc, JSV
 
 JSValue native_dnsSpoofStop(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: dnsSpoof.stop()
-    //   Stops answering. Rules are kept until clearRules().
+ // Stops answering. Rules are kept until clearRules().
     // returns: { ok, wasActive, active, queries, answers, rules }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
@@ -362,7 +362,7 @@ JSValue native_dnsSpoofStop(JSContext *ctx, JSValue *this_val, int argc, JSValue
 JSValue native_dnsSpoofGetStatus(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: dnsSpoof.getStatus()
     // returns: { ok, active, queries, answers, rules, hasWildcard, arpActive,
-    //            hookInstalled, rulesList: [{ domain, ip, wildcard, hits }] }
+ // hookInstalled, rulesList: [{ domain, ip, wildcard, hits }] }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
     if (JS_IsException(*obj)) {
@@ -414,7 +414,7 @@ JSValue native_dnsSpoofGetStatus(JSContext *ctx, JSValue *this_val, int argc, JS
 
 JSValue native_dnsSpoofClearRules(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: dnsSpoof.clearRules()
-    //   Drops every rule. Interception keeps running and then answers nothing.
+ // Drops every rule. Interception keeps running and then answers nothing.
     // returns: { ok, cleared, rules }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
@@ -437,11 +437,11 @@ JSValue native_dnsSpoofClearRules(JSContext *ctx, JSValue *this_val, int argc, J
 
 JSValue native_httpInterceptorStart(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: httpInterceptor.start()
-    //   Turns web interception on: plain HTTP on every TCP port, plus the
-    //   self-signed HTTPS endpoint (see https/httpsError). Needs an ARP pair
-    //   (arpSpoof.start) for the requests to arrive here. Matching requests are
-    //   answered with the configured redirect/injection and every request is
-    //   recorded for getInterceptedData().
+ // Turns web interception on: plain HTTP on every TCP port, plus the
+ // self-signed HTTPS endpoint (see https/httpsError). Needs an ARP pair
+ // (arpSpoof.start) for the requests to arrive here. Matching requests are
+ // answered with the configured redirect/injection and every request is
+ // recorded for getInterceptedData().
     // returns: { ok, active, https, redirects, injections, error?, httpsError? }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
@@ -468,7 +468,7 @@ JSValue native_httpInterceptorStart(JSContext *ctx, JSValue *this_val, int argc,
 JSValue native_httpInterceptorStop(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: httpInterceptor.stop()
     // returns: { ok, wasActive, active, httpsWasActive, httpsRequests,
-    //            httpsRedirected, httpsInjected, requests, redirected, injected }
+ // httpsRedirected, httpsInjected, requests, redirected, injected }
     JSGCRef obj_ref;
     JSValue *obj = ns_new_object(ctx, &obj_ref);
     if (JS_IsException(*obj)) {
@@ -537,10 +537,10 @@ static JSValue ns_http_add_rule(
 
 JSValue native_httpInterceptorAddRedirect(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: httpInterceptor.addRedirect(pattern: string, redirectURL: string)
-    //   `pattern` is matched (case-insensitively) against the host and against
-    //   the full URL; "*" matches everything. The reply is a 302 to redirectURL,
-    //   for plain HTTP on any port and for HTTPS (through the self-signed
-    //   endpoint, so a browser shows its certificate warning first).
+ // `pattern` is matched (case-insensitively) against the host and against
+ // the full URL; "*" matches everything. The reply is a 302 to redirectURL,
+ // for plain HTTP on any port and for HTTPS (through the self-signed
+ // endpoint, so a browser shows its certificate warning first).
     // returns: { ok, pattern, redirectURL, redirects, wildcard, error? }
     return ns_http_add_rule(
         ctx, argc, argv, true, "httpInterceptor.addRedirect(pattern:string, redirectURL:string)"
@@ -549,8 +549,8 @@ JSValue native_httpInterceptorAddRedirect(JSContext *ctx, JSValue *this_val, int
 
 JSValue native_httpInterceptorAddInjection(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: httpInterceptor.addInjection(pattern: string, htmlContent: string)
-    //   The reply is "HTTP/1.1 200 OK" with htmlContent as the body, trimmed so
-    //   the whole response fits one ethernet frame (~1400 bytes).
+ // The reply is "HTTP/1.1 200 OK" with htmlContent as the body, trimmed so
+ // the whole response fits one ethernet frame (~1400 bytes).
     // returns: { ok, pattern, htmlBytes, injections, wildcard, error? }
     return ns_http_add_rule(
         ctx, argc, argv, false, "httpInterceptor.addInjection(pattern:string, htmlContent:string)"
@@ -582,12 +582,12 @@ JSValue native_httpInterceptorGetInterceptedData(
     JSContext *ctx, JSValue *this_val, int argc, JSValue *argv
 ) {
     // usage: httpInterceptor.getInterceptedData(clear?: boolean)
-    //   Everything the interceptor saw, newest first. "kind" is "dns", "http"
-    //   or "https"; "action" is "observed", "redirected" or "injected".
+ // Everything the interceptor saw, newest first. "kind" is "dns", "http"
+ // or "https"; "action" is "observed", "redirected" or "injected".
     // returns: { ok, count, requests, dnsQueries, redirected, injected,
-    //            httpsRequests, httpsRedirected, httpsInjected,
-    //            data: [{ time, kind, action, clientIP, clientMAC, method,
-    //                     host, path, data }] }
+ // httpsRequests, httpsRedirected, httpsInjected,
+ // data: [{ time, kind, action, clientIP, clientMAC, method,
+ // host, path, data }] }
     bool clear = (argc > 0 && !JS_IsUndefined(argv[0])) ? JS_ToBool(ctx, argv[0]) : false;
 
     JSGCRef obj_ref;

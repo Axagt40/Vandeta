@@ -13,8 +13,8 @@ private:
     void setup(const Host &host);
     /*
     std::map<int, const char *> portServices = {
-        //  hmm
-        //  yea this was not good so its gone now :]
+ // hmm
+ // yea this was not good so its gone now:]
         {19,    "CHARGEN"                                                          },
         {20,    "FTP Data, FTP-DATA"                                               },
         {21,    "FTP Control, SFTP, FTP"                                           },

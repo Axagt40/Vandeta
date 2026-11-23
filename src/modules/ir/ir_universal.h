@@ -86,7 +86,7 @@ bool irUniversalSendAt(FS *fs, const String &path, const String &button, int ind
 // Every code in the library that belongs to the same remote: matching protocol
 // AND the same address field. That pair is what identifies one device, so this
 // is how an identified power code is turned back into a usable remote (Power,
-// Vol_up, Mute ... whatever the library holds for that address).
+ // Vol_up, Mute... whatever the library holds for that address).
 std::vector<IrUniversalCode> irUniversalFamily(
     FS *fs, const String &path, const String &protocol, const String &address, int max = 64
 );

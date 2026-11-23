@@ -4,7 +4,7 @@
 // SubGHz Wardriver - continuous raw capture of whatever the CC1101 hears.
 //
 // There is no GPS on this board, so a "wardrive" record is the signal itself:
-// every burst that is long enough to be a remote gets its own .sub file under
+ // every burst that is long enough to be a remote gets its own.sub file under
 // /bruce/subghz/wardriver, and an identical replay of the same remote is
 // counted but not written twice. The screen shows how many were saved, how
 // many duplicates were dropped, and the last signal's statistics.
@@ -17,11 +17,11 @@
 
 #define RF_WARDRIVER_DIR "/bruce/subghz/wardriver"
 
-// ---------------------------------------------------------------------------
-// Mode switch (task 7) - the persisted mode lives in bruceConfig.rfWardriverMode
+ // --------------------------------------------------------------------------
+ // Mode switch - the persisted mode lives in bruceConfig.rfWardriverMode
 // (WardriverMode in config.h). These are the values the tuning table seeds; the
 // capture loop reads them back by name so `tune set` applies without a rebuild.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Dwell per band in Hop. 400 ms covers a whole keyfob press (50-300 ms) on one
 // band before moving on, so a press is not cut in half by the hop.
 #define WR_HOP_MS_SLOW 400
@@ -56,7 +56,7 @@ void rfWardriverConfigMenu();
 // Console token for a mode: "hop" / "fasthop" / "wide". Unknown -> "hop".
 const char *rfWardriverModeName(uint8_t mode);
 
-// Synthetic check of the duplicate filter and the .sub writer (no radio needed).
+ // Synthetic check of the duplicate filter and the.sub writer (no radio needed).
 // Returns a one-line report ending in PASS or FAIL.
 String rfWardriverSelfTest();
 

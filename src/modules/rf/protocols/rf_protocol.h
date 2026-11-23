@@ -7,11 +7,11 @@
 // presets used by the RF module. Consumers (send / scan / replay) read
 // from here; no protocol parameters should be redefined elsewhere.
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Radio preset: configures the transceiver (modulation, bandwidth, deviation,
 // data rate). Replaces the string if/else previously inlined in sendRfCommand.
 // A field left at 0 means "keep the module default" (do not override).
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 struct RfPreset {
     const char *name;     // canonical preset name written/read in `.sub`
     uint8_t modulation;   // CC1101: 0=2-FSK, 1=GFSK, 2=ASK/OOK, 4=MSK
@@ -20,15 +20,15 @@ struct RfPreset {
     float dataRate;       // kbps (0 = keep default)
     uint8_t legacyProto;  // default legacy protocol no. for OOK presets
                           // (kept so the legacy TX path stays bit-identical;
-                          //  irrelevant for FSK/MSK/GFSK presets)
+ // irrelevant for FSK/MSK/GFSK presets)
 };
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Static OOK protocol definition. Timings follow the classic factor model:
 // every pulse is a multiple of `te` µs, expressed as {high, low} counts.
 // `name` is the protocol identity written to `Protocol:` in the `.sub` file
 // and used for replay dispatch — choose neutral, stable names.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 struct RfProtocolDef {
     const char *name;
     uint16_t te;     // base pulse length in µs

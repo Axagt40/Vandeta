@@ -19,7 +19,7 @@
 *********************************************************************/
 namespace UsbDebug {
 
-// --- lifecycle ---------------------------------------------------------
+ // -- lifecycle ---------------------------------------------------------
 // enabled() reports the persisted master toggle.
 bool enabled();
 // devMode() reports the "speed over stability" sub-toggle.
@@ -40,13 +40,13 @@ void releaseResources();
 // and polls the hot-reload watches. Safe to call when the mode is off.
 void loop();
 
-// --- filesystem working directory -------------------------------------
+ // -- filesystem working directory -------------------------------------
 String cwd();
 bool changeDir(const String &path);
 // resolve() maps a path that may be relative against the current directory.
 String resolve(const String &path);
 
-// --- command history / autocomplete -----------------------------------
+ // -- command history / autocomplete -----------------------------------
 void remember(const String &line);
 // expandHistory() turns "!!" and "!<n>" into the recalled command.
 String expandHistory(const String &line);
@@ -56,14 +56,14 @@ String complete(const String &prefix);
 // verbList() returns the debug-only verbs, space separated.
 const char *verbList();
 
-// --- command queuing / batch execution --------------------------------
+ // -- command queuing / batch execution --------------------------------
 void queueCommand(const String &line);
 void clearQueue();
 void setBatchMode(bool on);
 bool batchMode();
 bool batchBusy();
 
-// --- hot reload (JavaScript) ------------------------------------------
+ // -- hot reload (JavaScript) ------------------------------------------
 bool addWatch(const String &path);
 // Same, on an explicit filesystem: JS paths can land on LittleFS while the card
 // is mounted, and getFsStorage() only ever returns the card.
@@ -74,17 +74,17 @@ void listWatches();
 void setHotReload(bool on);
 bool hotReload();
 
-// --- live update (no reflash) -----------------------------------------
+ // -- live update (no reflash) -----------------------------------------
 // what = "config" | "assets" | "script:<path>" | "status"
 String liveUpdate(const String &what);
 
-// --- error / log ring -------------------------------------------------
+ // -- error / log ring -------------------------------------------------
 void pushError(const String &msg);
 void printErrors(bool clear);
 void setErrorStream(bool on);
 bool errorStream();
 
-// --- serial pump ------------------------------------------------------
+ // -- serial pump ------------------------------------------------------
 // pollSerial() gives the debug engine the first look at the console. It
 // returns true when it consumed the input itself (binary mode), so the
 // normal text CLI must not also read the port.
@@ -97,7 +97,7 @@ bool pollSerial();
 // terminal. Inert in binary mode.
 bool pollText(String &line);
 
-// --- binary protocol --------------------------------------------------
+ // -- binary protocol --------------------------------------------------
 bool binaryMode();
 void setBinaryMode(bool on);
 // sendFrame() writes one framed message (magic, type, len, payload, crc16).
@@ -107,7 +107,7 @@ void sendTextFrame(uint8_t type, const String &text);
 // wrapped in an OUT frame so a binary host still sees status messages.
 void sendText(const String &s);
 
-// --- developer mode ---------------------------------------------------
+ // -- developer mode ---------------------------------------------------
 // applyDevMode() raises the CPU clock and keeps the panel awake, trading
 // stability for speed while the mode is on.
 void applyDevMode(bool on);

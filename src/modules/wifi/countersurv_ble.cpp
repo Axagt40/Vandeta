@@ -5,7 +5,7 @@
 #include <globals.h>
 #include <string.h>
 
-// Task 3, BLE half of the dashboard.
+ // BLE half of the dashboard.
 //
 // A tracker that follows someone rotates its address so a plain MAC table keeps
 // forgetting it. What does not change is the advertisement payload (a Find My

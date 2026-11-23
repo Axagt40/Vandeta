@@ -37,7 +37,7 @@ JSValue native_irTransmit(JSContext *ctx, JSValue *this_val, int argc, JSValue *
 
 JSValue native_irRead(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: irRead();
-    // usage: irRead(timeout_in_seconds : number);
+ // usage: irRead(timeout_in_seconds: number);
     // returns a string of the generated ir file, empty string on timeout or other
     // errors
     // This function is registered twice in stdlib: normal and raw. The "raw"
@@ -59,8 +59,8 @@ JSValue native_irReadRaw(JSContext *ctx, JSValue *this_val, int argc, JSValue *a
 
 JSValue native_irTransmitRaw(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     // usage: ir.transmitRaw(frequency: int, rawData: string)
-    //   frequency: carrier in kHz (38 = 38kHz)
-    //   rawData:   space separated microsecond durations (mark/space pairs)
+ // frequency: carrier in kHz (38 = 38kHz)
+ // rawData: space separated microsecond durations (mark/space pairs)
     // returns: true when the frame was sent, false on bad input
     if (argc < 2 || !JS_IsString(ctx, argv[1]))
         return JS_ThrowTypeError(ctx, "irTransmitRaw(frequency:int, rawData:string)");
@@ -77,9 +77,9 @@ JSValue native_irTransmitRaw(JSContext *ctx, JSValue *this_val, int argc, JSValu
     return JS_NewBool(true);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Universal remote library
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The TV universal library holds one list of candidate codes per button. A
 // brute-force script has to walk that list one code at a time, remember which
 // code it just sent, and rebuild a whole remote from the code it identified.
@@ -87,7 +87,7 @@ JSValue native_irTransmitRaw(JSContext *ctx, JSValue *this_val, int argc, JSValu
 // owns the timing).
 //
 // Every code is handed to JS as one pipe separated line, field order:
-//   name|type|protocol|address|command|data|bits|frequency
+ // name|type|protocol|address|command|data|bits|frequency
 // A pipe never appears in these fields (protocols and addresses are hex words,
 // raw data is space separated integers), so split('|') is safe.
 
@@ -124,7 +124,7 @@ static JSValue irStringArray(JSContext *ctx, const std::vector<String> &lines) {
     return JS_PopGCRef(ctx, &arr_ref);
 }
 
-// ir.universalList() -> ["TV|tv.ir|/infrared/Universal/tv.ir", ...]
+ // ir.universalList() -> ["TV|tv.ir|/infrared/Universal/tv.ir",...]
 JSValue native_irUniversalList(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     (void)this_val;
     (void)argc;
@@ -150,7 +150,7 @@ static bool irPathArg(JSContext *ctx, JSValue v) {
     return JS_IsString(ctx, v) || JS_IsObject(ctx, v);
 }
 
-// ir.universalButtons(path) -> ["Power|113", "Vol_up|97", ...]
+ // ir.universalButtons(path) -> ["Power|113", "Vol_up|97",...]
 JSValue native_irUniversalButtons(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     (void)this_val;
     std::vector<String> lines;
@@ -221,7 +221,7 @@ JSValue native_irUniversalFamily(JSContext *ctx, JSValue *this_val, int argc, JS
 }
 
 // ir.transmitButton(path, name) -> send one named button from an IR file
-// (a recorded remote or one saved by the Vandeta IR Suite - both are plain .ir files).
+ // (a recorded remote or one saved by the Vandeta IR Suite - both are plain.ir files).
 JSValue native_irTransmitButton(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     (void)this_val;
     if (argc < 2 || !irPathArg(ctx, argv[0]) || !JS_IsString(ctx, argv[1]))
@@ -234,7 +234,7 @@ JSValue native_irTransmitButton(JSContext *ctx, JSValue *this_val, int argc, JSV
     return JS_NewBool(sendIrFileButton(file.fs, file.path, name, true));
 }
 
-// ir.normalizeMenu() -> Task 4's learn-and-normalize page, driven from the IR
+ // ir.normalizeMenu() -> 's learn-and-normalize page, driven from the IR
 // Suite menu. It owns the keypad while it runs (the interpreter is paused) and
 // returns true once the page has been left.
 JSValue native_irNormalizeMenu(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {

@@ -22,7 +22,7 @@ size_t max_FP_size = tftWidth / (LW)-2;
 const int qwerty_keyboard_width = 12;
 const int qwerty_keyboard_height = 4;
 char qwerty_keyset[qwerty_keyboard_height][qwerty_keyboard_width][2] = {
-    //  4 lines, with 12 characters, capital and lowercase
+ // 4 lines, with 12 characters, capital and lowercase
     {{'1', '!'},
      {'2', '@'},
      {'3', '#'},
@@ -101,7 +101,7 @@ char azerty_keyset[azerty_keyboard_height][azerty_keyboard_width][2] = {
      {'i', 'I'},
      {'o', 'O'},
      {'p', 'P'},
-     {'.', '\xa8'},                                       // . / ¨
+     {'.', '\xa8'}, //. / ¨
      {'$', '\xa3'}}, // $ / £
     // Row 3: QSDFGH row
     {{'q', 'Q'},
@@ -187,6 +187,114 @@ char qwertz_keyset[qwertz_keyboard_height][qwertz_keyboard_width][2] = {
      {'.', ':'},
      {'-', '_'},
      {'/', '/'}                                             }
+};
+
+// DVORAK KEYSET (US Dvorak on the same 12x4 grid as QWERTY)
+const int dvorak_keyboard_width = 12;
+const int dvorak_keyboard_height = 4;
+char dvorak_keyset[dvorak_keyboard_height][dvorak_keyboard_width][2] = {
+    {{'1', '!'},
+     {'2', '@'},
+     {'3', '#'},
+     {'4', '$'},
+     {'5', '%'},
+     {'6', '^'},
+     {'7', '&'},
+     {'8', '*'},
+     {'9', '('},
+     {'0', ')'},
+     {'[', '{'},
+     {']', '}'} },
+    {{'\'', '"'},
+     {',', '<'},
+     {'.', '>'},
+     {'p', 'P'},
+     {'y', 'Y'},
+     {'f', 'F'},
+     {'g', 'G'},
+     {'c', 'C'},
+     {'r', 'R'},
+     {'l', 'L'},
+     {'/', '?'},
+     {'=', '+'} },
+    {{'a', 'A'},
+     {'o', 'O'},
+     {'e', 'E'},
+     {'u', 'U'},
+     {'i', 'I'},
+     {'d', 'D'},
+     {'h', 'H'},
+     {'t', 'T'},
+     {'n', 'N'},
+     {'s', 'S'},
+     {'-', '_'},
+     {'\\', '|'} },
+    {{';', ':'},
+     {'q', 'Q'},
+     {'j', 'J'},
+     {'k', 'K'},
+     {'x', 'X'},
+     {'b', 'B'},
+     {'m', 'M'},
+     {'w', 'W'},
+     {'v', 'V'},
+     {'z', 'Z'},
+     {'?', '/'},
+     {'/', '/'} }
+};
+
+// COLEMAK KEYSET (Colemak on the same 12x4 grid as QWERTY)
+const int colemak_keyboard_width = 12;
+const int colemak_keyboard_height = 4;
+char colemak_keyset[colemak_keyboard_height][colemak_keyboard_width][2] = {
+    {{'1', '!'},
+     {'2', '@'},
+     {'3', '#'},
+     {'4', '$'},
+     {'5', '%'},
+     {'6', '^'},
+     {'7', '&'},
+     {'8', '*'},
+     {'9', '('},
+     {'0', ')'},
+     {'-', '_'},
+     {'=', '+'} },
+    {{'q', 'Q'},
+     {'w', 'W'},
+     {'f', 'F'},
+     {'p', 'P'},
+     {'g', 'G'},
+     {'j', 'J'},
+     {'l', 'L'},
+     {'u', 'U'},
+     {'y', 'Y'},
+     {';', ':'},
+     {'[', '{'},
+     {']', '}'} },
+    {{'a', 'A'},
+     {'r', 'R'},
+     {'s', 'S'},
+     {'t', 'T'},
+     {'d', 'D'},
+     {'h', 'H'},
+     {'n', 'N'},
+     {'e', 'E'},
+     {'i', 'I'},
+     {'o', 'O'},
+     {'\'', '"'},
+     {'\\', '|'} },
+    {{'z', 'Z'},
+     {'x', 'X'},
+     {'c', 'C'},
+     {'v', 'V'},
+     {'b', 'B'},
+     {'k', 'K'},
+     {'m', 'M'},
+     {',', '<'},
+     {'.', '>'},
+     {'/', '?'},
+     {' ', ' '},
+     {'/', '/'} }
 };
 
 // HEX KEYSET
@@ -466,11 +574,11 @@ String generalKeyboard(
     int cursor_y = 0;
     // keyboard navigation coordinates: keep track of which key (or button) is currently selected
     int x = 0;
-    int y = -1; // -1 is where the buttons_strings are, out of the keys[][][] array
+    int y = -1; // 1 is where the buttons_strings are, out of the keys[][][] array
     int old_x = 0;
     int old_y = 0;
-    //       [x][y] [z], old_x and old_y are the previous position of x and y, used to redraw only that spot
-    //       on keyboard screen
+ // [x][y] [z], old_x and old_y are the previous position of x and y, used to redraw only that spot
+ // on keyboard screen
 
     /*====================Initial Setup====================*/
 
@@ -483,17 +591,17 @@ String generalKeyboard(
     // // { x coord of btn border, btn width, x coord of the inside text }
     // int btns_layout[buttons_number][3];
     // // OK btn is special, is larger than the others considering its only two letters
-    // btns_layout[0][0] = 7;  // space between the first button and the left margin
+ // btns_layout[0][0] = 7; // space between the first button and the left margin
     // btns_layout[0][1] = 46; // we use a padding of 12px instead of 9px
     // btns_layout[0][3] = 19; // 7+12px
     // for (size_t i = 0; i < buttons_number; i++) {
-    //     // start of previous btn + width of that btn + 2px padding between the buttons
-    //     btns_layout[i][0] = btns_layout[i - 1][0] + btns_layout[i - 1][1] + 2;
-    //     // 12px per character (10 for char + 2 for padding before next letter) - last padding
-    //     // + 9px padding * 2 (before and after string)
-    //     btns_layout[i][1] = (strlen(buttons_strings[i]) * 12) - 2 + 9 * 2;
-    //     // x coord for start of string
-    //     btns_layout[i][2] = btns_layout[i][0] + 9;
+ // // start of previous btn + width of that btn + 2px padding between the buttons
+ // btns_layout[i][0] = btns_layout[i - 1][0] + btns_layout[i - 1][1] + 2;
+ // // 12px per character (10 for char + 2 for padding before next letter) - last padding
+ // // + 9px padding * 2 (before and after string)
+ // btns_layout[i][1] = (strlen(buttons_strings[i]) * 12) - 2 + 9 * 2;
+ // // x coord for start of string
+ // btns_layout[i][2] = btns_layout[i][0] + 9;
     // }
     //
     // for smaller screens is the same thing, just different values for padding etc.
@@ -1330,6 +1438,16 @@ void setKeyboardLanguage() {
              bruceConfig.keyboardLang = "QWERTZ";
              bruceConfig.saveFile();
          }                           },
+        {"Dvorak (English)",
+         []() {
+             bruceConfig.keyboardLang = "DVORAK";
+             bruceConfig.saveFile();
+         }                           },
+        {"Colemak (English)",
+         []() {
+             bruceConfig.keyboardLang = "COLEMAK";
+             bruceConfig.saveFile();
+         }                           },
         {"Back",              []() {}},
     };
 
@@ -1339,7 +1457,8 @@ void setKeyboardLanguage() {
 }
 
 /// This calls the keyboard. The keyset is chosen based on bruceConfig.keyboardLang.
-/// Supported values: "QWERTY" (default), "AZERTY" (French), "QWERTZ" (German).
+/// Supported values: "QWERTY" (default), "AZERTY" (French), "QWERTZ" (German),
+/// "DVORAK" and "COLEMAK" (English, rearranged).
 /// Returns the user typed string, or the ASCII ESC character if cancelled.
 String keyboard(const String &current_text, int max_size, const String &textbox_title, bool mask_input) {
     String lang = bruceConfig.keyboardLang;
@@ -1350,6 +1469,14 @@ String keyboard(const String &current_text, int max_size, const String &textbox_
     } else if (lang == "QWERTZ") {
         return generalKeyboard<qwertz_keyboard_height, qwertz_keyboard_width>(
             current_text, max_size, textbox_title, qwertz_keyset, mask_input
+        );
+    } else if (lang == "DVORAK") {
+        return generalKeyboard<dvorak_keyboard_height, dvorak_keyboard_width>(
+            current_text, max_size, textbox_title, dvorak_keyset, mask_input
+        );
+    } else if (lang == "COLEMAK") {
+        return generalKeyboard<colemak_keyboard_height, colemak_keyboard_width>(
+            current_text, max_size, textbox_title, colemak_keyset, mask_input
         );
     } else {
         // Default: QWERTY

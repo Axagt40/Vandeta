@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-// Task 4: an FSK data modem over the speaker (and the microphone where the
+ // an FSK data modem over the speaker (and the microphone where the
 // board has one). No radios, no pairing: two devices that can hear each other
 // can exchange a framed, checksummed payload.
 //

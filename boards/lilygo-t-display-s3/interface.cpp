@@ -159,7 +159,7 @@ void InputHandler(void) {
                 t.y = (tftHeight + 20) - tmp;
             }
 
-            // Serial.printf("\nPressed x=%d , y=%d, rot: %d",t.x, t.y, bruceConfigPins.rotation);
+ // Serial.printf("\nPressed x=%d, y=%d, rot: %d",t.x, t.y, bruceConfigPins.rotation);
 
             if (!wakeUpScreen()) AnyKeyPress = true;
             else return;

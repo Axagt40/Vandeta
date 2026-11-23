@@ -43,9 +43,9 @@ struct MoreAtkResult {
 #define MORE_ATK_MIN_MS 1000
 #define MORE_ATK_MAX_MS 300000
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Flood attacks (no specific target: they scan and hit everything they find)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Authentication frame flood at every AP in range (open-system auth requests
 /// with randomised source MACs).
@@ -61,9 +61,9 @@ MoreAtkResult more_probe_flood(
 /// also useful to provoke handshakes).
 MoreAtkResult more_eapol_start_flood(uint32_t durationMs, const MoreProgressFn &progress = nullptr);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Targeted attacks (one AP, identified by BSSID + channel)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Send EAPOL-Logoff frames so a client tears its association down.
 MoreAtkResult more_eapol_logoff(
@@ -112,9 +112,9 @@ MoreAtkResult more_dhcp_starvation(
     const MoreProgressFn &progress = nullptr, bool untilBack = false
 );
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Menu entry points
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // Flood attack entry points. They are menu entries of the main WiFi > Wifi Atks
 // menu (the old nested "More Attacks" page was removed), so each one paints its
@@ -134,9 +134,9 @@ void moreTargetAuthAttack(const String &tssid, const String &mac, uint8_t channe
 void moreTargetDisassoc(const String &tssid, const String &mac, uint8_t channel);
 void moreTargetDhcpStarve(const String &tssid, const String &mac, uint8_t channel);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Helpers used by the console commands and the menu
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Parse "AA:BB:CC:DD:EE:FF" into 6 bytes. Returns false on a bad string.
 bool moreParseMac(const String &mac, uint8_t out[6]);

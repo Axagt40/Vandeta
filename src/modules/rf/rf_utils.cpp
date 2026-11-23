@@ -1,7 +1,7 @@
 #include "core/dev/iram_patch.h"
 #include "rf_utils.h"
 #include "core/bus_HAL.h"
-#include "core/dev/tunables.h" // task 1: rf.spi_hold_us
+#include "core/dev/tunables.h" // rf.spi_hold_us
 #include "protocols/rf_config.h" // RF_DBG
 #include "core/sd_functions.h"
 #include "core/settings.h"
@@ -231,7 +231,7 @@ void rf_spi_unlock() {
     xSemaphoreGiveRecursive(rf_spi_mutex);
 }
 
-// Task 1, phase 3: patchable slot rf_get_rssi. The public name is the thunk;
+ // patchable slot rf_get_rssi. The public name is the thunk;
 // the body below is what the cell points at until a payload is applied. 12
 // bytes of code, noinline so LTO cannot inline the thunk into its callers and
 // quietly bypass a patch.
@@ -241,7 +241,7 @@ __attribute__((noinline)) int rfGetRssi() {
 
 __attribute__((noinline, used)) int rfGetRssi_body() {
     rf_spi_lock();
-    // Task 1 tunable `rf.spi_hold_us`: extra settling time before the burst.
+ // tunable `rf.spi_hold_us`: extra settling time before the burst.
     // Default 0 is exactly the old behaviour; raise it when a marginal wiring
     // shows up as an RSSI that jumps around between reads.
     const int hold = (int)tuneGetByName("rf.spi_hold_us", nullptr);
@@ -361,7 +361,7 @@ bool initRfModule(String mode, float frequency) {
             displayWarning("Wrong freq, set to 433.92", true);
         }
         // else
-        // rfSetRxBW(812.50);  // reset to default
+ // rfSetRxBW(812.50); // reset to default
         const bool fixedFreq = bruceConfigPins.rfFxdFreq;
         if (!fixedFreq) {
             rfSetRxBW(256); // generic profile for scan/hopping
@@ -374,11 +374,11 @@ bool initRfModule(String mode, float frequency) {
         // set modulation mode. 0 = 2-FSK, 1 = GFSK, 2 = ASK/OOK, 3 = 4-FSK, 4 = MSK.
         ELECHOUSE_cc1101.setModulation(2);
         // Format of RX and TX data.
-        //   0 = Normal mode, use FIFOs for RX and TX.
-        //   1 = Synchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
-        //   2 = Random TX mode; sends random data using PN9 generator. Used for test. Works as normal mode,
+ // 0 = Normal mode, use FIFOs for RX and TX.
+ // 1 = Synchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
+ // 2 = Random TX mode; sends random data using PN9 generator. Used for test. Works as normal mode,
         // setting 0 (00), in RX.
-        //.  3 = Asynchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
+ //. 3 = Asynchronous serial mode, Data in on GDO0 and data out on either of the GDOx pins.
         ELECHOUSE_cc1101.setPktFormat(3);
         setMHZ(frequency);
         cc1101_mode_hint = 0;
@@ -461,7 +461,7 @@ void deinitRfModule() {
 
 void initCC1101once(SPIClass *SSPI) {
     // the init (); command may only be executed once in the entire program sequence. Otherwise problems can
-    // arise.  https://github.com/LSatan/SmartRC-CC1101-Driver-Lib/issues/65
+ // arise. https://github.com/LSatan/SmartRC-CC1101-Driver-Lib/issues/65
 
     // derived from
     // https://github.com/LSatan/SmartRC-CC1101-Driver-Lib/blob/master/examples/Rc-Switch%20examples%20cc1101/ReceiveDemo_Advanced_cc1101/ReceiveDemo_Advanced_cc1101.ino
@@ -478,7 +478,7 @@ void initCC1101once(SPIClass *SSPI) {
     return;
 }
 
-// Task 1, phase 3: patchable slot rf_set_freq (see rfGetRssi above).
+ // patchable slot rf_set_freq (see rfGetRssi above).
 __attribute__((noinline)) void setMHZ(float frequency) {
     ((void (*)(float))vndPatchTarget(VND_SLOT_RF_SET_FREQ))(frequency);
 }
@@ -505,9 +505,9 @@ __attribute__((noinline, used)) void setMHZ_body(float frequency) {
         if (bruceConfigPins.CC1101_bus.cs != 17) change = false;
 #endif
 
-        // SW1:1  SW0:0 --- 315MHz
-        // SW1:0  SW0:1 --- 868/915MHz
-        // SW1:1  SW0:1 --- 434MHz
+ // SW1:1 SW0:0 --- 315MHz
+ // SW1:0 SW0:1 --- 868/915MHz
+ // SW1:1 SW0:1 --- 434MHz
         if (frequency <= 350 && antenna != 0 && change) {
             digitalWrite(CC1101_SW1_PIN, HIGH);
             digitalWrite(CC1101_SW0_PIN, LOW);

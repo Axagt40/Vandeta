@@ -189,7 +189,7 @@ const DuckyCombination duckyComb[] PROGMEM = {
 
 const DuckyCommandLookup duckyCmds[] PROGMEM = {
     {"REM",                   0,                DuckyCommandType_Comment           },
-    {"//",                    0,                DuckyCommandType_Comment           },
+    {" //", 0, DuckyCommandType_Comment },
     {"STRING",                0,                DuckyCommandType_Print             },
     {"STRINGLN",              0,                DuckyCommandType_Print             },
     {"DELAY",                 0,                DuckyCommandType_Delay             },
@@ -280,16 +280,16 @@ const DuckyCommandLookup duckyCmds[] PROGMEM = {
 };
 
 const uint8_t *keyboardLayouts[] PROGMEM = {
-    KeyboardLayout_en_US, // 0  US International
-    KeyboardLayout_da_DK, // 1  Danish
-    KeyboardLayout_en_UK, // 2  English (UK)
-    KeyboardLayout_fr_FR, // 3  French (AZERTY)
-    KeyboardLayout_de_DE, // 4  German
-    KeyboardLayout_hu_HU, // 5  Hungarian
-    KeyboardLayout_it_IT, // 6  Italian
-    KeyboardLayout_en_US, // 7  (reserved; was Polish)
-    KeyboardLayout_pt_BR, // 8  Portuguese (Brazil)
-    KeyboardLayout_pt_PT, // 9  Portuguese (Portugal)
+    KeyboardLayout_en_US, // 0 US International
+    KeyboardLayout_da_DK, // 1 Danish
+    KeyboardLayout_en_UK, // 2 English (UK)
+    KeyboardLayout_fr_FR, // 3 French (AZERTY)
+    KeyboardLayout_de_DE, // 4 German
+    KeyboardLayout_hu_HU, // 5 Hungarian
+    KeyboardLayout_it_IT, // 6 Italian
+    KeyboardLayout_en_US, // 7 (reserved; was Polish)
+    KeyboardLayout_pt_BR, // 8 Portuguese (Brazil)
+    KeyboardLayout_pt_PT, // 9 Portuguese (Portugal)
     KeyboardLayout_si_SI, // 10 Slovenian
     KeyboardLayout_es_ES, // 11 Spanish
     KeyboardLayout_sv_SE, // 12 Swedish

@@ -2,10 +2,10 @@
 //
 // Part of Bruce (AGPL-3.0-or-later). This file contains code DERIVED FROM and
 // modified after:
-//   - rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
-//     the classic OOK protocol send state machine;
-//   - Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
-//     contributors — the KeeLoq OOK framing.
+ // rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
+ // the classic OOK protocol send state machine;
+ // Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
+ // contributors — the KeeLoq OOK framing.
 // See THIRD_PARTY.md for full attribution.
 #include "rf_encoder.h"
 #include "../rf_utils.h" // bruceConfigPins, RMT defines
@@ -254,7 +254,7 @@ bool rf_tx_raw_bits(const String &bits, int te) {
 }
 
 #if RF_DEBUG
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Golden encoder self-test (`subghz selftest`).
 //
 // For each reference-derived protocol, encode key=0xA / 4 bits / 1 repetition
@@ -263,7 +263,7 @@ bool rf_tx_raw_bits(const String &bits, int te) {
 // preamble) rather than re-derived from the registry factors. A mismatch beyond
 // RF_GOLDEN_TOL therefore catches a wrong factor, te or pulse order in a def —
 // the spec-fidelity gap that loopback (self-consistent by construction) hides.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 #define RF_GOLDEN_TOL 16 // µs (covers the few protocols whose te_long != k*te_short)
 
 // key=0xA -> bits 1,0,1,0 (MSB first) -> one,zero,one,zero,sync

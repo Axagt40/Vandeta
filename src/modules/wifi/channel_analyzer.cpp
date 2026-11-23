@@ -16,7 +16,7 @@
 #include <Arduino.h>
 #include <globals.h>
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The airspace page
 //
 // A live bar chart answers "how busy is each channel right now". This adds the
@@ -24,9 +24,9 @@
 // offenders in the room (one row per device, never one per frame). It is
 // receive-only: nothing here transmits or associates.
 //
-// The channel list comes from bruceConfig.wifiHopPlan (task 1.4), so the sweep
+ // The channel list comes from bruceConfig.wifiHopPlan, so the sweep
 // can be the eleven overlapping channels, the non-overlapping 1/6/11, or 1-13.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define CA_MAX_CH 13
 #define CA_HIST 96     // sparkline samples, one per full sweep
@@ -80,13 +80,13 @@ static void ca_histPush(uint32_t pps) {
     if (ca_histCount < CA_HIST) ca_histCount++;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Suspects (tasks 1.2 and 1.3)
 //
 // One entry per BSSID, not one per frame, so a camera that beacons ten times a
 // second is one row and not ten. Everything is a pattern with the evidence next
 // to it; the words "camera" and "rogue" are questions, not verdicts.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 struct CaSuspect {
     bool used;
     uint8_t bssid[6];
@@ -109,7 +109,7 @@ static portMUX_TYPE caMux = portMUX_INITIALIZER_UNLOCKED;
 // loop: a cue belongs on the page that is drawing, not in the RX callback.
 static volatile bool caNewSuspect = false;
 
-// Remote ID seen in a beacon (task 1.2). Same decoder the BLE detector uses.
+ // Remote ID seen in a beacon. Same decoder the BLE detector uses.
 static OdidData caDrone;
 static bool caDroneValid = false;
 static uint32_t caDroneMs = 0;
@@ -484,7 +484,7 @@ static void ca_draw(const uint8_t *load, const uint8_t *peak, const int8_t *rssi
         tft.drawString(String(load[ch]) + "%", barX + barW + 4, y, 1);
     }
 
-    // ---- packets/sec sparkline (task 1.4) --------------------------------
+ // --- packets/sec sparkline --------------------------------
     // Newest on the right. Scaled to the window's own maximum, so a quiet room
     // still shows its shape instead of a flat line at the bottom.
     if (ca_histCount > 0) {

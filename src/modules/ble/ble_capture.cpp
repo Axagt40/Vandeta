@@ -14,7 +14,7 @@
 
 // The capture table (48 x 48 B) is only touched while a capture page is open, so
 // it is allocated from PSRAM on first use (internal heap as the fallback) instead
-// of holding internal DRAM in .bss for every session - the same pattern as the
+ // of holding internal DRAM in.bss for every session - the same pattern as the
 // other per-feature scratch areas (DISCOVERIES 79). Every reader is bounded by
 // bleCapCount, and the three writers below ensure the table first, so a null
 // pointer can never be indexed.
@@ -626,7 +626,7 @@ static void bleMenuShowPackets(const String &filter) {
     if (written == 0) {
         lines[written++] = "No packets match";
     } else {
-        // Read the count BEFORE the increment: `lines[written++] = ... written ...`
+ // Read the count BEFORE the increment: `lines[written++] =... written...`
         // reads and writes `written` in one unsequenced expression, which is
         // undefined behaviour (gcc reports it as -Wsequence-point).
         int shown = written;
@@ -652,7 +652,7 @@ static void bleMenuAnalyze() {
 }
 
 static void bleMenuDetailedScan() {
-    // 24 entries x 56 B = 1.3 KB moved out of .bss; the menu is the only user,
+ // 24 entries x 56 B = 1.3 KB moved out of.bss; the menu is the only user,
     // so the table is allocated here (PSRAM first) instead of being resident.
     static BleScanEntry *entries = nullptr;
     if (!entries) {

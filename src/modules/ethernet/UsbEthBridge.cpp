@@ -176,7 +176,7 @@ void resolveLwipNetif() {
     //
     // NOT netif_find(): that calls LWIP_ASSERT_CORE_LOCKED(), and this runs from
     // the menu task, so the assert aborts the chip (bench, 2026-10-30:
-    // "assert failed: netif_find ... netif.c:1768", right after the interface
+ // "assert failed: netif_find... netif.c:1768", right after the interface
     // came up). Walking netif_list needs no lock - it is what MACFlooding and
     // DHCPStarvation already do.
     char impl_name[8] = {0};

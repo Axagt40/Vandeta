@@ -22,6 +22,7 @@ void tft_logger::clearLog() {
     if (images) memset(images, 0, MAX_LOG_IMAGES * MAX_LOG_IMG_PATH);
     logWriteIndex = 0;
     logCount = 0;
+    pxPending = false;
 }
 
 void tft_logger::addLogEntry(const uint8_t *buffer, uint8_t size) {
@@ -75,6 +76,7 @@ void tft_logger::setLogging(bool _log) {
     }
     logging = _logging = _log;
     logWriteIndex = 0;
+    pxPending = false;
     if (log) memset(log, 0, sizeof(tftLog) * MAX_LOG_ENTRIES);
     logCount = 0;
 };
@@ -115,7 +117,7 @@ void tft_logger::asyncSerialTaskFunc(void *pv) {
     logger->asyncSerialTask = NULL;
     // Only delete the queue if it is still ours. Deleting a replacement that a
     // new startAsyncSerial() just created left the new task with a NULL handle
-    // -> assert in uxQueueMessagesWaiting (queue.c:2310) and a reboot.
+ // > assert in uxQueueMessagesWaiting (queue.c:2310) and a reboot.
     if (myQueue && logger->asyncSerialQueue == myQueue) {
         logger->asyncSerialQueue = NULL;
         vQueueDelete(myQueue);
@@ -188,7 +190,7 @@ void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize) {
         if (fn == DRAWIMAGE) {
             if (!images) continue;
             uint8_t imageSlot = entry[12]; // AA SS FN XX XX YY YY Ce Ce Ms Ms FS SLOT
-                                           // 0  1  2  3  4  5  6  7  8  9  10 11 12
+ // 0 1 2 3 4 5 6 7 8 9 10 11 12
             const char *imgPath = images[imageSlot];
             size_t baseLen = 12; // AA SS FN XX XX YY YY Ce Ce Ms Ms FS + PATH
             size_t imgLen = strlen(imgPath);
@@ -271,6 +273,85 @@ void tft_logger::removeOverlappedImages(int x, int y, int center, int ms) {
     }
 }
 
+// Emit the pending run of drawPixel() calls as one line entry. Runs are what
+// make pixel-by-pixel drawing (borders, graphs) visible in the navigator
+// without spending one log slot per pixel.
+void tft_logger::flushPixelRun() {
+    if (!pxPending) return;
+    pxPending = false;
+    int16_t span = 1;
+    if (pxOrient == 1) span = (pxEnd >= pxX ? pxEnd - pxX : pxX - pxEnd) + 1;
+    if (pxOrient == 2) span = (pxEnd >= pxY ? pxEnd - pxY : pxY - pxEnd) + 1;
+
+    uint8_t buffer[MAX_LOG_SIZE];
+    uint8_t pos = 0;
+    if (pxOrient == 2) {
+        logWriteHeader(buffer, pos, DRAWFASTVLINE);
+        writeUint16(buffer, pos, pxX);
+        writeUint16(buffer, pos, pxEnd < pxY ? pxEnd : pxY);
+        writeUint16(buffer, pos, span);
+    } else {
+        logWriteHeader(buffer, pos, DRAWFASTHLINE);
+        writeUint16(buffer, pos, pxEnd < pxX ? pxEnd : pxX);
+        writeUint16(buffer, pos, pxY);
+        writeUint16(buffer, pos, span);
+    }
+    writeUint16(buffer, pos, pxColor);
+    buffer[1] = pos;
+
+    tftLog l;
+    memcpy(l.data, buffer, pos);
+    pushLogIfUnique(l);
+}
+
+void tft_logger::drawPixel(int32_t x, int32_t y, uint32_t color) {
+    if (logging && log) {
+        uint16_t c = (uint16_t)color;
+        bool extends = false;
+        if (pxPending && pxColor == c) {
+            if (pxOrient == 0) {
+                if (y == pxY && (x == pxX + 1 || x == pxX - 1)) {
+                    pxOrient = 1;
+                    pxEnd = (int16_t)x;
+                    extends = true;
+                } else if (x == pxX && (y == pxY + 1 || y == pxY - 1)) {
+                    pxOrient = 2;
+                    pxEnd = (int16_t)y;
+                    extends = true;
+                }
+            } else if (pxOrient == 1) {
+                int16_t dir = (pxEnd >= pxX) ? 1 : -1;
+                if (y == pxY && x == pxEnd + dir) {
+                    pxEnd = (int16_t)x;
+                    extends = true;
+                }
+            } else {
+                int16_t dir = (pxEnd >= pxY) ? 1 : -1;
+                if (x == pxX && y == pxEnd + dir) {
+                    pxEnd = (int16_t)y;
+                    extends = true;
+                }
+            }
+        }
+        if (extends) {
+            // Cap a run so a whole-screen line cannot sit unflushed.
+            int16_t span = pxOrient == 1 ? (pxEnd >= pxX ? pxEnd - pxX : pxX - pxEnd)
+                                         : (pxEnd >= pxY ? pxEnd - pxY : pxY - pxEnd);
+            if (span >= 63) flushPixelRun();
+        } else {
+            flushPixelRun();
+            pxPending = true;
+            pxOrient = 0;
+            pxX = (int16_t)x;
+            pxY = (int16_t)y;
+            pxEnd = (int16_t)x;
+            pxColor = c;
+        }
+    }
+    if (isSleeping) return;
+    BRUCE_TFT_DRIVER::drawPixel(x, y, color);
+}
+
 void tft_logger::fillScreen(int32_t color) {
     if (logging) {
         clearLog();
@@ -283,6 +364,7 @@ void tft_logger::fillScreen(int32_t color) {
 void tft_logger::imageToBin(uint8_t fs, String file, int x, int y, bool center, int Ms) {
     if (!logging) return;
     if (!log || !images) return;
+    flushPixelRun();
 
     removeOverlappedImages(x, y, center, Ms);
 
@@ -459,6 +541,7 @@ void tft_logger::drawFastHLine(int32_t x, int32_t y, int32_t w, int32_t fg) {
 void tft_logger::log_drawString(String s, tftFuncs fn, int32_t x, int32_t y) {
     if (!logging) return;
     if (!log) return;
+    flushPixelRun();
     if (removeLogEntriesInsideRect(x, y, s.length() * LW * currentTextSize(), s.length() * LH * currentTextSize())) {
         // debug purpose
         // Serial.printf("Something was removed while processing: %s\n", s.c_str());
@@ -518,6 +601,7 @@ int16_t tft_logger::drawRightString(const String &string, int32_t x, int32_t y, 
 void tft_logger::log_print(String s) {
     if (!logging) return;
     if (!log) return;
+    flushPixelRun();
 
     removeLogEntriesInsideRect(
         getCursorX() - 1, getCursorY() - 1, s.length() * LW * currentTextSize() + 2,

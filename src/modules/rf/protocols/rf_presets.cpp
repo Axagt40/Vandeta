@@ -2,10 +2,10 @@
 
 // Canonical preset table. Values reproduce exactly the parameters that used
 // to be inlined in sendRfCommand(): a field at 0 means "keep module default".
-//   default OOK radio params (module defaults): mod=2, dev=1.58, BW=270.83,
-//   dataRate=10. So OOK presets only override what differs.
+ // default OOK radio params (module defaults): mod=2, dev=1.58, BW=270.83,
+ // dataRate=10. So OOK presets only override what differs.
 static const RfPreset rf_presets[] = {
-    // name                         mod  dev        rxBW   dataRate  legacyProto
+ // name mod dev rxBW dataRate legacyProto
     {"Ook270Async",                  2, 0.0f,       270.f, 0.0f,     1},
     {"Ook650Async",                  2, 0.0f,       650.f, 0.0f,     2},
     {"2FSKDev238Async",              0, 2.380371f,  238.f, 0.0f,     1},

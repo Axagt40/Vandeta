@@ -20,4 +20,4 @@ void cliErrorCallback(cmd_error *e);
 
 #endif
 
-//  TODO: more commands https://docs.flipper.net/development/cli#0Z9fs
+ // TODO: more commands https://docs.flipper.net/development/cli#0Z9fs

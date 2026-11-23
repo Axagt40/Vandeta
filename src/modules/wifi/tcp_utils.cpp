@@ -1,5 +1,5 @@
 // TODO: Be able to read bytes from server in background/task
-//       so there is no loss of data when inputing
+ // so there is no loss of data when inputing
 #ifndef LITE_VERSION
 #include "modules/wifi/tcp_utils.h"
 #include "core/display.h"

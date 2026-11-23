@@ -310,7 +310,7 @@ void beginLed() {
      *  So it is needed to restart the driver in case it had been turned off
      *  by the RF functions, in this case, we are restarting it all the time
      */
-    // -- RMT configuration for transmission
+ // - RMT configuration for transmission
 
     // These configurations made T-Embed (non CC1101) stop working
     // Commented to test if with the FASTLED_RMT_MAX_CHANNELS 1 was sufficient for the other devices to
@@ -331,7 +331,7 @@ void beginLed() {
         rmt_tx.tx_config.idle_level = RMT_IDLE_LEVEL_LOW;
         rmt_tx.tx_config.idle_output_en = true;
 
-        // -- Apply the configuration
+ // - Apply the configuration
         rmt_config(&rmt_tx);
         rmt_driver_uninstall(rmt_channel_t(FASTLED_ESP32_RMT_CHANNEL_0));
         rmt_driver_install(rmt_channel_t(FASTLED_ESP32_RMT_CHANNEL_0), 0, 0);

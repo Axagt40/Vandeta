@@ -798,10 +798,10 @@ void clicker_setup() {
     const char *btnNameStr = BUTTON_NAMES[final_button_type];
 
     // Serial.printf(
-    //     "[CLICKER] Starting with: delay=%lums, max=%d, button=%s\n",
-    //     final_delay_ms,
-    //     final_max_clicks,
-    //     btnNameStr
+ // "[CLICKER] Starting with: delay=%lums, max=%d, button=%s\n",
+ // final_delay_ms,
+ // final_max_clicks,
+ // btnNameStr
     //);
 
     // Initialize USB HID

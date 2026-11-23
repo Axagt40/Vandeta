@@ -1,7 +1,7 @@
 #ifndef __CORE_DEV_TUNABLES_H__
 #define __CORE_DEV_TUNABLES_H__
 
-// Developer-only RAM tunables (task 1, phase 1).
+ // Developer-only RAM tunables.
 //
 // One table describes every number that used to be a magic constant, so it can
 // be read and changed at runtime (`tune` over the console, or the Tunables page
@@ -27,7 +27,7 @@ enum tune_type : uint8_t { TUNE_U8 = 0, TUNE_U16, TUNE_U32, TUNE_I32, TUNE_BOOL 
                           // only exposes it); `tune save` leaves it alone
 #define TUNE_PENDING 0x08 // no consumer wired yet: stored and reported as
                           // "stored only", never pretend it does something
-// A variant table (task 1, phase 2): the value is an index into a small fixed
+ // A variant table: the value is an index into a small fixed
 // set of precompiled behaviours. The behaviour lives in the consumer; the table
 // only names the choices, so the selection stays one normal tunable with one
 // bruce.conf key and `patch` can spell the names out.

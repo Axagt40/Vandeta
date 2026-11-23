@@ -1,7 +1,7 @@
 #ifndef __CORE_DEV_IRAM_PATCH_H__
 #define __CORE_DEV_IRAM_PATCH_H__
 
-// Developer-only IRAM A/B code overlay (task 1, phase 3).
+ // Developer-only IRAM A/B code overlay.
 //
 // The spec's 6-byte prologue (`j vnd_slot_N`) cannot reach RAM from IROM: a `j`
 // is PC-relative with a +/-128 KB range and this chip puts flash at 0x4200_0000
@@ -14,7 +14,7 @@
 //
 // With Developer Mode off nothing here is allocated and every cell points at
 // the original body, so behaviour is the stock firmware. The only permanent
-// costs are the thunks (flash) and the eight cells (32 bytes of .bss).
+ // costs are the thunks (flash) and the eight cells (32 bytes of.bss).
 
 #include <Arduino.h>
 #include <stdint.h>
@@ -97,7 +97,7 @@ int vndPatchAppliedCount(); // slots pointing at the overlay
 int vndPatchSlotCount();
 const char *vndPatchSlotName(int slot);
 bool vndPatchSlotApplied(int slot);
-int vndPatchSlotFind(const char *nameOrNumber); // -1 when unknown
+int vndPatchSlotFind(const char *nameOrNumber); // 1 when unknown
 
 // Header + payload validation and the A/B flip. `payload` is the whole blob
 // (VND_HEADER_BYTES + code). On failure `err` names the first bad field.

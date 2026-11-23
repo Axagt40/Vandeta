@@ -10,28 +10,28 @@
 // can be exercised (and regression-tested) over the Developer Options console
 // without touching the keypad:
 //
-//   dnsinject status
-//   dnsinject payload [path]        load /BruceSpoof/dns.txt (or another file)
-//   dnsinject rule <domain|*> <ip>  add one rule
-//   dnsinject wildcard [ip]         answer every query (default: this board)
-//   dnsinject rules                 list the loaded rules
-//   dnsinject clear
-//   dnsinject example [path]        write the template when it is missing
-//   dnsinject scan [ms]             ARP scan, one line per host
-//   dnsinject arp <targetIp> [gatewayIp]
-//   dnsinject arpstop
-//   dnsinject start | stop
-//   dnsinject captures
+ // dnsinject status
+ // dnsinject payload [path] load /BruceSpoof/dns.txt (or another file)
+ // dnsinject rule <domain|*> <ip> add one rule
+ // dnsinject wildcard [ip] answer every query (default: this board)
+ // dnsinject rules list the loaded rules
+ // dnsinject clear
+ // dnsinject example [path] write the template when it is missing
+ // dnsinject scan [ms] ARP scan, one line per host
+ // dnsinject arp <targetIp> [gatewayIp]
+ // dnsinject arpstop
+ // dnsinject start | stop
+ // dnsinject captures
 //
-//   htmlint status
-//   htmlint match <pattern|*>       what the next payload load matches
-//   htmlint payload <path> [match]  load one HTML file as the injection
-//   htmlint redirect [path]         load /BruceSpoof/redirect.txt (or another)
-//   htmlint clear
-//   htmlint example
-//   htmlint scan [ms] | arp ... | arpstop
-//   htmlint start | stop
-//   htmlint captures
+ // htmlint status
+ // htmlint match <pattern|*> what the next payload load matches
+ // htmlint payload <path> [match] load one HTML file as the injection
+ // htmlint redirect [path] load /BruceSpoof/redirect.txt (or another)
+ // htmlint clear
+ // htmlint example
+ // htmlint scan [ms] | arp... | arpstop
+ // htmlint start | stop
+ // htmlint captures
 
 #ifndef LITE_VERSION
 
@@ -431,11 +431,12 @@ uint32_t htmlInterceptCallback(cmd *c) {
 
 /// `mitm` - the whole MITM Attack page without the keypad.
 ///
-///   mitm status
-///   mitm payload [path]     load one unified payload (dns+page+fallback)
-///   mitm target all|<ip>    target mode
-///   mitm run [secs] [path]  arm it, run for <secs> (default 30), stop, restore
-///   mitm stop               stop engines and restore ARP now
+ /// mitm status
+ /// mitm payload [path] load one unified payload (dns+page+fallback)
+ /// mitm target all|<ip> target mode
+ /// mitm run [secs] [path] arm it, run for <secs> (default 30), stop, restore
+ /// mitm stop stop engines and restore ARP now
+ /// mitm selftest check the ARP pre-warm, the retire RA and the DNS TTL
 uint32_t mitmCallback(cmd *c) {
     Command cmd(c);
     String mode = cmd.getArgument(0).getValue();
@@ -458,6 +459,11 @@ uint32_t mitmCallback(cmd *c) {
             String(netspoof_arp_pair_count()) +
             " station=" + (WiFi.isConnected() ? WiFi.localIP().toString() : String("down"))
         );
+        return true;
+    }
+
+    if (mode == "selftest" || mode == "self-test") {
+        serialDevice->println(netspoof_selftest());
         return true;
     }
 

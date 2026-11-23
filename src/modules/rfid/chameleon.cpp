@@ -665,7 +665,7 @@ void Chameleon::loadFileHF() {
         options = {
             {"Clone UID",  [this]() { setMode(HF_CLONE_MODE); }    },
             {"Write Data", [this]() { setMode(HF_WRITE_MODE); }    },
-            // {"Write Data",  [this]() { setMode(HF_WRITE_MODE); }},
+ // {"Write Data", [this]() { setMode(HF_WRITE_MODE); }},
             {"Emulate",    [this]() { setMode(HF_EMULATION_MODE); }},
         };
         loopOptions(options);

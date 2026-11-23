@@ -315,15 +315,15 @@ void terminateSMB1() {
     Serial.println(F("Session SMB1 stopped."));
 }
 
-// Token ASN.1 SPNEGO  –  annonce « NTLMSSP » uniquement
+ // Token ASN.1 SPNEGO – annonce « NTLMSSP » uniquement
 const uint8_t spnegoInitToken[] = {
-    0x60, 0x3A, 0x06, 0x06, 0x2B, 0x06, 0x01, 0x05, 0x05, 0x02,             //  OID 1.3.6.1.5.5.2
-    0xA0, 0x30,                                                             //  [0] NegTokenInit
-    0x30, 0x2E,                                                             //    mechTypes
+    0x60, 0x3A, 0x06, 0x06, 0x2B, 0x06, 0x01, 0x05, 0x05, 0x02, // OID 1.3.6.1.5.5.2
+    0xA0, 0x30, // [0] NegTokenInit
+    0x30, 0x2E, // mechTypes
     0x06, 0x0A, 0x2B, 0x06, 0x01, 0x04, 0x01, 0x82, 0x37, 0x02, 0x02, 0x0A, // NTLM OID
-    0xA2, 0x20,                                                             //    reqFlags   (optionnel)
-    0x30, 0x1E, 0x02, 0x01, 0x02,                                           //      mutual‑auth
-    0x02, 0x01, 0x00                                                        //      delegation = 0
+    0xA2, 0x20, // reqFlags (optionnel)
+    0x30, 0x1E, 0x02, 0x01, 0x02, // mutual‑auth
+    0x02, 0x01, 0x00 // delegation = 0
 };
 
 void sendSMB1NegotiateResponse(uint8_t *req) {
@@ -349,7 +349,7 @@ void sendSMB1NegotiateResponse(uint8_t *req) {
     uint8_t *p = resp + 4 + 33; // début des 34 octets
 
     *(uint16_t *)(p + 0) = 0x0000;            // Dialect index (NT LM 0.12)
-    *(uint8_t *)(p + 2) = 0x03;               // SecurityMode : user‑level + signing supported
+    *(uint8_t *)(p + 2) = 0x03; // SecurityMode: user‑level + signing supported
     *(uint16_t *)(p + 3) = 0x0100;            // MaxMpxCount
     *(uint16_t *)(p + 5) = 1;                 // MaxVCs
     *(uint32_t *)(p + 7) = 0x00010000;        // MaxBufferSize
@@ -443,8 +443,8 @@ void sendSMB2NegotiateFromSMB1() {
     h[15] = 0x00;                       // CreditResponse = 1
     *(uint32_t *)(h + 16) = 0x00000001; // Flags = SERVER_TO_REDIR
     *(uint32_t *)(h + 20) = 0x00000000; // NextCommand = 0
-    *(uint64_t *)(h + 24) = 0;          // MessageId   = 0
-    *(uint32_t *)(h + 32) = 0x0000FEFF; // ProcessId   (valeur Windows)
+    *(uint64_t *)(h + 24) = 0; // MessageId = 0
+    *(uint32_t *)(h + 32) = 0x0000FEFF; // ProcessId (valeur Windows)
     *(uint32_t *)(h + 36) = 0;          // TreeId = 0
     *(uint64_t *)(h + 40) = 0;          // SessionId = 0
     memset(h + 48, 0, 16);              // Signature (pas de signing)
@@ -487,7 +487,7 @@ void handleSMB1(uint8_t *pkt, uint32_t len) {
     // Structure header SMBv1 (32 octets)
     uint8_t command = pkt[4]; // offset 4
 
-    // ----------  NEGOTIATE (0x72)  ----------
+ // --------- NEGOTIATE (0x72) ----------
     if (command == 0x72) {
         /* point de départ = tout de suite après le BCC (2 octets)           */
         uint16_t bcc = pkt[33] | (pkt[34] << 8); // ByteCount
@@ -513,7 +513,7 @@ void handleSMB1(uint8_t *pkt, uint32_t len) {
         }
         return;
     }
-    // ----------  SESSION SETUP ANDX (0x73) ----------
+ // --------- SESSION SETUP ANDX (0x73) ----------
     if (command == 0x73) {                             // SMB_COM_SESSION_SETUP_ANDX
         uint16_t andxOffset = *(uint16_t *)(pkt + 45); // début des données NTLM
         uint8_t *ntlm = pkt + andxOffset;
@@ -605,7 +605,7 @@ void responder() {
         // M5Cardputer.update();
         unsigned long now = millis();
         if (now - lastAnim > 250) {
-            //  Choix de la fonction selon le count
+ // Choix de la fonction selon le count
             if (hashCount == 0) {
                 tft.setCursor(10, BORDER_PAD_Y + FM * LH);
                 tft.setTextSize(FP);
@@ -626,7 +626,7 @@ void responder() {
             int len = nbnsUDP.read(buf, sizeof(buf));
             if (len >= 50) { // taille minimale d'une requête NBNS standard ~50 octets
                 // Vérifier qu'il s'agit d'une requête NBNS de type nom (0x20)
-                // Flags (octets 2-3) : bit 15 = 0 pour question
+ // Flags (octets 2-3): bit 15 = 0 pour question
                 uint16_t flags = (buf[2] << 8) | buf[3];
                 uint16_t qdCount = (buf[4] << 8) | buf[5];
                 uint16_t qType =
@@ -1007,7 +1007,7 @@ void responder() {
                                                     F("Type 2 dynamique send. Waiting for Type 3...")
                                                 );
                                             } else if (ntlmMsgType == 3) {
-                                                // Type 3 : NTLMSSP Authenticate (SMB v2)
+ // Type 3: NTLMSSP Authenticate (SMB v2)
                                                 Serial.println(
                                                     F("NTLMSSP Type 3 received, checking for hash...")
                                                 );
@@ -1017,8 +1017,8 @@ void responder() {
                                                     packet + ntlmIndex // pointeur début NTLMSSP
                                                 );
 
-                                                // --- réponse finale SMB2 « success » puis fermeture
-                                                // ----------
+ // -- réponse finale SMB2 « success » puis fermeture
+ // ---------
                                                 uint8_t resp[100];
                                                 resp[0] = 0x00;                           // NBSS
                                                 memcpy(resp + 4, packet, 64);             // header copié

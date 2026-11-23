@@ -284,7 +284,7 @@ void pwnSnifferCallback(void *buf, wifi_promiscuous_pkt_type_t type) {
 
                 if (result == DeserializationError::Ok) {
                     // Serial.println("\nSuccessfully parsed json");
-                    // serializeJson(json, Serial);  // ArduinoJson v6
+ // serializeJson(json, Serial); // ArduinoJson v6
                     add_new_peer(sniffed_json, snifferPacket->rx_ctrl.rssi);
                 } else if (result == DeserializationError::IncompleteInput) {
                     Serial.println("Deserialization error: incomplete input");

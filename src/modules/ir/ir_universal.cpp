@@ -3,7 +3,7 @@
 #include "core/display.h"
 #include "core/sd_functions.h"
 #include "TV-B-Gone.h"
-#include "core/dev/tunables.h" // task 1: ir.sweep_delay_ms // irSweepPauseIfRequested(), lock/unlock_ir_tx()
+#include "core/dev/tunables.h" // ir.sweep_delay_ms // irSweepPauseIfRequested(), lock/unlock_ir_tx()
 #include "custom_ir.h"
 #include "ir_ac.h"
 #include "ir_utils.h" // setup_ir_pin()
@@ -26,7 +26,7 @@ namespace {
 // Flipper's universal scenes transmit one candidate per application tick and
 // the tick is 100 ms, so back-to-back codes in a sweep are ~100 ms apart. Keep
 // that gap: it is what makes a sweep feel (and behave) like Momentum's port.
-// It is the default of the task 1 tunable `ir.sweep_delay_ms`, so a session can
+ // It is the default of the tunable `ir.sweep_delay_ms`, so a session can
 // shorten or lengthen it from the console without a rebuild.
 static uint32_t sweepGapMs() { return (uint32_t)tuneGetByName("ir.sweep_delay_ms", nullptr); }
 
@@ -164,7 +164,7 @@ class NameScanner {
     }
 
     // Called at a line start: consume `prefix` when it matches, otherwise drop
-    // the rest of the line (that is how `type:`, `data:` ... are skipped).
+ // the rest of the line (that is how `type:`, `data:`... are skipped).
     bool matchPrefix(const char *prefix) {
         for (size_t i = 0; prefix[i] != '\0'; i++) {
             int c = get();
@@ -411,9 +411,9 @@ int irUniversalSend(
     return sent;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Single candidates, for the Vandeta IR Suite script
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // irUniversalSend() above answers "sweep this button". A bruter needs the codes
 // one at a time: send #N, remember what #N was, replay the last few. These
 // three helpers expose exactly that without duplicating the record parser.

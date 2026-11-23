@@ -57,11 +57,11 @@ static const MjHidKey ASCII_TO_HID[] = {
     {MJ_MOD_LSHIFT, MJ_KEY_8        },
     // 0x2B +
     {MJ_MOD_LSHIFT, MJ_KEY_EQUAL    },
-    // 0x2C ,
+ // 0x2C,
     {MJ_MOD_NONE,   MJ_KEY_COMMA    },
     // 0x2D -
     {MJ_MOD_NONE,   MJ_KEY_MINUS    },
-    // 0x2E .
+ // 0x2E.
     {MJ_MOD_NONE,   MJ_KEY_DOT      },
     // 0x2F /
     {MJ_MOD_NONE,   MJ_KEY_SLASH    },
@@ -76,9 +76,9 @@ static const MjHidKey ASCII_TO_HID[] = {
     {MJ_MOD_NONE,   MJ_KEY_7        }, // 7 = 0x24
     {MJ_MOD_NONE,   0x25            }, // 8
     {MJ_MOD_NONE,   0x26            }, // 9
-    // 0x3A :
+ // 0x3A:
     {MJ_MOD_LSHIFT, MJ_KEY_SEMICOLON},
-    // 0x3B ;
+ // 0x3B;
     {MJ_MOD_NONE,   MJ_KEY_SEMICOLON},
     // 0x3C <
     {MJ_MOD_LSHIFT, MJ_KEY_COMMA    },
@@ -302,10 +302,10 @@ mj_fingerprintPayload(const uint8_t *payload, uint8_t size, const uint8_t *addr,
     }
 
     // Logitech detection (first byte is always 0x00):
-    //   size==10 && payload[1]==0xC2 → keepalive
-    //   size==10 && payload[1]==0x4F → mouse movement
-    //   size==22 && payload[1]==0xD3 → encrypted keystroke
-    //   size==5  && payload[1]==0x40 → wake-up
+ // size==10 && payload[1]==0xC2 → keepalive
+ // size==10 && payload[1]==0x4F → mouse movement
+ // size==22 && payload[1]==0xD3 → encrypted keystroke
+ // size==5 && payload[1]==0x40 → wake-up
     if (payload[0] == 0x00) {
         bool isLogitech = false;
         if (size == 10 && (payload[1] == 0xC2 || payload[1] == 0x4F)) isLogitech = true;

@@ -64,8 +64,8 @@
 // ============================================================================
 // Samsung MAC OUIs (first 3 bytes of MAC address)
 // Used to automatically select the correct FastPair type:
-// - Samsung FastPair for Samsung devices
-// - Google FastPair for all other Android devices
+ // Samsung FastPair for Samsung devices
+ // Google FastPair for all other Android devices
 // ============================================================================
 
 static const char *SAMSUNG_MAC_OUIS[] = {
@@ -1172,7 +1172,7 @@ static void bleSpamPickRandomSelection(BleSpamAttackType &attackType, int &devic
     AttackCount counts[] = {
 #if !defined(LITE_VERSION)
         {BLE_SPAM_ATTACK_APPLE_PAIRING,
-                                  bleSpamGetDeviceCount(BLE_SPAM_ATTACK_APPLE_PAIRING) - 1                                   }, // -1 to exclude Random/All sentinel
+                                  bleSpamGetDeviceCount(BLE_SPAM_ATTACK_APPLE_PAIRING) - 1                                   }, // 1 to exclude Random/All sentinel
         {BLE_SPAM_ATTACK_APPLE_ACTION,       bleSpamGetDeviceCount(BLE_SPAM_ATTACK_APPLE_ACTION) - 1},
 #endif
         {BLE_SPAM_ATTACK_ANDROID_ALERT,      2                                                      }, // only Pixel + Generic, not Random/All
@@ -1487,7 +1487,7 @@ static bool bleSpamBuildAdvertisementData(
             packet[i++] = 0x01;
 
             // Compute remaining space
-            uint8_t maxNameLen = 31 - i - 2; // -2 for length + type
+            uint8_t maxNameLen = 31 - i - 2; // 2 for length + type
             uint8_t nameLen = min((uint8_t)name.length(), maxNameLen);
 
             // Name

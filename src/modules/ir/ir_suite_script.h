@@ -9,24 +9,24 @@ static const char IR_SUITE_JS[] PROGMEM = R"VNDIRSUITE(
 //
 // Two jobs in one script:
 //
-//   1. Brute force a remote. This is no longer a TV tool: IR > Universal Remote
-//      sweeps six libraries (TV, AC, Fans, Audio, Projectors, LEDs) and the
-//      suite sweeps the same six, so any remote the universal libraries know
-//      can be identified. Pick the type, then the way to sweep it:
-//        brand  - every per-model .ir file of one brand, pressing its Power
-//        remote - every candidate code of that type's library, one at a time
-//        family - one code per remote family (protocol + address), which is
-//                 what a saved remote is rebuilt from - the fast one
-//      A sweep sends one code, watches for SEL for 100 ms, and keeps the last
-//      ten codes. When the device reacts the last few are replayed slowly and
-//      the user picks the exact one; the identified code is saved as a remote
-//      file with every button the library holds for that device.
+ // 1. Brute force a remote. This is no longer a TV tool: IR > Universal Remote
+ // sweeps six libraries (TV, AC, Fans, Audio, Projectors, LEDs) and the
+ // suite sweeps the same six, so any remote the universal libraries know
+ // can be identified. Pick the type, then the way to sweep it:
+ // brand - every per-model.ir file of one brand, pressing its Power
+ // remote - every candidate code of that type's library, one at a time
+ // family - one code per remote family (protocol + address), which is
+ // what a saved remote is rebuilt from - the fast one
+ // A sweep sends one code, watches for SEL for 100 ms, and keeps the last
+ // ten codes. When the device reacts the last few are replayed slowly and
+ // the user picks the exact one; the identified code is saved as a remote
+ // file with every button the library holds for that device.
 //
-//   2. Run an IR Suite payload: a .txt file with one remote button per line, the
-//      way BadUSB payloads work. DELAY pauses, everything else is a button
-//      (UP, DOWN, OK, VOL_UP, ...) sent through the selected remote.
+ // 2. Run an IR Suite payload: a.txt file with one remote button per line, the
+ // way BadUSB payloads work. DELAY pauses, everything else is a button
+ // (UP, DOWN, OK, VOL_UP,...) sent through the selected remote.
 //
-// A saved remote is a normal .ir file in /BruceIR - the same Flipper IR signals
+ // A saved remote is a normal.ir file in /BruceIR - the same Flipper IR signals
 // format the firmware records, with the same header - so IR > Custom IR shows it
 // next to the recorded remotes and every button works there too. Payloads live
 // in /BruceIR/payloads.
@@ -190,7 +190,7 @@ function existsOn(fs, path) {
 
 // Both copies of the libraries can exist: the SD pack and the copy in LittleFS.
 // Flash wins now. The per-brand libraries are installed into LittleFS on the
-// board, and a sweep opens one .ir file per candidate - a slow card turns that
+ // board, and a sweep opens one.ir file per candidate - a slow card turns that
 // into seconds per signal, which is exactly the bruteforce speed limit this
 // ordering fixes. A board with nothing in flash still falls back to the card, so
 // an old SD pack keeps working.
@@ -219,9 +219,9 @@ function writable(path) {
     return onFs(HAVE_SD ? "sd" : "littlefs", path);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // bruteforce staging: one library in flash at a time, only while it is swept
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The libraries belong on the card. What made a sweep crawl is that a type
 // sweep re-opens its whole library file for every candidate, and on a slow card
 // that is seconds per signal. So a sweep copies ONLY the file it is about to
@@ -229,7 +229,7 @@ function writable(path) {
 // kept in flash, and the stage is emptied when the sweep ends (and on the next
 // suite start, in case a run was cut off).
 //
-// Only the candidate libraries are staged. A per-brand sweep presses each .ir
+ // Only the candidate libraries are staged. A per-brand sweep presses each.ir
 // file once, so reading it from the card costs the same as staging it first.
 var STAGE_FILE = "/irsuite-stage.ir"; // LittleFS, replaced before every sweep
 var stagedLogical = "";               // the library path currently staged there
@@ -281,9 +281,9 @@ function dropFlashLibraryCopies() {
     if (removed) { /* one-time cleanup, nothing to show */ }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // small helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 function basename(path) {
     var i = path.lastIndexOf("/");
     return i >= 0 ? path.slice(i + 1) : path;
@@ -364,9 +364,9 @@ function drain() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // encoder skip helpers
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The firmware's menus drain the rotary counter themselves; the JS side reads
 // the same counter through keyboard.getRotarySteps(). A build without the
 // binding (LITE or an older image) throws, and sweeps keep working on buttons.
@@ -435,8 +435,8 @@ function clearKeyNoise() {
 }
 
 // Wait up to `ms` for the user to confirm that the TV reacted.
-//   1 = confirmed (SEL, or any key that is not the wheel), 0 = nothing, -1 = ESC
-//   2 = the wheel moved: skip, never a lock.
+ // 1 = confirmed (SEL, or any key that is not the wheel), 0 = nothing, -1 = ESC
+ // 2 = the wheel moved: skip, never a lock.
 // SEL is sampled every 10 ms instead of once after the send, so a tap that
 // lands while the IR frame is still going out is not lost any more.
 function awaitReaction(ms) {
@@ -537,9 +537,9 @@ function saveSelection() {
     storage.write(writable(CONFIG_FILE), "remote=" + selectedRemote + "\n", "write");
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // chrome: title bar + the remote button that sits on top of every screen
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 function drawTitle(sub) {
     gradBand(0, 0, W, TITLE_H);
     display.setTextAlign("left", "top");
@@ -588,9 +588,9 @@ function statusScreen(title, l1, l2, l3) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // main menu
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 var MENU = [
     // row 0 is the remote button, drawn separately
     // One brute-force row: the type is chosen on the next screen, so the
@@ -626,7 +626,7 @@ function pickRemote() {
 }
 
 function mainMenu() {
-    var lastSel = -1; // -1 forces the first paint and a repaint after every action
+    var lastSel = -1; // 1 forces the first paint and a repaint after every action
     while (!done) {
         if (sel !== lastSel) {
             drawMenu();
@@ -648,9 +648,9 @@ function mainMenu() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // saving a remote: one writer for every sweep
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 function recordText(f) {
     var type = (f[1] || "").toLowerCase();
     if (type == "") type = "parsed";
@@ -679,7 +679,7 @@ function normaliseIr(raw) {
     return "Filetype: Bruce IR File" + raw.slice(nl);
 }
 
-// Copy a library .ir into /BruceIR. Read + write rather than storage.copy: the
+ // Copy a library.ir into /BruceIR. Read + write rather than storage.copy: the
 // destination does not exist yet, and a plain path that does not exist resolves
 // to LittleFS instead of the card.
 function copyRemote(src, dest) {
@@ -699,9 +699,9 @@ function finishSave(path, catLabel) {
     dialog.info("Remote saved", info);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // remote types - the six libraries IR > Universal Remote sweeps
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 function libPath(cat) {
     return UNIVERSAL_DIR + "/" + cat.file;
 }
@@ -844,9 +844,9 @@ function pickRow(title, labels, footer) {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // bruteforce remotes: type -> brand / remote / family
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 function categoryPicker() {
     var labels = [];
     var have = 0;
@@ -887,9 +887,9 @@ function categoryMenu(cat) {
     else familySweep(cat, trigger);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // library sweeps: the candidates of one type's universal library
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 var lastSent = []; // positions in the current sweep's target list
 
 function remember(pos) {
@@ -1039,11 +1039,11 @@ function familyWithTrigger(famPath, trigger, identified) {
 }
 
 // Turn the identified candidate into a usable remote.
-//   1. A merged family file for that protocol + address is the complete button
-//      set (the card ships them for the TV library) - copy it.
-//   2. Otherwise rebuild it from every button this library holds for the same
-//      protocol + address: Power/Vol/Ch for a TV, brightness/power for LEDs,
-//      the mode and fan codes for an AC.
+ // 1. A merged family file for that protocol + address is the complete button
+ // set (the card ships them for the TV library) - copy it.
+ // 2. Otherwise rebuild it from every button this library holds for the same
+ // protocol + address: Power/Vol/Ch for a TV, brightness/power for LEDs,
+ // the mode and fan codes for an AC.
 function saveLibraryCode(cat, trigger, index) {
     var code = ir.universalCode(card(libPath(cat)), trigger, index);
     if (code == "") {
@@ -1103,10 +1103,10 @@ function saveLibraryCode(cat, trigger, index) {
     finishSave(path, cat.label);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // file sweeps: the per-brand model library and the merged family library
-// ---------------------------------------------------------------------------
-// These walk .ir files instead of library codes. Every file already IS a remote,
+ // --------------------------------------------------------------------------
+ // These walk.ir files instead of library codes. Every file already IS a remote,
 // so one Power-style button per file is all a sweep needs.
 function shortName(path, max) {
     var s = basename(path);
@@ -1357,9 +1357,9 @@ function familySweep(cat, trigger) {
     librarySweep(cat, trigger, true);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // saved-remote pad: browse /BruceIR and press its buttons one by one
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // A sweep saves a remote; this is how you actually use it without a payload:
 // the file's own button names in a scroll list, SEL sends the highlighted one.
 // The names come from the file, so it works for merged family remotes (180
@@ -1484,9 +1484,9 @@ function buttonPad(path) {
     drain();
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // IR Suite payload runner
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 function payloadPicker() {
     if (selectedRemote == "") {
         dialog.warning("No remote", "Pick a remote file first.");
@@ -1576,18 +1576,18 @@ function runPayload(path) {
     while (!keyboard.getAnyPress()) delay(30);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Mirror: put one picture on a TV that has no idea it is being used
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Two protocols, one button. Both need the same two things: the TV must be on a
 // network the T-Embed can reach, and the picture must be fetchable over HTTP by
 // the TV. wifi.serveFile() is that server; the T-Embed serves the file itself,
 // so nothing outside this device and the TV is involved.
 //
-//   DLNA        SSDP finds "MediaRenderer" devices, then one SOAP
-//               SetAVTransportURI call hands the renderer the URL.
-//   Chromecast  mDNS finds _googlecast._tcp, then CASTV2 (TLS + protobuf) loads
-//               the same URL into the Default Media Receiver.
+ // DLNA SSDP finds "MediaRenderer" devices, then one SOAP
+ // SetAVTransportURI call hands the renderer the URL.
+ // Chromecast mDNS finds _googlecast._tcp, then CASTV2 (TLS + protobuf) loads
+ // the same URL into the Default Media Receiver.
 //
 // A TV whose own network password is unknown cannot be reached at all, so
 // "Put TV on my AP" starts an open AP here and the TV is made to join it.
@@ -1923,9 +1923,9 @@ function mirrorAp() {
     mirrorApActive = false;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // start
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 ensureDirs();
 loadSelection();
 // One-time cleanup of the old "whole library pack in flash" layout, then make

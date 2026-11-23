@@ -41,9 +41,9 @@ int wifiScanNets(bool showHidden) {
     return nets > 0 ? (int)nets : 0;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Streaming scan: one channel per poll
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Why not one sweep: the library publishes its AP list in the scan-done handler,
 // so during a sweep every WiFi.SSID(i) is empty and the page can only draw once
 // the last channel is finished. Scanning a single channel per call puts real
@@ -53,7 +53,7 @@ int wifiScanNets(bool showHidden) {
 // The visit order is deliberate: 1/6/11 are the three non-overlapping carriers
 // a real deployment uses, so the networks that matter are usually in the first
 // half second, and the overlapping ones arrive after.
-// Task 1: the streaming scan's per-channel hop is `scan.chan_dwell_ms`, so it
+ // the streaming scan's per-channel hop is `scan.chan_dwell_ms`, so it
 // can be traded between a faster fill and a fainter AP without a rebuild. It is
 // a different knob from WIFI_SCAN_MAX_MS above (one blocking 13-channel sweep).
 static uint32_t wifiScanStreamMs() {
@@ -67,7 +67,7 @@ static const uint8_t wifiScanChOrder[] = {1, 6, 11, 2, 7, 12, 3, 8, 13, 4, 9, 5,
 #define WIFI_SCAN_CH_N ((int)(sizeof(wifiScanChOrder) / sizeof(wifiScanChOrder[0])))
 
 // Allocated on first use (PSRAM when the board has it): the table is only live
-// while a scan page is open, so it does not belong in .bss.
+ // while a scan page is open, so it does not belong in.bss.
 static WifiScanAp *wifiScanAps = nullptr;
 static int wifiScanApsFound = 0;
 static int wifiScanChIdx = 0;
@@ -225,9 +225,9 @@ void ensureWifiPlatform() {
     }
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Scan page
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The old page printed "Scanning.." and then blocked for the whole sweep, so
 // nothing could be drawn until the last channel was done (the library only
 // publishes its AP list in the scan-done handler). This one polls one channel at
@@ -248,7 +248,7 @@ static String wifiEncName(int type) {
     }
 }
 
-// One live row: "#SSID  -45 ch6". The RSSI and channel are what identify a row on
+ // One live row: "#SSID -45 ch6". The RSSI and channel are what identify a row on
 // a narrow screen, so the SSID is what gets shortened when it does not fit.
 static String wifiScanRowText(const WifiScanAp &ap) {
     const String prefix = (ap.enc == WIFI_AUTH_OPEN) ? "" : "#";
@@ -469,6 +469,17 @@ void wifiDisconnect() {
     wifiTransitioning = true;
 
     wifi_mode_t mode = WiFi.getMode();
+    // Nothing to tear down. `WiFi.disconnect()` on an uninitialised driver
+    // returns ESP_ERR_WIFI_NOT_INIT and the ESP-IDF logs it at ERROR, which
+    // put a "STA disconnect failed!" line in the error ring every time a
+    // connect attempt failed and the caller cleaned up (`wifi on` on a board
+    // with no reachable AP is enough to reproduce it).
+    if (mode == WIFI_MODE_NULL) {
+        wifiConnected = false;
+        wifiIP = "";
+        wifiTransitioning = false;
+        return;
+    }
     if (mode & WIFI_MODE_AP) {
         WiFi.softAPdisconnect();
         vTaskDelay(10 / portTICK_PERIOD_MS);

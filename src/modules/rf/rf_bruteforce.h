@@ -9,13 +9,13 @@ struct BruteProtocol {
     int zero[2];  // {duration1, duration2} for bit '0'
     int one[2];   // {duration1, duration2} for bit '1'
     int pilot[2]; // {duration1, duration2} for pilot/sync (0,0 = none)
-    int stop[2];  // {duration1, duration2} for stop bit  (0,0 = none)
+    int stop[2]; // {duration1, duration2} for stop bit (0,0 = none)
 };
 
 // All protocols defined as constexpr data - zero RAM cost, lives in flash
 // Timing convention: positive = HIGH, negative = LOW
 static constexpr BruteProtocol brute_protocols[] = {
-    // name               bits  zero           one           pilot            stop
+ // name bits zero one pilot stop
     {"Came 12bit",       12, {-320, 640},  {-640, 320},  {-11520, 320}, {0, 0}       },
     {"Nice 12bit",       12, {-700, 1400}, {-1400, 700}, {-25200, 700}, {0, 0}       },
     {"Ansonic 12bit",    12, {-1111, 555}, {-555, 1111}, {-19425, 555}, {0, 0}       },

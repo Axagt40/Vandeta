@@ -157,12 +157,12 @@ static size_t moreBuildDisassoc(
 }
 
 /// 802.11 data frame carrying an EAPOL frame (LLC/SNAP 0x888E).
-/// toDs true  = supplicant -> AP  (raf = bssid, ta = client)
-/// toDs false = AP -> supplicant  (raf = client, ta = bssid, sa = client)
+ /// toDs true = supplicant -> AP (raf = bssid, ta = client)
+ /// toDs false = AP -> supplicant (raf = client, ta = bssid, sa = client)
 static size_t moreBuildEapol(uint8_t *f, const uint8_t *client, const uint8_t *bssid, uint8_t eapolType, bool toDs) {
     size_t n = 0;
     f[n++] = 0x08;                        // frame control: data
-    f[n++] = toDs ? 0x01 : 0x02;          // ... ToDS / FromDS
+    f[n++] = toDs ? 0x01 : 0x02; //... ToDS / FromDS
     f[n++] = 0x00;
     f[n++] = 0x00;
     if (toDs) {

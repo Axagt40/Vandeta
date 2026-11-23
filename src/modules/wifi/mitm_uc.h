@@ -39,9 +39,9 @@
 /// Clients one ucmitm run remembers from the discovery scan.
 #define MITM_UC_MAX_CLIENTS 32
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The toggle and the picked network
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// State of the "ucmitm" row on the MITM page.
 bool mitmUcEnabled();
@@ -76,9 +76,9 @@ uint8_t mitmUcChannel();
 /// Copy the picked BSSID into @p out; false when the scan did not report one.
 bool mitmUcBssid(uint8_t out[6]);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Targets
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Listen on the target channel and collect the clients seen there.
@@ -126,9 +126,9 @@ String mitmUcProbeSsid(int idx);
 /// Pick a network by SSID or BSSID without the picker (console/tests).
 bool mitmUcSelectNetwork(const String &name, String &error);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The attack
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Run the twin AP with the payload that is already armed.

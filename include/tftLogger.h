@@ -34,13 +34,17 @@ enum tftFuncs : uint8_t { // DO NOT CHANGE THE ORDER, ADD NEW FUNCTIONS TO THE E
 
     SCREEN_INFO = 99 // 99
 };
+// The WebUI "navigator" screen is not a framebuffer - it replays this log of
+// draw calls. With 64 entries the oldest drawing was evicted while a busy menu
+// was still being painted, so parts of the GUI simply never appeared in the
+// browser. 200 entries (~26 KB in PSRAM) keep a whole screen's worth.
 #if defined(BOARD_HAS_PSRAM)
-#define MAX_LOG_ENTRIES 64
+#define MAX_LOG_ENTRIES 200
 #define MAX_LOG_SIZE 128
 #define MAX_LOG_IMAGES 1
 #define MAX_LOG_IMG_PATH 512
 #else
-#define MAX_LOG_ENTRIES 40
+#define MAX_LOG_ENTRIES 96
 #define MAX_LOG_SIZE 64
 #define MAX_LOG_IMAGES 1
 #define MAX_LOG_IMG_PATH 256
@@ -63,6 +67,15 @@ private:
     bool async_serial = false;
     TaskHandle_t asyncSerialTask = NULL;
     QueueHandle_t asyncSerialQueue = NULL;
+    // drawPixel() coalescing. Bruce draws borders and frames one pixel at a
+    // time; those calls were invisible to the navigator (nothing logged them)
+    // and logging each one would flood a 200-entry ring. Consecutive
+    // same-colour pixels are merged into one horizontal or vertical run.
+    bool pxPending = false;
+    int16_t pxX = 0, pxY = 0, pxEnd = 0;
+    uint8_t pxOrient = 0; // 0 = undecided, 1 = horizontal, 2 = vertical
+    uint16_t pxColor = 0;
+    void flushPixelRun();
     static void asyncSerialTaskFunc(void *pv);
     inline uint8_t currentTextSize() const {
 #if defined(HAS_SCREEN)
@@ -126,6 +139,7 @@ public:
     void drawWideLine(float ax, float ay, float bx, float by, float wd, int32_t fg, int32_t bg = 0x00FFFFFF);
     void drawFastVLine(int32_t x, int32_t y, int32_t h, int32_t fg);
     void drawFastHLine(int32_t x, int32_t y, int32_t w, int32_t fg);
+    void drawPixel(int32_t x, int32_t y, uint32_t color);
     void log_drawString(String s, tftFuncs fn, int32_t x, int32_t y);
     int16_t drawString(const String &string, int32_t x, int32_t y, uint8_t font = 1);
     int16_t drawCentreString(const String &string, int32_t x, int32_t y, uint8_t font = 1);
@@ -164,6 +178,7 @@ protected:
     // void checkAndLog(tftFuncs f, std::initializer_list<int32_t> values);
     template <typename... Args> void checkAndLog(tftFuncs f, Args... args) {
         if (!logging) return;
+        flushPixelRun(); // keep the log in draw order
 
         uint8_t buffer[MAX_LOG_SIZE];
         uint8_t pos = 0;

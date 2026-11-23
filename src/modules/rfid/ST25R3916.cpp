@@ -944,7 +944,7 @@ int ST25R3916::write_ndef() {
     return result;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Emulação de tag NFC-A (modo passive target / listen)
 //
 // O wrapper RFAL de alto nível (rfalListenStart) é stub (ST_ERR_NOTSUPP) neste
@@ -952,7 +952,7 @@ int ST25R3916::write_ndef() {
 // "Passive Target" (MODE.targ + om_targ_nfca): basta carregar UID/ATQA/SAK na
 // PT Memory e o chip responde sozinho SENS_RES/anticolisão/SELECT. A sequência
 // de registradores abaixo segue o furi_hal_nfc do Flipper (mesmo CI).
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // Converte strAllPages ("Page N: XX XX XX XX") em _emuPages. Retorna nº de páginas.
 int ST25R3916::_buildEmuPages() {
@@ -1989,7 +1989,7 @@ static String _bytesToHex(const uint8_t *data, size_t len) {
     return out;
 }
 
-// dump no formato .nfc do Flipper Zero.
+ // dump no formato.nfc do Flipper Zero.
 int ST25R3916::saveFlipper(const String &filename) {
     if (mfcLoaded || isMifareClassicSak(uid.sak)) return _saveMifareClassicFlipper(filename);
 
@@ -2787,7 +2787,7 @@ int ST25R3916::_saveMifareClassicFlipper(const String &filename) {
     return SUCCESS;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // MIFARE Classic emulation (listener-side Crypto1) — Milestone 5
 //
 // The ST25R3916 handles ATQA/anticollision/SELECT in hardware (PT memory), so a
@@ -2795,7 +2795,7 @@ int ST25R3916::_saveMifareClassicFlipper(const String &filename) {
 // answers the Crypto1 authentication and serves encrypted READ/WRITE from the
 // loaded dump. Timing is tight at 106 kb/s — validated UID/type always; the
 // full crypto path needs on-hardware tuning.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 bool ST25R3916::_buildEmuMfc() {
     memset(&mfcDump, 0, sizeof(mfcDump));
@@ -3257,7 +3257,7 @@ int ST25R3916::_handleFelicaListen(uint32_t timeoutMs) {
             uint16_t nb = _hw->st25r3916GetNumFIFOBytes();
             if (nb == 0U || nb > sizeof(fifo)) continue;
             _hw->st25r3916ReadFifo(fifo, nb);
-            // fifo: LEN, CMD, IDm[8], ... — answer Read Without Encryption from dump.
+ // fifo: LEN, CMD, IDm[8],... — answer Read Without Encryption from dump.
             if (nb >= 2 && fifo[1] == 0x06) { // Read Without Encryption
                 // Minimal RD: respond with status flags 00 00 and zeroed blocks.
                 // (Real block data depends on a parsed FeliCa dump — out of scope.)
@@ -3310,7 +3310,7 @@ int ST25R3916::_emulateFelica() {
         uint32_t r = esp_random();
         memcpy(&_felicaIDm[2], &r, 4);
     }
-    // PMm: try to recover from the saved dump ("PMm: ..").
+ // PMm: try to recover from the saved dump ("PMm:..").
     int p = strAllPages.indexOf("PMm:");
     if (p >= 0) {
         std::vector<uint8_t> pmm;

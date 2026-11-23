@@ -92,7 +92,7 @@
 /// A unified payload is a few command lines; 4 KB is ~100 of them.
 #define MITM_SCRIPT_MAX_BYTES 4096
 /// How long a `fallback` line waits for an HTTP hit when it names no time is the
-/// task 1 tunable `mitm.fallback_delay_ms` (default 10000, the constant this
+ /// tunable `mitm.fallback_delay_ms` (default 10000, the constant this
 /// used to be). The parser reads it through mitmParseSeconds(); the struct
 /// fields below stay 0 until a line actually carries a time.
 /// How many `fallback` lines one payload can chain (tried in file order).
@@ -132,9 +132,9 @@ struct MitmPayloadResult {
     String error;      // set when ok is false
 };
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Payload files
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Parse /BruceSpoof/dns.txt style payloads into DNS rules.
@@ -161,9 +161,9 @@ MitmPayloadResult mitmPayloadLoadHtml(const String &path, const String &match);
 /// Read at most @p maxBytes of a text payload; the result carries the reason.
 String mitmPayloadRead(const String &path, size_t maxBytes, MitmPayloadResult &res);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Unified payload (the MITM Attack page)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * One fallback step of a payload.
@@ -216,7 +216,7 @@ struct MitmScriptResult {
     int forward = 0;
     String offlinePage;
     // Unconnected (ucmitm) options, ignored by the connected run.
-    bool uc = false;                 // the file was a .ucmitm payload
+    bool uc = false; // the file was a.ucmitm payload
     bool ucDeauth = true;            // `deauth on|off`
     uint32_t ucSniffMs = 0;          // `sniff <secs>`: passive listen before the twin
     String ucTwinSsid;               // `twin [ssid]`: override the twin's SSID
@@ -247,16 +247,16 @@ int mitmPayloadWriteAllExamples(bool overwrite = false);
 /// Create /BruceSpoof and /BruceSpoof/html when they are missing.
 bool mitmEnsurePayloadDirs();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Menus
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// WiFi > Wifi Atks > MITM Attack: network, targets, one payload, one Start.
 void mitmAttackMenu();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Headless access (the `mitm` console verb, and how the page is tested)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// Set the target mode: "all" or one IPv4 address. False when unparsable.
 bool mitmAttackSetTarget(const String &spec);

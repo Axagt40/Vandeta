@@ -12,7 +12,7 @@
 
 #include <globals.h>
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Vandeta RF Suite
 //
 // The IR Suite (IR > IR Suite) is a script that draws its own screen: a
@@ -25,7 +25,7 @@
 //
 // Nothing here owns a radio: every row calls the page that already exists, so
 // the memory behaviour of those pages is unchanged.
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 #define SUITE_TITLE_H 26
 #define SUITE_ROW_TOP 34
@@ -42,7 +42,7 @@ static const SuiteEntry SUITE_ENTRIES[] = {
     {"Frequency Analyzer", rf_freq_analyzer},
     {"Field Meter", rf_field_meter},
     {"Packet Monitor", suitePacketMonitor},
-    // Task 2: the encoder front end of `rfbits`. It sits in the suite with the
+ // the encoder front end of `rfbits`. It sits in the suite with the
     // other sub-GHz tools rather than as a top-level RF row.
     {"Bit Editor", rfBitsEditor},
 #ifndef LITE_VERSION

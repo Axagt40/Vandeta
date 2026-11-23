@@ -21,7 +21,7 @@
 #include <NTPClient.h>
 #include <SPI.h>
 #include <functional>
-#include <io_expander/io_expander.h> // ./lib/HAL
+#include <io_expander/io_expander.h> //./lib/HAL
 #include <vector>
 extern io_expander ioExpander;
 
@@ -66,7 +66,7 @@ extern XPowersPPM PPM;
 extern XPowersPPM PPM;
 #endif
 
-extern int8_t interpreter_state; // -1 - stopped, 0 - background, 1 - waiting for foreground, 2 - foreground
+extern int8_t interpreter_state; // 1 - stopped, 0 - background, 1 - waiting for foreground, 2 - foreground
 
 extern BruceConfig bruceConfig;
 extern BruceConfigPins bruceConfigPins;
@@ -213,6 +213,11 @@ extern volatile bool DownPress;
 extern volatile bool SelPress;
 
 extern volatile bool EscPress;
+// Latched BACK request. taskInputHandler drops the key flags after ~75 ms, so a
+// blocking operation (the card copy in Config > Backup) cannot rely on the flag
+// itself still being set when it next looks. The input task sets this as it
+// clears EscPress; whoever handles the cancel takes and clears it.
+extern volatile bool CancelRequested;
 
 extern volatile bool AnyKeyPress;
 

@@ -576,9 +576,9 @@ void TagOMatic::build_ndef_url_payload(const String &url) {
         byte uic;
     } kUriAbbrev[] = {
         {"https://www.", 2},
-        {"http://www.",  1},
-        {"https://",     4},
-        {"http://",      3},
+        {"http: //www.", 1},
+        {"https://", 4},
+        {"http: //", 3},
         {"tel:",         5},
         {"mailto:",      6},
     };
@@ -620,10 +620,10 @@ void TagOMatic::create_ndef_url() {
     String prefix = "";
 
     options = {
-        {"http://www.",  [&]() { prefix = "http://www."; } },
+        {"http: //www.", [&]() { prefix = "http://www."; } },
         {"https://www.", [&]() { prefix = "https://www."; }},
-        {"http://",      [&]() { prefix = "http://"; }     },
-        {"https://",     [&]() { prefix = "https://"; }    },
+        {"http: //", [&]() { prefix = "http://"; } },
+        {"https://", [&]() { prefix = "https://"; } },
         {"tel:",         [&]() { prefix = "tel:"; }        },
         {"mailto:",      [&]() { prefix = "mailto:"; }     },
         {"None",         [&]() { prefix = ""; }            },
@@ -869,7 +869,7 @@ int TagOMatic::load_file_headless(const String &filename) {
     File file = (*fs).open(filepath, FILE_READ);
     if (!file) { return RFIDInterface::FAILURE; }
 
-    // Parse file .rfid (standard RFID format for Bruce)
+ // Parse file.rfid (standard RFID format for Bruce)
 
     // Filetype: Bruce RFID File
     // Version: 1
@@ -878,7 +878,7 @@ int TagOMatic::load_file_headless(const String &filename) {
     // SAK: <sak>
     // ATQA: <atqa>
     // Page <n>: <data>
-    // ...
+ //...
 
     String line;
     _rfid->strAllPages = "";

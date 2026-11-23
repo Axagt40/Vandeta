@@ -198,12 +198,12 @@ void InputHandler(void) {
             else return;
         }
         delay(50);
-        // Print "bot - xx - yy",  1 is normal value for xx and yy 0 and 2 means movement on the axis
+ // Print "bot - xx - yy", 1 is normal value for xx and yy 0 and 2 means movement on the axis
         // Serial.print(bot); Serial.print("-"); Serial.print(xx); Serial.print("-"); Serial.println(yy);
         if (xx < 1 || yy < 1) {
             ISR_rst();
             PrevPress = true;
-        } // left , Up
+        } // left, Up
         else if (xx > 1 || yy > 1) {
             ISR_rst();
             NextPress = true;
@@ -238,7 +238,7 @@ void InputHandler(void) {
     if ((millis() - tm) > 190 || LongPress) { // one reading each 190ms
         if (touched) {
 
-            // Serial.printf("\nPressed x=%d , y=%d, rot: %d", t.x, t.y, bruceConfigPins.rotation);
+ // Serial.printf("\nPressed x=%d, y=%d, rot: %d", t.x, t.y, bruceConfigPins.rotation);
             tm = millis();
 
             if (!wakeUpScreen()) AnyKeyPress = true;

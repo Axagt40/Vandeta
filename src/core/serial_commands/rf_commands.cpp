@@ -57,10 +57,10 @@ uint32_t rfRxCallback(cmd *c) {
 }
 
 uint32_t rfTxCallback(cmd *c) {
-    // flipperzero-like cmd  https://docs.flipper.net/development/cli/#wLVht
-    // e.g. subghz tx 0000000000200001 868250000 403 10  //
+ // flipperzero-like cmd https://docs.flipper.net/development/cli/#wLVht
+ // e.g. subghz tx 0000000000200001 868250000 403 10 //
     // https://forum.flipper.net/t/friedland-libra-48249sl-wireless-doorbell-request/4528/20
-    //                {hex_key}     {frequency} {te} {count}
+ // {hex_key} {frequency} {te} {count}
     // subghz tx 445533 433920000 174 10
 
     Command cmd(c);
@@ -91,8 +91,8 @@ uint32_t rfTxCallback(cmd *c) {
 
 uint32_t rfTxByNameCallback(cmd *c) {
     // Transmit by protocol NAME (registry identity), e.g.
-    //   subghz txp CAME 433920000 12 0xA5A 0 10
-    //   subghz txp Linear 433920000 10 0x2A9
+ // subghz txp CAME 433920000 12 0xA5A 0 10
+ // subghz txp Linear 433920000 10 0x2A9
     // Single-line counterpart to a `.sub` replay: resolves `rf_find_protocol`
     // and drives the RMT encoder directly, so it round-trips with the decoder
     // (`Protocol: <name>`). Accepts a full 64-bit hex key.
@@ -145,7 +145,7 @@ uint32_t rfKeeloqFileTestCallback(cmd *c) {
 
 uint32_t rfKeeloqTxCallback(cmd *c) {
     // Emit a KeeLoq rolling-code frame for a manufacturer in the keystore:
-    //   subghz keeloqtx <manufacturer> <freq> <button> <serial_hex> <counter> [repeat]
+ // subghz keeloqtx <manufacturer> <freq> <button> <serial_hex> <counter> [repeat]
     // Builds the 64-bit code via keeloq_step (reads /mfcodes) and transmits with
     // the dedicated KeeLoq encoder.
     Command cmd(c);
@@ -178,7 +178,7 @@ uint32_t rfKeeloqTxCallback(cmd *c) {
     return true;
 }
 
-// --- /mfcodes management on LittleFS (single-line, robust) ------------------
+ // -- /mfcodes management on LittleFS (single-line, robust) ------------------
 // Writes the KeeLoq manufacturer keystore to LittleFS so it survives without an
 // SD card. Each entry is one line: `mf_name;key_hex;type` (matches the parser).
 uint32_t rfMfcodesAddCallback(cmd *c) {
@@ -323,9 +323,9 @@ uint32_t rfTxBufferCallback(cmd *c) {
 }
 
 uint32_t rfSendCallback(cmd *c) {
-    // tasmota json command  https://tasmota.github.io/docs/Tasmota-IR/#sending-ir-commands
-    // e.g. RfSend {\"Data\":\"0x447503\",\"Bits\":24,\"Protocol\":1,\"Pulse\":174,\"Repeat\":10}  // on
-    // e.g. RfSend {\"Data\":\"0x44750C\",\"Bits\":24,\"Protocol\":1,\"Pulse\":174,\"Repeat\":10}  // off
+ // tasmota json command https://tasmota.github.io/docs/Tasmota-IR/#sending-ir-commands
+ // e.g. RfSend {\"Data\":\"0x447503\",\"Bits\":24,\"Protocol\":1,\"Pulse\":174,\"Repeat\":10} // on
+ // e.g. RfSend {\"Data\":\"0x44750C\",\"Bits\":24,\"Protocol\":1,\"Pulse\":174,\"Repeat\":10} // off
 
     Command cmd(c);
 
@@ -382,7 +382,7 @@ void createRfRxCommand(Command *rfCmd) {
     Command cmd = rfCmd->addCommand("rx", rfRxCallback);
     // Optional: seconds (documented) or Hz (legacy). Defaults to the configured
     // frequency and a 10 s window when omitted. Declaration order is unchanged
-    // from upstream so `subghz rx raw ...` keeps parsing the same way.
+ // from upstream so `subghz rx raw...` keeps parsing the same way.
     cmd.addPosArg("frequency", "");
     cmd.addFlagArg("raw");
 }
@@ -454,7 +454,7 @@ void createRfTxBufferCommand(Command *rfCmd) {
 }
 
 // `subghz wardriver status` / `subghz wardriver selftest` - the wardriver's
-// duplicate filter and .sub writer are the two things that are hard to eyeball
+ // duplicate filter and.sub writer are the two things that are hard to eyeball
 // from the screen, so the console can run them against synthetic bursts.
 uint32_t rfWardriverCallback(cmd *c) {
     Command cmd(c);
@@ -505,7 +505,7 @@ uint32_t rfWardriverCallback(cmd *c) {
         return ok;
     }
     if (action == "mode") {
-        // Task 7: bare form reports, an argument selects. The tokens are the same
+ // bare form reports, an argument selects. The tokens are the same
         // ones the tuning table uses for `ward.mode`.
         if (extra.length() == 0) {
             serialDevice->println(String("mode=") + rfWardriverModeName(bruceConfig.rfWardriverMode));

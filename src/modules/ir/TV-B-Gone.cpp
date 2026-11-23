@@ -41,9 +41,9 @@ Distributed under Creative Commons 2.5 -- Attribution & Share Alike
 #define NOPP __asm__ __volatile__("nop")
 
 // Not used any more on esp8266, so don't bother
-// Tweak this if  cessary to change timing
-// -for 8MHz Arduinos, a good starting value is 11
-// -for 16MHz Arduinos, a good starting value is 25
+ // Tweak this if cessary to change timing
+ // for 8MHz Arduinos, a good starting value is 11
+ // for 16MHz Arduinos, a good starting value is 25
 #define DELAY_CNT 25
 
 void xmitCodeElement(uint16_t ontime, uint16_t offtime, uint8_t PWM_code);

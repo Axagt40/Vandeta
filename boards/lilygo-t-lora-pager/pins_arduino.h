@@ -67,7 +67,7 @@ Expand(XL9555) GPIO14	SD Card
 // comment the next line
 #define IO_EXP_GPS EXPANDS_GPS_EN
 #define IO_EXP_NFC EXPANDS_NFC_EN
-//  Main SPI Bus
+ // Main SPI Bus
 #define SPI_SS_PIN 21
 #define SPI_MOSI_PIN 34
 #define SPI_MISO_PIN 33

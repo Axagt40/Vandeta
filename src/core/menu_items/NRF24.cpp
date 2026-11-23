@@ -24,7 +24,7 @@ void NRF24Menu::optionsMenu() {
         #endif
         options.push_back({"NRF Jammer", nrf_jammer});
         options.push_back({"RGB Remote", nrfRawCaptureMenu});
-        // Task 2.2: address cycling census of the 2.4 GHz room.
+ // address cycling census of the 2.4 GHz room.
         options.push_back({"Census", nrf_census});
         options.push_back({"Packet Monitor", []() { packetMonitor(PKT_SRC_NRF24); }});
 

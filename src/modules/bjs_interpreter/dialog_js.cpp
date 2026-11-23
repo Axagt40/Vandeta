@@ -112,7 +112,7 @@ JSValue native_dialogPickFile(JSContext *ctx, JSValue *this_val, int argc, JSVal
 }
 
 JSValue native_dialogChoice(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
-    // usage: dialogChoice(choices : string[] | [key: string, value: string][] | {[key: string]: string})
+ // usage: dialogChoice(choices: string[] | [key: string, value: string][] | {[key: string]: string})
     // returns: string or empty string
     String result = "";
     if (argc < 1 || !JS_IsObject(ctx, argv[0])) {

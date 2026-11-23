@@ -94,7 +94,7 @@ portMUX_TYPE handshakeReadyMux = portMUX_INITIALIZER_UNLOCKED;
 std::set<uint64_t> handshakeBeaconLogged;
 std::map<uint64_t, HandshakeTracker> perApHandshakeTracker;
 
-// --- 4-way handshake frame buffer ---
+ // -- 4-way handshake frame buffer ---
 // Buffer M1, M2, and M3 in memory; flush all 4 frames when M4 arrives.
 constexpr size_t EAPOL_BUF_SIZE = 256;
 struct EapolFrame {
@@ -110,7 +110,7 @@ struct Eapol4WayBuffer {
 };
 std::map<uint64_t, Eapol4WayBuffer> eapol4WayBuffer;
 
-// --- Raw beacon cache (per AP) ---
+ // -- Raw beacon cache (per AP) ---
 // Keeps the last beacon frame seen for an AP so it can be written as the
 // FIRST record of a handshake pcap (before M1..M4). wifi_recover.cpp's
 // parser stops reading once it has M2+M3, so a beacon appended only after
@@ -130,7 +130,7 @@ struct BeaconFrame {
 };
 std::map<uint64_t, BeaconFrame> beaconRawCache;
 
-// --- New globals for beacon last-seen tracking & cleanup ---
+ // -- New globals for beacon last-seen tracking & cleanup ---
 std::map<uint64_t, uint32_t> beaconLastSeen; // key = macToKey(mac) -> last seen millis()
 const uint32_t BEACON_TIMEOUT_MS = 120000;   // 2 minutes
 unsigned long lastBeaconCleanup = 0;
@@ -195,12 +195,12 @@ static FrameInfo analyzeFrame(wifi_promiscuous_pkt_t *pkt);
 static String resolveSsidForFrame(FrameInfo &info, const wifi_promiscuous_pkt_t *packet);
 static void registerBeacon(const uint8_t *apAddr);
 
-// --- New helper prototypes ---
+ // -- New helper prototypes ---
 static void cleanupStaleBeacons();
 static size_t countActiveBeaconsOnChannel(uint8_t channel);
 static std::vector<String> recentSsidsOnChannel(uint8_t channel, size_t maxItems = 5);
 
-// --Deauth sent clean
+ // -Deauth sent clean
 bool deauth_displayed = false;
 unsigned long deauth_display_ts = 0;
 const unsigned long DEAUTH_MSG_MS = 1500; // how long to keep message visible (ms)
@@ -334,7 +334,7 @@ void saveHandshake(const wifi_promiscuous_pkt_t *packet, bool beacon, FS &Fs, co
         return;
     }
 
-    // --- EAPOL frame handling (require M1+M2+M3+M4) ---
+ // -- EAPOL frame handling (require M1+M2+M3+M4) ---
     int eapolMsg = classifyEapolMessage(packet);
     if (eapolMsg < 1 || eapolMsg > 4) { return; }
 
@@ -946,7 +946,7 @@ bool writeHeader(File file) {
 // Sniffer callback
 void sniffer(void *buf, wifi_promiscuous_pkt_type_t type) {
     if (!snifferQueue && !ensureSnifferBackend()) { return; }
-    // If using LittleFS to save .pcaps and storage is exhausted, stop promiscuous mode
+ // If using LittleFS to save.pcaps and storage is exhausted, stop promiscuous mode
     if (isLittleFS && !littleFsSpaceAvailable) {
         littleFsWasFull = true; // storage triggered exit
         returnToMenu = true;
@@ -1043,7 +1043,7 @@ void openFile(FS &Fs) {
     }
 }
 
-// --- New helper implementations ---
+ // -- New helper implementations ---
 
 static void cleanupStaleBeacons() {
     unsigned long now = millis();

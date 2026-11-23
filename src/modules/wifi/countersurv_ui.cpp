@@ -3,7 +3,7 @@
 #include "countersurv.h"
 #include <globals.h>
 
-// Task 3, the panel half: the same two passes the console exposes, shown on the
+ // the panel half: the same two passes the console exposes, shown on the
 // encoder display. Nothing is invented here - the page runs the capture and
 // prints its report, so a finding on the screen is a finding `bluewatch` or
 // `blecadence` would also print.

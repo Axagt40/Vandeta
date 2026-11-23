@@ -82,7 +82,7 @@ inline void mapRawKeyToPhysical(uint8_t keyvalue, uint8_t &row, uint8_t &col) {
 ** Description:   initial setup for the device
 ***************************************************************************************/
 void _setup_gpio() {
-    //    Keyboard.begin();
+ // Keyboard.begin();
     pinMode(0, INPUT);
     pinMode(5, OUTPUT);
     // Set GPIO5 HIGH for SD card compatibility (thx for the tip @bmorcelli & 7h30th3r0n3)
@@ -491,7 +491,7 @@ void _setup_codec_speaker(bool enable) {
     if (!UseTCA8418) return;
 
     static constexpr const uint8_t enabled_bulk_data[] = {
-        2, 0x00, 0x80, // 0x00 RESET/  CSM POWER ON
+        2, 0x00, 0x80, // 0x00 RESET/ CSM POWER ON
         2, 0x01, 0xB5, // 0x01 CLOCK_MANAGER/ MCLK=BCLK
         2, 0x02, 0x18, // 0x02 CLOCK_MANAGER/ MULT_PRE=3
         2, 0x0D, 0x01, // 0x0D SYSTEM/ Power up analog circuitry
@@ -517,14 +517,14 @@ void _setup_codec_mic(bool enable) {
     mic_bclk_pin = (gpio_num_t)41;
 
     static constexpr const uint8_t enabled_bulk_data[] = {
-        2, 0x00, 0x80, // 0x00 RESET/  CSM POWER ON
+        2, 0x00, 0x80, // 0x00 RESET/ CSM POWER ON
         2, 0x01, 0xBA, // 0x01 CLOCK_MANAGER/ MCLK=BCLK
         2, 0x02, 0x18, // 0x02 CLOCK_MANAGER/ MULT_PRE=3
         2, 0x0D, 0x01, // 0x0D SYSTEM/ Power up analog circuitry
-        2, 0x0E, 0x02, // 0x0E SYSTEM/ : Enable analog PGA, enable ADC modulator
-        2, 0x14, 0x10, // ES8311_ADC_REG14 : select Mic1p-Mic1n / PGA GAIN (minimum)
-        2, 0x17, 0xBF, // ES8311_ADC_REG17 : ADC_VOLUME 0xBF == ± 0 dB
-        2, 0x1C, 0x6A, // ES8311_ADC_REG1C : ADC Equalizer bypass, cancel DC offset in digital domain
+        2, 0x0E, 0x02, // 0x0E SYSTEM/: Enable analog PGA, enable ADC modulator
+        2, 0x14, 0x10, // ES8311_ADC_REG14: select Mic1p-Mic1n / PGA GAIN (minimum)
+        2, 0x17, 0xBF, // ES8311_ADC_REG17: ADC_VOLUME 0xBF == ± 0 dB
+        2, 0x1C, 0x6A, // ES8311_ADC_REG1C: ADC Equalizer bypass, cancel DC offset in digital domain
         0
     };
     static constexpr const uint8_t disabled_bulk_data[] = {
@@ -536,7 +536,7 @@ void _setup_codec_mic(bool enable) {
         0x6A, // 0x0E SYSTEM
         2,
         0x00,
-        0x00, // 0x00 RESET/  CSM POWER DOWN
+        0x00, // 0x00 RESET/ CSM POWER DOWN
         0
     };
 

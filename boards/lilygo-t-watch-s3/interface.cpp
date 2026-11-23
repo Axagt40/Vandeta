@@ -49,11 +49,11 @@ void _setup_gpio() {
     axp192.disableDLDO1();
     axp192.disableDLDO2();
     axp192.enableALDO1(); //! RTC VBAT
-    axp192.enableALDO2(); //! TFT BACKLIGHT   VDD
+    axp192.enableALDO2(); //! TFT BACKLIGHT VDD
     axp192.enableALDO3(); //! Screen touch VDD
     axp192.enableALDO4(); //! Radio VDD
     axp192.enableBLDO2(); //! drv2605 enable
-    //  Set the time of pressing the button to turn off
+ // Set the time of pressing the button to turn off
     axp192.setPowerKeyPressOffTime(XPOWERS_POWEROFF_4S);
     // Set the button power-on press time
     axp192.setPowerKeyPressOnTime(XPOWERS_POWERON_128MS);

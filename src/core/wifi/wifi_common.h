@@ -80,9 +80,9 @@ bool wifiEnsureRadioMem();
  */
 int wifiScanNets(bool showHidden = false);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Streaming scan (one channel per poll) - what the Connect-to-WiFi page uses
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The library's own scan only publishes its results when the whole sweep is
 // done, so a page built on it stays blank for the full ~2.4 s. This engine
 // scans ONE channel per poll instead and hands the caller the networks of that

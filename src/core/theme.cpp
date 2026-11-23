@@ -132,7 +132,7 @@ bool BruceTheme::validateImgFile(FS *fs, String filepath) {
     const size_t MAX_ICON_SIZE = 500 * 1024;
     if (fileSize > MAX_ICON_SIZE) return false;
     
-    // For more advanced validation (checking actual image dimensions), 
+    // For more advanced validation (checking actual image dimensions),
     // we would need to decode the image. For now, basic checks above.
     return true;
 }

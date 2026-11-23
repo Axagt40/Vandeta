@@ -7,4 +7,4 @@ void createStorageCommands(SimpleCLI *cli);
 
 #endif
 
-// "storage" cmd to manage files  https://docs.flipper.net/development/cli/#Xgais
+ // "storage" cmd to manage files https://docs.flipper.net/development/cli/#Xgais

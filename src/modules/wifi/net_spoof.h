@@ -42,9 +42,9 @@
 #include <IPAddress.h>
 #include <stdint.h>
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Bounds
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 // A /24 can hold 254 hosts, and "all devices" on a busy network is expected to
 // cover a couple of hundred of them. Both tables live in PSRAM (allocated on
@@ -68,9 +68,9 @@
 #define NETSPOOF_CAPTURE_HTTP 1
 #define NETSPOOF_CAPTURE_HTTPS 2
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Public data shapes
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /// One host found by the ARP discovery scan.
 struct NetSpoofTarget {
@@ -86,7 +86,7 @@ struct NetSpoofTarget {
 struct NetSpoofRule {
     String match;   // domain / URL pattern, lower-cased
     String value;   // answer IP, redirect URL or HTML body
-    bool wildcard;  // true = matches everything (startAll('*', ...))
+    bool wildcard; // true = matches everything (startAll('*',...))
     uint32_t hits;
 };
 
@@ -97,15 +97,15 @@ struct NetSpoofCapture {
     uint8_t action;   // 0 = observed only, 1 = answered/redirected, 2 = injected
     IPAddress clientIp;
     char clientMac[18];
-    char method[8];   // "GET", "POST", ... (HTTP) or "DNS"
+    char method[8]; // "GET", "POST",... (HTTP) or "DNS"
     char host[48];    // Host header, or the DNS question name
     char path[96];    // request path / query string
     char data[NETSPOOF_CAPTURE_PAYLOAD]; // request snippet or decoded query
 };
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Preconditions
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Check that the station is associated (all of this module needs it).
@@ -116,9 +116,9 @@ bool netspoof_wifi_ready(String &err);
 /// True when the L2 hook is installed on the station netif.
 bool netspoof_hook_installed();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // ARP spoofing
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief ARP-scan the local subnet and fill the target list.
@@ -187,9 +187,9 @@ bool netspoof_arp_pair_info(
 /// True when @p ip is covered by an active pair.
 bool netspoof_arp_pair_index(const IPAddress &ip, int *idx);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // DNS spoofing (needs an active ARP pair to see the queries)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 bool netspoof_dns_start(String &err);
 bool netspoof_dns_stop(String &err);
@@ -197,9 +197,9 @@ bool netspoof_dns_active();
 uint32_t netspoof_dns_queries();
 uint32_t netspoof_dns_answers();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Transport fallback (1.4)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Counters for the "keep the client on the IPv4/TCP path" barrier.
@@ -232,9 +232,9 @@ const NetSpoofRule *netspoof_dns_rule(int idx);
 /// The IP a query name resolves to, or false when no rule matches.
 bool netspoof_dns_lookup(const String &name, IPAddress &ip);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Transparent forwarding (the layer-2 bridge)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Bridge poisoned clients to the real gateway so they keep internet.
@@ -269,9 +269,9 @@ uint32_t netspoof_forward_dropped();
 void netspoof_dns_add_passthrough(const String &host);
 void netspoof_dns_clear_passthrough();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // HTTP interception (needs an active ARP pair to see the requests)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Start plaintext HTTP interception on every TCP port.
@@ -287,9 +287,9 @@ uint32_t netspoof_http_requests();
 uint32_t netspoof_http_redirected();
 uint32_t netspoof_http_injected();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // HTTPS interception (self-signed TLS endpoint, same rules as HTTP)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Start the self-signed HTTPS endpoint and point DNS at this board.
@@ -326,9 +326,9 @@ int netspoof_http_inject_count();
 const NetSpoofRule *netspoof_http_redirect_rule(int idx);
 const NetSpoofRule *netspoof_http_inject_rule(int idx);
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Observe-only recon (no rule armed, nothing answered)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 /**
  * @brief Watch the traffic without changing it.
@@ -350,9 +350,9 @@ bool netspoof_observe_start(String &err);
 void netspoof_observe_stop();
 bool netspoof_observe_active();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Captured data
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 
 int netspoof_capture_count();
 /// Monotonic count of captures since boot. capture_count() saturates at the
@@ -365,9 +365,13 @@ const NetSpoofCapture *netspoof_capture(int idx);
 const char *netspoof_capture_kind_name(uint8_t kind);
 void netspoof_capture_clear();
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Lifecycle
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
+
+/// Console self-test for the ARP pre-warm, the retire RA and the pinned-DNS
+ /// TTL. Returns one `selftest...` line per check (see tools/tests/t55).
+String netspoof_selftest();
 
 /// Stop interception, restore ARP and release the service task/queue.
 void netspoof_cleanup();

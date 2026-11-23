@@ -11,9 +11,9 @@
 #include "core/sd_functions.h"
 #include "helpers_js.h"
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // Small JS helpers (the ones in wifi_js.cpp are static to that file)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static String cast_js_str_arg(JSContext *ctx, JSValue *argv, int argc, int index) {
     if (argc <= index || !JS_IsString(ctx, argv[index])) return String("");
     return js_tocstring_copy(ctx, argv[index]);
@@ -39,9 +39,9 @@ static JSValue cast_js_string_array(JSContext *ctx, const std::vector<String> &l
     return JS_PopGCRef(ctx, &arr_ref);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // URL handling: UPnP descriptions give the control URL relative to LOCATION
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static String urlOrigin(const String &url) {
     int scheme = url.indexOf("://");
     if (scheme < 0) return "";
@@ -62,9 +62,9 @@ static String absoluteUrl(const String &base, const String &rel) {
     return (slash > 0 ? base.substring(0, slash + 1) : origin + "/") + r;
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // SSDP: find every DLNA/UPnP MediaRenderer on the LAN
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void ssdpCollectLocations(uint32_t waitMs, std::vector<String> &locations) {
     WiFiUDP udp;
     if (!udp.begin(0)) return;
@@ -191,9 +191,9 @@ JSValue native_wifiSsdp(JSContext *ctx, JSValue *this_val, int argc, JSValue *ar
     return cast_js_string_array(ctx, lines);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // mDNS: find Chromecast receivers (_googlecast._tcp.local)
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static void dnsPutName(std::vector<uint8_t> &out, const char *name) {
     const char *p = name;
     while (*p) {
@@ -321,9 +321,9 @@ JSValue native_wifiMdnsCast(JSContext *ctx, JSValue *this_val, int argc, JSValue
     return cast_js_string_array(ctx, lines);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The image itself: a one-file HTTP server the TV can fetch from
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 static AsyncWebServer *castServer = nullptr;
 
 // The image is read into RAM before the server starts. Streaming it from the
@@ -447,9 +447,9 @@ JSValue native_wifiServeStop(JSContext *ctx, JSValue *this_val, int argc, JSValu
     return JS_NewBool(true);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // The AP a TV can be put on when its own Wi-Fi password is unknown
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 JSValue native_wifiApStart(JSContext *ctx, JSValue *this_val, int argc, JSValue *argv) {
     (void)this_val;
     if (argc < 1 || !JS_IsString(ctx, argv[0])) return JS_ThrowTypeError(ctx, "apStart(ssid, password?, channel?)");
@@ -480,9 +480,9 @@ JSValue native_wifiApStop(JSContext *ctx, JSValue *this_val, int argc, JSValue *
     return JS_NewBool(true);
 }
 
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // CASTV2: the protocol behind "Cast" on a Chromecast / Google TV / Android TV
-// ---------------------------------------------------------------------------
+ // --------------------------------------------------------------------------
 // TLS on port 8009, then length-prefixed protobuf messages carrying JSON.
 // Only the fields this sender needs are encoded/decoded by hand; pulling in a
 // protobuf runtime for six fields would cost more flash than this whole module.

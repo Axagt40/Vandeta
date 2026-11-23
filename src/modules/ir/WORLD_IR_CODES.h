@@ -7493,7 +7493,7 @@ const uint8_t num_EUcodes = sizeof(EUpowerCodes) / sizeof(EUpowerCodes[0]);
 
 // ===== UNIVERSAL POWER CODES =====
 
-// ----- PARSED PROTOCOLS -----
+ // ---- PARSED PROTOCOLS -----
 
 // Samsung universal power code
 const uint16_t code_universal_samsungTimes[] = {

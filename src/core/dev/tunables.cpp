@@ -17,6 +17,7 @@ static int32_t g_ir_sweep_delay_ms = 100;
 static int32_t g_ir_lock_replays = 5;
 static int32_t g_mitm_fallback_delay_ms = 10000;
 static int32_t g_mitm_arp_restore_on_stop = 1;
+static int32_t g_mitm_dns_ttl = 5;
 static int32_t g_portal_hold_ms = 600000;
 static int32_t g_scan_chan_dwell_ms = 250;
 static int32_t g_ward_hop_ms_slow = WR_HOP_MS_SLOW;
@@ -24,7 +25,7 @@ static int32_t g_ward_hop_ms_fast = WR_HOP_MS_FAST;
 static int32_t g_ward_wide_cap_ms = WR_WIDE_HARD_CAP_MS;
 static int32_t g_ward_wide_squelch_dbm = WR_WIDE_SQUELCH_DBM;
 
-// Task 1, phase 2: variant selections. These are indices, not magnitudes, and
+ // variant selections. These are indices, not magnitudes, and
 // every default is the behaviour phase 1 shipped, so a flash changes nothing.
 static int32_t g_rf_scan_variant = 2;     // adaptive
 static int32_t g_ir_repeat_variant = 0;   // fixed
@@ -35,12 +36,12 @@ static int32_t g_nrf_capture_variant = 0; // single
 static const char *const g_rf_scan_variants[] = {"seq", "park", "adaptive", nullptr};
 static const char *const g_ir_repeat_variants[] = {"fixed", "adaptive_len", "burst", nullptr};
 static const char *const g_nrf_capture_variants[] = {"single", "hop", "locked", nullptr};
-// Wardriver capture mode (task 7): the value is the persisted rfWardriverMode.
+ // Wardriver capture mode: the value is the persisted rfWardriverMode.
 static const char *const g_ward_modes[] = {"hop", "fasthop", "wide", nullptr};
 
 static tune_entry g_tunes[] = {
     // RF scan / wardriver front end.
-    // -120..0 dBm: below -120 nothing is a signal, above 0 no part reports it.
+ // 120..0 dBm: below -120 nothing is a signal, above 0 no part reports it.
     // Wired: rf_scan.cpp's rfScanCarrierRssi() is the carrier threshold (was
     // RF_SCAN_CARRIER_RSSI). Default is the value that constant had.
     {"rf.noise_floor", TUNE_I32, &g_rf_noise_floor, -120, 0, -93, TUNE_LIVE},
@@ -68,7 +69,7 @@ static tune_entry g_tunes[] = {
         "ward.mode", TUNE_U8, &bruceConfig.rfWardriverMode, 0, 2, 0, TUNE_LIVE | TUNE_BACKED | TUNE_ENUM,
         g_ward_modes
     },
-    // Task 7's dwell/cap/squelch. The defaults are the constants the mode switch
+ // 's dwell/cap/squelch. The defaults are the constants the mode switch
     // replaced; rf_wardriver.cpp reads them by name, so a `tune set` applies to
     // the next hop or the next squelch poll with no rebuild.
     {"ward.hop_ms_slow", TUNE_U32, &g_ward_hop_ms_slow, 50, 5000, WR_HOP_MS_SLOW, TUNE_LIVE},
@@ -96,6 +97,9 @@ static tune_entry g_tunes[] = {
     {"mitm.fallback_delay_ms", TUNE_I32, &g_mitm_fallback_delay_ms, 0, 60000, 10000, TUNE_LIVE},
     // Wired: net_spoof.cpp's cleanup restores the ARP pairs only when this is on.
     {"mitm.arp_restore_on_stop", TUNE_BOOL, &g_mitm_arp_restore_on_stop, 0, 1, 1, TUNE_LIVE},
+    // Wired: net_spoof.cpp pins every A answer with this TTL (was the literal 5)
+    // and forces 0 once the engine stops. 0..300 s, default 5.
+    {"mitm.dns_ttl", TUNE_I32, &g_mitm_dns_ttl, 0, 300, 5, TUNE_LIVE},
     // Wired: mitm_uc.cpp uses it when the run names no duration (was
     // WIFI_PORTAL_MAX_MS). Default is the value that constant had.
     {"portal.hold_ms", TUNE_I32, &g_portal_hold_ms, 1000, 600000, 600000, TUNE_LIVE},

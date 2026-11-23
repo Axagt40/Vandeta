@@ -567,7 +567,7 @@ int RFID2::write_data_blocks() {
     while (strAllPages.length() > 0) {
         lineBreakIndex = strAllPages.indexOf("\n");
 
-        if (lineBreakIndex < 0) { // ← Added for .JS and Bugfix
+        if (lineBreakIndex < 0) { // ← Added for.JS and Bugfix
             break;
         }
 

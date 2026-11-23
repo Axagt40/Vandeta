@@ -1,5 +1,5 @@
 #ifndef LITE_VERSION
-// --- wifi_recover.cpp ---
+ // -- wifi_recover.cpp ---
 /*
   WiFi Password Cracker for Bruce (ESP32-S3 / T-Embed)
 
@@ -19,10 +19,10 @@
 // How long the worker sleeps after each password attempt.
 // Higher = cooler device, slightly lower speed. At 14/s each extra ms
 // of yield costs ~1.4% speed but meaningfully reduces sustained heat.
-//   1ms → ~1.4% overhead  (hottest)
-//   2ms → ~2.7% overhead  (default, good balance)
-//   5ms → ~6.5% overhead  (noticeably cooler)
-//  10ms → ~12%  overhead  (cool, ~12/s)
+ // 1ms → ~1.4% overhead (hottest)
+ // 2ms → ~2.7% overhead (default, good balance)
+ // 5ms → ~6.5% overhead (noticeably cooler)
+ // 10ms → ~12% overhead (cool, ~12/s)
 #define CRACK_YIELD_MS 2
 // ─────────────────────────────────────────────────────────────────────────────
 

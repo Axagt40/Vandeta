@@ -344,7 +344,7 @@ void ARPScanner::afterScanOptions(const Host &host) {
         {"MAC Flooding", [=]() { MACFlooding(); }},
 #endif
     };
-    // if(sdcardMounted && bruceConfig.devMode) options.push_back({"ARP MITM (WIP)",  [&](){ opt=5;  }});
+ // if(sdcardMounted && bruceConfig.devMode) options.push_back({"ARP MITM (WIP)", [&](){ opt=5; }});
     loopOptions(options);
     if (opt == 5) {
         Serial.println("Starting MITM");

@@ -9,7 +9,7 @@
 
 #include <esp_heap_caps.h>
 
-// Task 1: `ir.lock_replays` is how many of the codes just sent the suite keeps
+ // `ir.lock_replays` is how many of the codes just sent the suite keeps
 // for the narrowing replay. The script is generated at build time with its own
 // `var LOCK_CODES = 10;`, so the value is written into this private copy before
 // the interpreter sees it: `tune set ir.lock_replays N` applies to the next IR

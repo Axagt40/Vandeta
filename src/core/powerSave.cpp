@@ -37,7 +37,7 @@ void sleepModeOn() {
 
     fadeOutScreen(startDimmerBright);
 
-    panelSleep(true); //  power down screen
+    panelSleep(true); // power down screen
 
     disableCore0WDT();
 #if SOC_CPU_CORES_NUM > 1

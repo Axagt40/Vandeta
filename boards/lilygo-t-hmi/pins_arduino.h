@@ -38,7 +38,7 @@
 #define W5500_INT_PIN 16
 
 // touch screen XPT2046
-// Pins set on .ini file
+ // Pins set on.ini file
 #define HAS_TOUCH 1
 // Set Main I2C Bus
 #define GROVE_SDA 17

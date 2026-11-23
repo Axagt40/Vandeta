@@ -170,7 +170,7 @@ uint32_t irTxBufferCallback(cmd *c) {
 #endif
 }
 
-// --- universal remotes -----------------------------------------------------
+ // -- universal remotes -----------------------------------------------------
 // The same library + sweep the IR > Universal Remote menu uses, exposed on the
 // console so a sweep can be measured instead of watched: `ir uni send tv Power 5`.
 
@@ -351,7 +351,7 @@ void createIrUniversalCommands(Command *irCmd) {
 }
 
 uint32_t irSendCallback(cmd *c) {
-    // tasmota json command  https://tasmota.github.io/docs/Tasmota-IR/#sending-ir-commands
+ // tasmota json command https://tasmota.github.io/docs/Tasmota-IR/#sending-ir-commands
     // e.g. IRSend {\"Protocol\":\"NEC\",\"Bits\":32,\"Data\":\"0x20DF10EF\"}
     // TODO: decode "data" into "address+command" and use existing "send*Command" funcs
 
@@ -418,8 +418,8 @@ void createIrTxBufferCommand(Command *irCmd) {
     Command cmd = irCmd->addCommand("tx_from_buffer", irTxBufferCallback);
 }
 
-// Task 4: `irnorm [timeout] [save]`. Reports the learned waveform's base unit,
-// protocol and model fit; `save` writes the normalised .ir under /BruceIR.
+ // `irnorm [timeout] [save]`. Reports the learned waveform's base unit,
+ // protocol and model fit; `save` writes the normalised.ir under /BruceIR.
 uint32_t irNormCallback(cmd *c) {
     Command cmd(c);
 
@@ -454,8 +454,8 @@ void createIrCommands(SimpleCLI *cli) {
 
     cli->addSingleArgCmd("IRSend", irSendCallback);
 
-    // Task 4: learn one waveform and model it on its own base unit. `save`
-    // writes the normalised .ir under /BruceIR, otherwise it only reports.
+ // learn one waveform and model it on its own base unit. `save`
+ // writes the normalised.ir under /BruceIR, otherwise it only reports.
     Command norm = cli->addCommand("irnorm", irNormCallback);
     norm.addFlagArg("save");
     norm.addPosArg("timeout", "10");
