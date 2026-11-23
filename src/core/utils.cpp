@@ -1,6 +1,7 @@
 #include "utils.h"
 #include "core/dev/build_info.h"
 #include "core/configPins.h"     // getMacAddress()
+#include "core/i18n.h"          // About page labels
 #include "core/wifi/wifi_common.h" //to return MAC addr
 #include "scrollableTextArea.h"
 #include <esp_heap_caps.h>
@@ -95,7 +96,7 @@ void updateClockTimezone() {
 }
 
 #if !defined(HAS_RTC)
-// --- Persistent software clock (boards without an RTC chip) ---
+ // -- Persistent software clock (boards without an RTC chip) ---
 // Boards without an RTC lose a set time on a full power-off. Periodically save
 // the current epoch to NVS and restore it on boot, so the clock comes back
 // close to correct (it re-syncs exactly via NTP/GPS when available). NVS (not
@@ -160,46 +161,46 @@ void updateTimeStr(struct tm timeInfo) {
 }
 
 void showDeviceInfo() {
-    ScrollableTextArea area = ScrollableTextArea("DEVICE INFO");
+    ScrollableTextArea area = ScrollableTextArea(i18n("DEVICE INFO"));
 
     area.addLine("Bruce Version: " + String(vndVersion()));
-    area.addLine("EEPROM size: " + String(EEPROMSIZE));
+    area.addLine(i18n("EEPROM size: ") + String(EEPROMSIZE));
     area.addLine("");
-    area.addLine("[MEMORY]");
-    area.addLine("Total heap: " + formatBytes(ESP.getHeapSize()));
-    area.addLine("Free heap: " + formatBytes(ESP.getFreeHeap()));
+    area.addLine(i18n("[MEMORY]"));
+    area.addLine(i18n("Total heap: ") + formatBytes(ESP.getHeapSize()));
+    area.addLine(i18n("Free heap: ") + formatBytes(ESP.getFreeHeap()));
     if (psramFound()) {
-        area.addLine("Total PSRAM: " + formatBytes(ESP.getPsramSize()));
-        area.addLine("Free PSRAM: " + formatBytes(ESP.getFreePsram()));
+        area.addLine(i18n("Total PSRAM: ") + formatBytes(ESP.getPsramSize()));
+        area.addLine(i18n("Free PSRAM: ") + formatBytes(ESP.getFreePsram()));
     }
     area.addLine("");
-    area.addLine("[NETWORK]");
+    area.addLine(i18n("[NETWORK]"));
     // Works with the radio off (WiFi.macAddress() reports zeros until then).
-    area.addLine("MAC addr: " + getMacAddress());
+    area.addLine(i18n("MAC addr: ") + getMacAddress());
     String localIP = WiFi.localIP().toString();
     String softAPIP = WiFi.softAPIP().toString();
     String ipStatus = (WiFi.isConnected()) ? (localIP != "0.0.0.0"    ? localIP
                                               : softAPIP != "0.0.0.0" ? softAPIP
                                                                       : "No valid IP")
-                                           : "Not connected";
-    area.addLine("IP address: " + ipStatus);
+                                           : i18n("Not connected");
+    area.addLine(i18n("IP address: ") + ipStatus);
     area.addLine("");
-    area.addLine("[STORAGE]");
-    area.addLine("LittleFS total: " + formatBytes(LittleFS.totalBytes()));
-    area.addLine("LittleFS used: " + formatBytes(LittleFS.usedBytes()));
-    area.addLine("LittleFS free: " + formatBytes(LittleFS.totalBytes() - LittleFS.usedBytes()));
+    area.addLine(i18n("[STORAGE]"));
+    area.addLine(i18n("LittleFS total: ") + formatBytes(LittleFS.totalBytes()));
+    area.addLine(i18n("LittleFS used: ") + formatBytes(LittleFS.usedBytes()));
+    area.addLine(i18n("LittleFS free: ") + formatBytes(LittleFS.totalBytes() - LittleFS.usedBytes()));
     area.addLine("");
-    area.addLine("SD Card total: " + formatBytes(SD.totalBytes()));
-    area.addLine("SD Card used: " + formatBytes(SD.usedBytes()));
-    area.addLine("SD Card free: " + formatBytes(SD.totalBytes() - SD.usedBytes()));
+    area.addLine(i18n("SD Card total: ") + formatBytes(SD.totalBytes()));
+    area.addLine(i18n("SD Card used: ") + formatBytes(SD.usedBytes()));
+    area.addLine(i18n("SD Card free: ") + formatBytes(SD.totalBytes() - SD.usedBytes()));
     area.addLine("");
 
 #ifdef HAS_SCREEN
-    area.addLine("[SCREEN]");
-    area.addLine("Rotation: " + String(ROTATION));
-    area.addLine("Width: " + String(tftWidth) + "px");
-    area.addLine("Height: " + String(tftHeight) + "px");
-    area.addLine("Brightness: " + String(bruceConfig.bright) + "%");
+    area.addLine(i18n("[SCREEN]"));
+    area.addLine(i18n("Rotation: ") + String(ROTATION));
+    area.addLine(i18n("Width: ") + String(tftWidth) + "px");
+    area.addLine(i18n("Height: ") + String(tftHeight) + "px");
+    area.addLine(i18n("Brightness: ") + String(bruceConfig.bright) + "%");
     area.addLine("");
 #endif
 
@@ -218,8 +219,8 @@ void showDeviceInfo() {
     area.addLine("IR RX: " + String(RXLED));
     area.addLine("");
 
-    area.addLine("[BAT]");
-    area.addLine("Charge: " + String(getBattery()) + "%");
+    area.addLine(i18n("[BAT]"));
+    area.addLine(i18n("Charge: ") + String(getBattery()) + "%");
 #ifdef USE_BQ27220_VIA_I2C
     area.addLine("BQ27220 ADDR: " + String(BQ27220_I2C_ADDRESS));
     area.addLine("Curr Capacity: " + String(bq.getRemainCap()) + "mAh");
@@ -320,7 +321,7 @@ void i2c_bulk_write(TwoWire *wire, uint8_t addr, const uint8_t *bulk_data) {
     const uint8_t *p = bulk_data;
     while (true) {
         uint8_t datalen = *p++;
-        if (datalen == 0) { break; } // --- end of table ---
+        if (datalen == 0) { break; } // -- end of table ---
         uint8_t reg = *p++;
         wire->beginTransmission(addr);
         wire->write(reg);
