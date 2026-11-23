@@ -164,21 +164,26 @@ void BruceConfig::fromFile(bool checkFS) {
     JsonObject setting = jsonDoc.as<JsonObject>();
     int count = 0;
 
-    if (!setting["priColor"].isNull()) {
-        priColor = strtoul(setting["priColor"], nullptr, 16);
-    } else {
+    // Colours are hex strings in a config the firmware saved, but a config
+    // written by a script may carry them as numbers; strtoul() on a numeric
+    // variant returns null and used to fault the boot, so accept both.
+    auto readColor = [&](const char *key, auto &out) {
+        JsonVariant value = setting[key];
+        if (value.isNull()) return false;
+        if (value.is<const char *>()) out = strtoul(value.as<const char *>(), nullptr, 16);
+        else out = value.as<uint32_t>();
+        return true;
+    };
+
+    if (!readColor("priColor", priColor)) {
         count++;
         log_e("Fail");
     }
-    if (!setting["secColor"].isNull()) {
-        secColor = strtoul(setting["secColor"], nullptr, 16);
-    } else {
+    if (!readColor("secColor", secColor)) {
         count++;
         log_e("Fail");
     }
-    if (!setting["bgColor"].isNull()) {
-        bgColor = strtoul(setting["bgColor"], nullptr, 16);
-    } else {
+    if (!readColor("bgColor", bgColor)) {
         count++;
         log_e("Fail");
     }
@@ -290,9 +295,7 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
         log_e("Fail");
     }
-    if (!setting["ledColor"].isNull()) {
-        ledColor = strtoul(setting["ledColor"], nullptr, 16);
-    } else {
+    if (!readColor("ledColor", ledColor)) {
         count++;
         log_e("Fail");
     }
