@@ -528,13 +528,14 @@ async function runNavigation(direction) {
       prevpage: "nav prevpage",
       sel: "nav sel",
       esc: "nav esc",
-      "sel 500": "nav sel",
+      hold: "nav hold",
     };
     const cmd = language[direction.toLowerCase()] || "nav " + direction.toLowerCase();
     await requestPost("/cm", { cmnd: cmd });
-    // The reply is sent once the key has been injected; let the UI settle so
-    // the grab below is the new screen, not the one being left.
-    await new Promise((r) => setTimeout(r, 150));
+    // The device queues the key, so its reply arrives before the repaint.
+    // A tap paints in well under 100 ms; the long press needs the hold first.
+    const settle = direction.toLowerCase() === "hold" ? 950 : 90;
+    await new Promise((r) => setTimeout(r, settle));
     await reloadScreen();
   } catch (error) {
     alert("Failed to run command: " + error.message);
@@ -594,6 +595,37 @@ async function autoReloadScreen() {
 }
 
 /// TFT RENDER
+// The draw-opcode table lives at module scope: the frame loop checks
+// keysMap[fn] to skip opcodes this client does not know, and it used to read
+// a table that only existed inside byteToObject(). That threw
+// "can't find variable: keysMap" on the first unknown opcode, which aborted
+// the whole navigator render and left the canvas blank.
+const keysMap = {
+  0: ["fg"], // FILLSCREEN
+  1: ["x", "y", "w", "h", "fg"], // DRAWRECT
+  2: ["x", "y", "w", "h", "fg"], // FILLRECT
+  3: ["x", "y", "w", "h", "r", "fg"], // DRAWROUNDRECT
+  4: ["x", "y", "w", "h", "r", "fg"], // FILLROUNDRECT
+  5: ["x", "y", "r", "fg"], // DRAWCIRCLE
+  6: ["x", "y", "r", "fg"], // FILLCIRCLE
+  7: ["x", "y", "x2", "y2", "x3", "y3", "fg"], // DRAWTRIANGLE
+  8: ["x", "y", "x2", "y2", "x3", "y3", "fg"], // FILLTRIANGLE
+  9: ["x", "y", "rx", "ry", "fg"], // DRAWELLIPSE
+  10: ["x", "y", "rx", "ry", "fg"], // FILLELLIPSE
+  11: ["x", "y", "x1", "y1", "fg"], // DRAWLINE
+  12: ["x", "y", "r", "ir", "startAngle", "endAngle", "fg", "bg"], // DRAWARC
+  13: ["x", "y", "bx", "by", "wd", "fg", "bg"], // DRAWWIDELINE
+  14: ["x", "y", "size", "fg", "bg", "txt"], // DRAWCENTRESTRING
+  15: ["x", "y", "size", "fg", "bg", "txt"], // DRAWRIGHTSTRING
+  16: ["x", "y", "size", "fg", "bg", "txt"], // DRAWSTRING
+  17: ["x", "y", "size", "fg", "bg", "txt"], // PRINT
+  18: ["x", "y", "center", "ms", "fs", "file"], // DRAWIMAGE
+  19: ["x", "y", "fg"], // DRAWPIXEL - IR Suite and every hand-drawn page use it
+  20: ["x", "y", "h", "fg"], // DRAWFASTVLINE
+  21: ["x", "y", "w", "fg"], // DRAWFASTHLINE
+  99: ["w", "h", "rotation"], // SCREEN_INFO
+};
+
 let loadingDrawn = false;
 const imageCache = {}; // global
 async function renderTFT(data) {
@@ -664,7 +696,7 @@ async function renderTFT(data) {
   };
 
   const byteToObject = (fn, size) => {
-    let keysMap = {
+    const entries = {
       0: ["fg"], // FILLSCREEN
       1: ["x", "y", "w", "h", "fg"], // DRAWRECT
       2: ["x", "y", "w", "h", "fg"], // FILLRECT
@@ -692,7 +724,7 @@ async function renderTFT(data) {
 
     let r = {};
     let lengthLeft = size - 3;
-    for (let key of keysMap[fn]) {
+    for (let key of entries[fn]) {
       if (["txt", "file"].includes(key)) {
         r[key] = getByteValue(`s${lengthLeft}`);
       } else if (["rotation", "fs"].includes(key)) {
@@ -1212,8 +1244,11 @@ $(".navigator-canvas").addEventListener("click", async (e) => {
   if (nav === null) return;
 
   let direction = nav.getAttribute("data-direction");
+  // "Menu" on the pad is the panel's long press, not a short Sel. The
+  // firmware turns "nav hold" into a held SelPress, which is what opens a
+  // row's long-press action.
   if (direction === "Menu") {
-    direction = "Sel 500";
+    direction = "Hold";
   }
 
   await runNavigation(direction.toLowerCase());

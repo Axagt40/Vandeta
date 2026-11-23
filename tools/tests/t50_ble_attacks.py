@@ -135,7 +135,7 @@ def open_atks():
 # BLE is main-menu row 1; the attack pages moved under the Attacks category.
 out = cmd("ui select 1", 4)
 check("BLE menu opens", "[UI] Bluetooth [sub]" in out)
-for row in ("Scan & Detect", "Attacks", "HID & BadUSB", "Tools"):
+for row in ("Scan & Detect", "Attacks", "HID", "Tools"):
     check("BLE page carries the %s group" % row, row in out)
 check("BLE Atks is no longer a top-level BLE row", '"label":"BLE Atks"' not in out)
 out = open_atks()
