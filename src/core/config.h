@@ -11,7 +11,7 @@
 
 enum EvilPortalPasswordMode { FULL_PASSWORD = 0, FIRST_LAST_CHAR = 1, HIDE_PASSWORD = 2, SAVE_LENGTH = 3 };
 
-// SubGHz wardriver capture mode (task 7). One persisted choice replaces the old
+ // SubGHz wardriver capture mode. One persisted choice replaces the old
 // `rfWardriverHop` boolean: Hop walks 433/315/868/915 at the slow dwell, Fast hop
 // walks the same bands between bursts at the fast dwell, and Wideband parks on a
 // single centre with the CC1101's widest filter and a squelch-opened receiver.
@@ -41,7 +41,7 @@ public:
 
     const char *filepath = "/bruce.conf";
 
-    //  Settings
+ // Settings
     int dimmerSet = 60;
     int bright = 100;
     bool automaticTimeUpdateViaNTP = true;
@@ -54,12 +54,12 @@ public:
     // Loudness is soundVolume above and nothing else - this key picks notes.
     int soundTheme = 0;
     int wifiAtStartup = 0;
-    // Channel-hopping plan (task 1.4): 0 = all of 1-11 (the old behaviour),
+ // Channel-hopping plan: 0 = all of 1-11 (the old behaviour),
     // 1 = the non-overlapping 1/6/11, 2 = all of 1-13. Stored as a preset rather
     // than a channel list so it cannot describe an empty or illegal sweep.
     int wifiHopPlan = 0;
     int instantBoot = 0;
-    String keyboardLang = "QWERTY"; // "QWERTY" | "AZERTY" | "QWERTZ"
+    String keyboardLang = "QWERTY"; // | AZERTY | QWERTZ | DVORAK | COLEMAK
     // Firmware language (Config > System Config > Language). 0 = English; the
     // i18n table falls back to English for any string a pack does not cover.
     int language = 0;
@@ -75,9 +75,9 @@ public:
 #endif
 
     // Wifi
-    Credential webUI = {"admin", "bruce"};
+    Credential webUI = {"admin", "vandt"};
     std::vector<String> webUISessions = {}; // FIFO queue of session tokens
-    WiFiCredential wifiAp = {"BruceNet", "brucenet"};
+    WiFiCredential wifiAp = {"VndtNet", "brucenet"};
     std::map<String, String> wifi = {};
     std::set<String> evilWifiNames = {};
     String wifiMAC = ""; //@IncursioHack
@@ -115,6 +115,11 @@ public:
     // before these existed simply keeps the defaults below.
     int batterySaver = 0; // 0 = off, 1 = lower the CPU clock and cap the backlight
     int chargeLimit = 0;  // index: 0=100% 1=90% 2=80% 3=70%, applied to the charger
+    // Charging Optimization (Config > Power & Battery): watch the board's own
+    // temperature and pause charging while it is hot, resume once it has cooled.
+    // The T-Embed has no battery thermistor; the battery sits against the ESP,
+    // so the ESP die temperature is the usable proxy for the pack's heat.
+    int chargeOptimize = 0; // 0 = off, 1 = temperature-aware charging
     // Back-button hold action (Config > Power Menu). On the T-Embed, holding
     // BACK on the main menu runs a countdown; 0 keeps the stock deep sleep,
     // 1 powers the device off through the charger chip instead.
@@ -146,7 +151,7 @@ public:
     float rfWardriverFreq = 433.92f;   // frequency to listen on
     uint32_t rfWardriverDedupeMs = 30000; // ignore an identical signal this long (0 = off)
                                           // (was rfWardriverDedupeSec, whole seconds;
-                                          //  fromFile() migrates the old key once)
+ // fromFile() migrates the old key once)
     uint8_t rfWardriverMinPulses = 16; // shorter bursts are noise, not a remote
     // WR_MODE_HOP / WR_MODE_FAST_HOP / WR_MODE_WIDEBAND. Out-of-range values in
     // bruce.conf fall back to HOP instead of leaving the loop with no behaviour.
@@ -161,10 +166,10 @@ public:
     std::vector<String> disabledMenus = {};
 
     std::vector<QrCodeEntry> qrCodes = {
-        {"Bruce AP",   "WIFI:T:WPA;S:BruceNet;P:brucenet;;"},
+        {"Bruce AP",   "WIFI:T:WPA;S:VndtNet;P:brucenet;;" },
         {"Bruce Wiki", "https://github.com/pr3y/Bruce/wiki"},
-        {"Bruce Site", "https://bruce.computer"            },
-        {"Rickroll",   "https://youtu.be/dQw4w9WgXcQ"      }
+        {"Bruce Site", "https://bruce.computer" },
+        {"Rickroll",   "https://youtu.be/dQw4w9WgXcQ" }
     };
 
     /////////////////////////////////////////////////////////////////////////////////////
@@ -277,6 +282,8 @@ public:
     void validateBatterySaverValue();
     void setChargeLimit(int value);
     void validateChargeLimitValue();
+    void setChargeOptimize(int value);
+    void validateChargeOptimizeValue();
     void setBackHoldAction(int value);
     void validateBackHoldActionValue();
     void setColorInverted(int value);

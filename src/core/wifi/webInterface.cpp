@@ -288,7 +288,7 @@ void drawWebUiScreen(bool mode_ap) {
 
     if (mode_ap) {
         tft.setCursor(padX, currentY);
-        tft.print("Net: BruceNet/brucenet");
+        tft.print("Net: " + String(bruceConfig.wifiAp.ssid) + "/" + String(bruceConfig.wifiAp.pwd));
         currentY += LH * FP + 6;
     }
 
@@ -362,6 +362,7 @@ void serveWebUIFile(
                          ";--sec-color:" + color565ToWebHex(bruceConfig.secColor) +
                          ";--background:" + color565ToWebHex(bruceConfig.bgColor) + ";}";
             AsyncWebServerResponse *themeResponse = request->beginResponse(200, "text/css", css);
+            themeResponse->addHeader("Cache-Control", "no-store, must-revalidate");
             request->send(themeResponse);
             return;
         }
@@ -370,6 +371,12 @@ void serveWebUIFile(
             if (!response->addHeader("Content-Encoding", "gzip")) log_e("Failed to add gzip header");
         }
     }
+    // The assets are compiled into the firmware and their names never change,
+    // so a browser that caches /index.css or /index.js heuristically keeps the
+    // previous build's file after a flash. That is how a new index.js met an
+    // old index.css and the gradient was reported missing while the JS was the
+    // new one. A reflash has to be visible: never let the browser store these.
+    response->addHeader("Cache-Control", "no-store, must-revalidate");
     request->send(response);
 }
 
@@ -391,10 +398,48 @@ static bool startMdnsResponder() {
 }
 
 /**********************************************************************
+**  WebUI navigator key injection
+**  The press runs on its own task: the async web server must stay free to
+**  answer /getscreen while a key is asserted (a 900 ms "Menu" hold used to
+**  block the whole navigator).
+**********************************************************************/
+struct WebNavRequest {
+    volatile bool *key;
+    uint16_t holdMs;
+};
+static QueueHandle_t webNavQueue = nullptr;
+static TaskHandle_t webNavTask = nullptr;
+
+static void webNavTaskFunc(void *) {
+    WebNavRequest req;
+    for (;;) {
+        if (!webNavQueue || !xQueueReceive(webNavQueue, &req, portMAX_DELAY)) continue;
+        volatile bool *key = req.key;
+        if (!key) continue;
+        AnyKeyPress = true;
+        SerialCmdPress = true;
+        *key = true;
+        unsigned long start = millis();
+        while (millis() - start < req.holdMs) {
+            if (!*key) break; // the UI consumed the press, release it now
+            vTaskDelay(pdMS_TO_TICKS(5));
+        }
+        *key = false;
+    }
+}
+
+static void startWebNavTask() {
+    if (!webNavQueue) webNavQueue = xQueueCreate(8, sizeof(WebNavRequest));
+    if (webNavQueue && !webNavTask)
+        xTaskCreate(webNavTaskFunc, "web_nav", 2560, nullptr, 1, &webNavTask);
+}
+
+/**********************************************************************
 **  Function: configureWebServer
 **  configure web server
 **********************************************************************/
 void configureWebServer() {
+    startWebNavTask();
     mdnsRunning = startMdnsResponder();
     DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
     server->onNotFound(notFound);
@@ -547,38 +592,47 @@ void configureWebServer() {
             String cmnd = request->arg("cmnd");
             if (cmnd.startsWith("nav")) {
                 volatile bool *var = &SelPress;
+                bool hold = false;
                 // Page keys first: "nav nextpage" also starts with "nav next",
                 // and the old order silently turned a page turn into one row.
                 if (cmnd.startsWith("nav nextpage")) var = &NextPagePress;
                 else if (cmnd.startsWith("nav prevpage")) var = &PrevPagePress;
                 else if (cmnd.startsWith("nav sel")) var = &SelPress;
+                // "Menu" on the web pad is the panel's long press: a bare Sel
+                // opens a row, holding it opens that row's long-press action.
+                else if (cmnd.startsWith("nav hold") || cmnd.startsWith("nav menu")) {
+                    var = &SelPress;
+                    hold = true;
+                }
                 else if (cmnd.startsWith("nav esc")) var = &EscPress;
                 else if (cmnd.startsWith("nav up")) var = &UpPress;
                 else if (cmnd.startsWith("nav down")) var = &DownPress;
                 else if (cmnd.startsWith("nav next")) var = &NextPress;
                 else if (cmnd.startsWith("nav prev")) var = &PrevPress;
-                int time = 10;
-                if (cmnd.endsWith("0")) {
-                    time = cmnd.substring(cmnd.lastIndexOf(' ')).toInt();
-                    if (time < 0) time = 0;
-                    if (time > 2000) time = 2000; // never stall the web server
+                else var = nullptr;
+
+                if (var == nullptr) {
+                    request->send(400, "text/plain", "unknown nav key: " + cmnd);
+                    return;
                 }
-                auto tmp = millis() + time;
-                while (tmp > millis()) {
-                    AnyKeyPress = true;
-                    SerialCmdPress = true;
-                    *var = true;
-                    if (!LongPress) vTaskDelay(pdMS_TO_TICKS(190));
-                    else vTaskDelay(pdMS_TO_TICKS(50));
+
+                uint16_t holdMs = 180; // a tap stays asserted long enough to be polled
+                if (hold) holdMs = 900;
+                else if (cmnd.endsWith("0")) {
+                    int requested = cmnd.substring(cmnd.lastIndexOf(' ')).toInt();
+                    if (requested > 0) holdMs = requested > 2000 ? 2000 : (uint16_t)requested;
                 }
-                // Release and let the UI process the key BEFORE replying. The
-                // old handler answered first, so the browser fetched
-                // /getscreen while the press was still being injected and
-                // painted the screen it was leaving - reported as broken
-                // navigation.
-                *var = false;
-                vTaskDelay(pdMS_TO_TICKS(90));
-                request->send(200, "text/plain", "command " + cmnd + " success");
+                // The key is injected by webNavTask, not here. This handler used
+                // to sleep 190 ms per pass (900 ms for the long press) on the
+                // web server's own task, so every tap also stalled /getscreen
+                // and the next tap - the navigator felt like it had a second of
+                // lag. Reply now; the press lands a few milliseconds later.
+                WebNavRequest navReq = {var, holdMs};
+                if (!webNavQueue || xQueueSend(webNavQueue, &navReq, 0) != pdTRUE) {
+                    request->send(503, "text/plain", "navigator busy");
+                } else {
+                    request->send(200, "text/plain", "command " + cmnd + " success");
+                }
             } else {
                 if (parseSerialCommand(cmnd, false)) {
                     request->send(200, "text/plain", "command " + cmnd + " queued");

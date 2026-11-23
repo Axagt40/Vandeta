@@ -241,6 +241,14 @@ void applyBatterySaver() {
 int effectiveScreenBrightness() { return batterySaverBrightness(bruceConfig.bright); }
 
 /*********************************************************************
+**  Function: deviceTemperatureC
+**  The ESP32-S3's own die temperature. This board has no battery
+**  thermistor; the pack sits against the chip and takes its heat, so this
+**  is the usable proxy for how warm the battery is getting on USB power.
+**********************************************************************/
+float deviceTemperatureC() { return temperatureRead(); }
+
+/*********************************************************************
 **  Function: chargeLimitPercent
 **  The charge limit the persisted index stands for.
 **********************************************************************/
@@ -261,6 +269,125 @@ void applyChargeLimit() {
     int percent = chargeLimitPercent();
     bool ok = setChargeLimitPercent(percent);
     log_i("[BATTERY] charge limit %d%% -> %d mV (applied=%d)", percent, getChargeLimitVoltage(), (int)ok);
+}
+
+// Charging Optimization thresholds: pause at 45 C, resume at 40 C. The gap is
+// hysteresis, so a board sitting right at one temperature cannot make the
+// charger chatter on and off.
+#define CHARGE_TEMP_PAUSE_C 45.0f
+#define CHARGE_TEMP_RESUME_C 40.0f
+// Re-enable this many percent below the limit. Without the gap the charger tops
+// off, the load pulls the pack down a hair and charging starts again - the
+// charge/discharge loop that heats the battery and the ESP.
+#define CHARGE_LIMIT_HYSTERESIS 3
+
+/// Charge-target voltage the board's charger uses for a percent setting. Kept
+/// next to the board's own mapping (interface.cpp) so the readback check below
+/// can tell a limit that survived from one the chip reloaded to its default.
+static int chargeTargetMv(int percent) {
+    if (percent >= 100) return 4208;
+    if (percent >= 90) return 4128;
+    if (percent >= 80) return 4032;
+    return 3936;
+}
+
+void chargeLimitTick() {
+    static uint32_t lastCheck = 0;
+    static uint32_t lastApply = 0;
+    static bool wasCharging = false;
+    static bool firstRun = true;
+    static bool pausedByTemp = false;
+    static bool pausedAtLimit = false;
+    static uint32_t lastPauseApply = 0;
+
+    uint32_t now = millis();
+    const bool boot = firstRun;
+    if (!boot && now - lastCheck < 2000) return;
+    lastCheck = now;
+    firstRun = false;
+
+    const int limit = chargeLimitPercent();
+    const int battery = getBattery();
+    const bool charging = isCharging();
+    const bool edge = charging && !wasCharging;
+    wasCharging = charging;
+
+    // 1. Target voltage. "boot" is what makes a reset or a reflash safe: the
+    // chip comes up at its 4.208 V default, and bruce.conf still says 70/80/90,
+    // so the first loop pass has to push the stored target again - the old code
+    // waited for the 30 s window unless a charge edge happened first. A readback
+    // that disagrees with the setting is repaired at once.
+    if (!pausedByTemp && !pausedAtLimit) {
+        const int target = chargeTargetMv(limit);
+        const int readback = getChargeLimitVoltage();
+        const bool wrongTarget = readback > 0 && readback != target;
+        if (boot || edge || wrongTarget || now - lastApply > 30000) {
+            applyChargeLimit();
+            lastApply = now;
+        }
+    }
+
+    // 2. Temperature guard (Charging Optimization).
+    const float temp = deviceTemperatureC();
+    if (bruceConfig.chargeOptimize) {
+        if (!pausedByTemp && temp >= CHARGE_TEMP_PAUSE_C) {
+            if (setChargeEnabled(false)) {
+                pausedByTemp = true;
+                log_i("[BATTERY] %.1f C >= %.0f C: charging paused", temp, (double)CHARGE_TEMP_PAUSE_C);
+            }
+        } else if (pausedByTemp && temp <= CHARGE_TEMP_RESUME_C) {
+            if (setChargeEnabled(true)) {
+                pausedByTemp = false;
+                lastApply = 0; // re-send the target on the next pass
+                log_i("[BATTERY] %.1f C <= %.0f C: charging resumed", temp, (double)CHARGE_TEMP_RESUME_C);
+            }
+        } else if (pausedByTemp && now - lastPauseApply > 10000) {
+            // Re-assert the pause: a watchdog reload or a VBUS replug puts
+            // CHG_CONFIG back to enabled, and the flag alone would never notice.
+            setChargeEnabled(false);
+            lastPauseApply = now;
+        }
+    } else if (pausedByTemp) {
+        // Switched off while paused: put charging back now, not at the next boot.
+        setChargeEnabled(true);
+        pausedByTemp = false;
+        lastApply = 0;
+        log_i("[BATTERY] charging optimization off: charging resumed");
+    }
+
+    // 3. The limit itself, as a cutoff rather than a top-off. Only setting the
+    // target voltage makes the charger stop and restart around it; at the limit
+    // the pack is pulled down a hair by the load and charging starts again, so
+    // the board oscillates between charge and discharge and heats up. Stopping
+    // charging at the limit and re-enabling it a few percent lower breaks that
+    // loop; VBUS still powers the board while charging is off.
+    if (limit >= 100) {
+        if (pausedAtLimit) {
+            setChargeEnabled(true);
+            pausedAtLimit = false;
+            lastApply = 0;
+        }
+    } else if (battery >= 0 && battery <= 100) {
+        if (!pausedAtLimit && battery >= limit) {
+            if (setChargeEnabled(false)) {
+                pausedAtLimit = true;
+                lastPauseApply = now;
+                log_i("[BATTERY] %d%% >= limit %d%%: charge stopped", battery, limit);
+            }
+        } else if (pausedAtLimit && battery <= limit - CHARGE_LIMIT_HYSTERESIS) {
+            if (setChargeEnabled(true)) {
+                pausedAtLimit = false;
+                lastApply = 0; // the target must be re-sent after a pause
+                log_i("[BATTERY] %d%% < limit %d%%: charge enabled again", battery, limit);
+            }
+        } else if (pausedAtLimit && now - lastPauseApply > 10000) {
+            // Same re-assert as the temperature pause: whatever put CHG_CONFIG
+            // back (watchdog, replug) is undone, instead of the flag claiming
+            // "paused" while the charger is actually charging at 95%.
+            setChargeEnabled(false);
+            lastPauseApply = now;
+        }
+    }
 }
 
 /*********************************************************************
@@ -1382,11 +1509,11 @@ void setGpsBaudrateMenu() {
 **  Handles Menu to set the WiFi AP SSID
 **********************************************************************/
 void setWifiApSsidMenu() {
-    const bool isDefault = bruceConfig.wifiAp.ssid == "BruceNet";
+    const bool isDefault = bruceConfig.wifiAp.ssid == "VndtNet";
 
     options = {
-        {"Default (BruceNet)",
-         [=]() { bruceConfig.setWifiApCreds("BruceNet", bruceConfig.wifiAp.pwd); },
+        {"Default (VndtNet)",
+         [=]() { bruceConfig.setWifiApCreds("VndtNet", bruceConfig.wifiAp.pwd); },
          isDefault                                                                            },
         {"Custom",
          [=]() {

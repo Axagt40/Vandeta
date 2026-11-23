@@ -1,7 +1,7 @@
 #include "core/dev/iram_patch.h"
 #include "config.h"
 #include "core/sound_theme.h" // SOUND_THEME_COUNT for the theme clamp
-#include "core/dev/tunables.h"        // task 1 tunables, stored under "tuning"
+#include "core/dev/tunables.h" // tunables, stored under "tuning"
 #include "core/settings.h"            // applyBatterySaver/applyChargeLimit on change
 #include "core/usb_debug/usbdebug.h" // applyEnabled/releaseResources on toggle
 #include "core/i18n.h"
@@ -81,6 +81,7 @@ JsonDocument BruceConfig::toJson() const {
     setting["usbDebugBinary"] = usbDebugBinary;
     setting["batterySaver"] = batterySaver;
     setting["chargeLimit"] = chargeLimit;
+    setting["chargeOptimize"] = chargeOptimize;
     setting["backHoldAction"] = backHoldAction;
     setting["uiGradient"] = uiGradient;
     setting["colorInverted"] = colorInverted;
@@ -104,7 +105,7 @@ JsonDocument BruceConfig::toJson() const {
     setting["rfWardriverMinPulses"] = rfWardriverMinPulses;
     setting["rfWardriverMode"] = rfWardriverMode;
 
-    // Developer tunables (task 1, phase 1). One object, fed by one table. Entries
+ // Developer tunables. One object, fed by one table. Entries
     // flagged TUNE_BACKED are already written above under their own keys - a
     // second copy of one value is exactly how two settings for one thing appear,
     // so they are skipped here.
@@ -329,6 +330,11 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
         log_e("Fail");
     }
+    // The shipped WebUI password became "vandt". A config written before that
+    // still carries the old default, which would leave an existing install
+    // refusing the password the login page now suggests; move that one value
+    // once, on load. A password the user chose is never touched.
+    if (webUI.pwd == "bruce" || webUI.pwd == "brucenet") webUI.pwd = "vandt";
 
     if (!setting["webUISessions"].isNull()) {
         webUISessions.clear();
@@ -347,6 +353,10 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
         log_e("Fail");
     }
+    // Same as the WebUI password: the old AP default is migrated once, and only
+    // when the stored SSID is exactly that default, so a name the user picked
+    // survives the rename.
+    if (wifiAp.ssid == "BruceNet") wifiAp.ssid = "VndtNet";
 
     //@IncursioHack
     if (!setting["wifiMAC"].isNull()) {
@@ -468,6 +478,7 @@ void BruceConfig::fromFile(bool checkFS) {
     // so they are not failures - keep the defaults instead of logging/counting.
     if (!setting["batterySaver"].isNull()) { batterySaver = setting["batterySaver"].as<int>(); }
     if (!setting["chargeLimit"].isNull()) { chargeLimit = setting["chargeLimit"].as<int>(); }
+    if (!setting["chargeOptimize"].isNull()) { chargeOptimize = setting["chargeOptimize"].as<int>(); }
     if (!setting["backHoldAction"].isNull()) { backHoldAction = setting["backHoldAction"].as<int>(); }
     if (!setting["uiGradient"].isNull()) { uiGradient = setting["uiGradient"].as<int>() != 0; }
     if (!setting["colorInverted"].isNull()) {
@@ -592,7 +603,7 @@ void BruceConfig::fromFile(bool checkFS) {
         count++;
     }
 
-    // Developer tunables (task 1): validate the whole set and fall back to the
+ // Developer tunables: validate the whole set and fall back to the
     // per-entry default on a bad value, so a truncated or hand-edited config
     // cannot break boot. A config written before this object existed simply
     // keeps the defaults.
@@ -704,6 +715,7 @@ void BruceConfig::validateConfig() {
     validateUsbDebugBinaryValue();
     validateBatterySaverValue();
     validateChargeLimitValue();
+    validateChargeOptimizeValue();
     // One switch, three keys: `usbDebug` is the source of truth and the two
     // legacy aliases follow it. A /bruce.conf written by an older build can
     // still carry devMode=1 with usbDebug=0 (the old hidden page) or a
@@ -1054,7 +1066,7 @@ void BruceConfig::setUsbDebug(int value) {
     // resource the mode allocated, so the device does not carry debug overhead
     // until the next reboot.
     UsbDebug::applyEnabled(usbDebug != 0);
-    // Task 1, phase 3: the overlay is allocated exactly while Developer Mode is
+ // the overlay is allocated exactly while Developer Mode is
     // on. One choke point, so the console verb, `settings usbDebug` and the UI
     // toggle cannot disagree. Turning it off reverts first, then frees.
     if (usbDebug)
@@ -1116,6 +1128,20 @@ void BruceConfig::setChargeLimit(int value) {
 void BruceConfig::validateChargeLimitValue() {
     if (chargeLimit < 0) chargeLimit = 0;
     if (chargeLimit > 3) chargeLimit = 3;
+}
+
+void BruceConfig::setChargeOptimize(int value) {
+    chargeOptimize = value;
+    validateChargeOptimizeValue();
+    saveFile();
+    // chargeLimitTick() reads this flag every two seconds: switching it off
+    // resumes a charge the guard paused, switching it on lets the next hot
+    // reading pause it. Nothing else has to be re-applied here.
+}
+
+void BruceConfig::validateChargeOptimizeValue() {
+    if (chargeOptimize > 1) chargeOptimize = 1;
+    if (chargeOptimize < 0) chargeOptimize = 0;
 }
 
 void BruceConfig::setBackHoldAction(int value) {
