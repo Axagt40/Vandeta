@@ -163,6 +163,13 @@ svg > path {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  /* A low ramp across the path bar so the page reads as themed on a phone,
+     where there is no hover state to show it. */
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color) 18%, var(--background)) 0%,
+    var(--background) 70%
+  );
 }
 .container .action-content .breadcrumb {
   display: flex;
@@ -200,6 +207,9 @@ svg > path {
   font-weight: bold;
   font-size: 14px;
   padding: 5px;
+  /* The column header carries the theme ramp, like the panel's title bar. */
+  background: var(--grad);
+  color: var(--background);
 }
 .table .col-action.type-folder .act-download,
 .table .col-action .act-play {
@@ -364,6 +374,58 @@ svg > path {
 }
 .dialog.navigator .navigator-warning.hidden {
   display: none;
+}
+/* Remote control is used from a phone as often as from a desktop: the pad and
+   the canvas have to fit the viewport and the buttons have to be thumb-sized.
+   The gradient is painted on the pad itself rather than only on hover, so the
+   navigator reads as part of the theme on a touch screen (no hover state). */
+.dialog.navigator {
+  width: min(96vw, 500px);
+}
+.dialog.navigator #navigator-screen {
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.dialog.navigator .navigator-canvas .nav {
+  width: 44px;
+  height: 44px;
+  background: var(--grad);
+  color: var(--background);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dialog.navigator .navigator-canvas .nav svg path,
+.dialog.navigator .navigator-canvas .nav svg line {
+  fill: var(--background);
+  stroke: var(--background);
+}
+.dialog.navigator .navigator-canvas .nav svg circle {
+  stroke: var(--background);
+}
+.dialog.navigator .navigator-canvas .nav.nav-ok:before {
+  background-color: var(--background);
+}
+.dialog.navigator .navigator-canvas .nav:hover {
+  filter: brightness(1.25);
+}
+.dialog .dialog-head {
+  background: var(--grad);
+  color: var(--background);
+  font-weight: bold;
+}
+.dialog .dialog-head * {
+  color: var(--background);
+}
+@media (max-width: 420px) {
+  .dialog.navigator .navigator-canvas .nav {
+    width: 40px;
+    height: 40px;
+  }
+  .dialog.navigator .dialog-head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
 }
 .dialog.status .dialog-body {
   padding: 10px 0;
