@@ -20,11 +20,10 @@ private:
     void systemMenu(void);
     void setLanguage(void); // Config > System Config > Language
     void advancedMenu(void);
-    void batteryMenu(void);
-    void powerMenu(void);
+    void powerBatteryMenu(void); // Config > Power & Battery (Battery + Power)
     void pinsMenu(void);
     void usbDebugMenu(void);
-    void tunablesMenu(void); // task 1 tunables, encoder mirror of `tune list`
+    void tunablesMenu(void); // tunables, encoder mirror of `tune list`
 
     // Helper methods for complex operations
     void switchToUSBSerial(void);

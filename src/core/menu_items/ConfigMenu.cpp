@@ -1,7 +1,8 @@
 #include "ConfigMenu.h"
 #include "../mykeyboard.h"
+#include "core/backup.h"
 #include "core/i18n.h"
-#include "core/dev/tunables.h" // Developer Options > Tunables (task 1)
+#include "core/dev/tunables.h" // Developer Options > Tunables
 #include "core/display.h"
 #include "core/usb_debug/usbdebug.h"
 #include "core/i2c_finder.h"
@@ -46,8 +47,10 @@ void ConfigMenu::optionsMenu() {
             // Others > BadUSB & HID is untouched.
             {"HID Settings",  [this]() { setBadUSBBLEMenu(); }},
 #endif
-            {"Battery",       [this]() { batteryMenu(); }  },
-            {"Power",         [this]() { powerMenu(); }    },
+            // One page for everything electrical. The charging rows come
+            // first (they are what a long debug session changes), then the
+            // savers and the hold gesture, then the rows that end the session.
+            {"Power & Battery", [this]() { powerBatteryMenu(); }},
         };
 
 #if !defined(LITE_VERSION)
@@ -56,6 +59,9 @@ void ConfigMenu::optionsMenu() {
         }
 #endif
 
+        // One page for both: the update row first, then the backup rows. Sits
+        // above About so it is one press from Config.
+        localOptions.push_back({"Backup & Update", []() { backupUpdateMenu(); }});
         localOptions.push_back({"About", showDeviceInfo});
         localOptions.push_back({"Main Menu", []() {}});
 
@@ -164,8 +170,8 @@ void ConfigMenu::audioMenu() {
                  // Preview the choice, except OFF which is meant to be silent.
                  if (next != SOUND_THEME_OFF) soundPlay(CUE_SELECT);
              }},
-#endif  //  HAS_NS4168_SPKR
-#endif  //  LITE_VERSION
+#endif // HAS_NS4168_SPKR
+#endif // LITE_VERSION
             {"Back",                                                        []() {}                       },
         };
 
@@ -198,7 +204,7 @@ void ConfigMenu::systemMenu() {
                  bruceConfig.wifiAtStartup = !bruceConfig.wifiAtStartup;
                  bruceConfig.saveFile();
              }                                                                                                           },
-            // Task 1.4: which channels the airspace page sweeps. A preset, not a
+ // which channels the airspace page sweeps. A preset, not a
             // list, so it can never describe an empty or illegal hop plan.
             {String("WiFi Hop Plan: ") +
                  (bruceConfig.wifiHopPlan == 1 ? "1,6,11" : (bruceConfig.wifiHopPlan == 2 ? "1-13" : "1-11")),
@@ -293,40 +299,36 @@ void ConfigMenu::advancedMenu() {
     }
 }
 /*********************************************************************
-**  Function: batteryMenu
-**  Battery page: the power-saving mode and the charging limit. Both rows
-**  are persisted in bruce.conf and take effect the moment they are set.
+**  Function: powerBatteryMenu
+**  Power & Battery - the old "Battery" and "Power" pages in one list, in
+**  the order a session uses them:
+**    1. Charging Limit, Charging Optimization - the charging rows, which
+**       are what gets changed before a long debugging session;
+**    2. Battery Saver, Back Hold Act - the two persisted preferences;
+**    3. Sleep, Deep Sleep, Restart, Power Off - the actions, least
+**       destructive first, with Power Off still asking for confirmation.
+**  Every row is persisted in bruce.conf and takes effect immediately.
 **********************************************************************/
-void ConfigMenu::batteryMenu() {
+void ConfigMenu::powerBatteryMenu() {
     int last = 0; // keep the cursor on the row that was just used
     while (true) {
         std::vector<Option> localOptions = {
-            {String("Battery Saver: ") + (bruceConfig.batterySaver ? "ON" : "OFF"),
-             [this]() { bruceConfig.setBatterySaver(bruceConfig.batterySaver ? 0 : 1); }},
             {String("Charging Limit: ") + String(chargeLimitPercent()) + "%",
-             [this]() { setChargeLimitMenu(); }                                               },
-            {"Back",                                                                       []() {}},
-        };
-
-        int selected = loopOptions(localOptions, MENU_TYPE_SUBMENU, "Battery", last);
-
-        // Exit only if user pressed Back or ESC
-        if (selected == -1 || selected == (int)localOptions.size() - 1) { return; }
-        last = selected;
-        // Menu rebuilds so the toggle/value labels stay accurate
-    }
-}
-
-/*********************************************************************
-**  Function: powerMenu
-**  Power management submenu with auto-rebuild
-**********************************************************************/
-void ConfigMenu::powerMenu() {
-    int last = 0; // keep the cursor on the row that was just used
-    while (true) {
-        std::vector<Option> localOptions = {
-            {"Deep Sleep", goToDeepSleep          },
+             [this]() { setChargeLimitMenu(); }                                                    },
+            // Pauses charging when the board gets hot and resumes when it has
+            // cooled: the battery sits against the ESP, so the die temperature
+            // is the only temperature this board can actually measure.
+            {String("Charging Optimization: ") + (bruceConfig.chargeOptimize ? "ON" : "OFF"),
+             [this]() { bruceConfig.setChargeOptimize(bruceConfig.chargeOptimize ? 0 : 1); }      },
+            {String("Battery Saver: ") + (bruceConfig.batterySaver ? "ON" : "OFF"),
+             [this]() { bruceConfig.setBatterySaver(bruceConfig.batterySaver ? 0 : 1); }           },
+            // What holding BACK on the main menu does on boards that own the
+            // gesture (T-Embed): the stock deep sleep, or a full power off so
+            // the device can be switched off with one button.
+            {String("Back Hold Act: ") + (bruceConfig.backHoldAction ? "Power Off" : "Sleep"),
+             [this]() { bruceConfig.setBackHoldAction(bruceConfig.backHoldAction ? 0 : 1); }       },
             {"Sleep",      setSleepMode           },
+            {"Deep Sleep", goToDeepSleep          },
             {"Restart",    []() { ESP.restart(); }},
             {"Power Off",
              []() {
@@ -336,22 +338,15 @@ void ConfigMenu::powerMenu() {
 
                  if (choice == 1) { powerOff(); }
              }                                    },
-            // What holding BACK on the main menu does on boards that own the
-            // gesture (T-Embed): the stock deep sleep, or a full power off so
-            // the device can be switched off with one button.
-            {String("Back Hold Act: ") + (bruceConfig.backHoldAction ? "Power Off" : "Sleep"),
-             [this]() {
-                 bruceConfig.setBackHoldAction(bruceConfig.backHoldAction ? 0 : 1);
-             }                                    },
-            {"Back",       []() {}                },
+            {"Back",       []() {}}
         };
 
-        int selected = loopOptions(localOptions, MENU_TYPE_SUBMENU, "Power Menu", last);
+        int selected = loopOptions(localOptions, MENU_TYPE_SUBMENU, "Power & Battery", last);
 
         // Exit to Config menu
         if (selected == -1 || selected == (int)localOptions.size() - 1) { return; }
         last = selected;
-        // Menu rebuilds after each action
+        // Menu rebuilds so the toggle/value labels stay accurate
     }
 }
 
@@ -434,7 +429,7 @@ void ConfigMenu::usbDebugMenu() {
 
 /*********************************************************************
 **  Function: tunablesMenu
-**  Developer Options > Tunables (task 1, phase 1): the encoder mirror
+**  Developer Options > Tunables: the encoder mirror
 **  of `tune list`. A value is clamped into its entry's range by
 **  tuneSet(); nothing is written to bruce.conf until Save.
 **********************************************************************/
@@ -500,8 +495,8 @@ void ConfigMenu::pinsMenu() {
             {"I2C Pins",       [this]() { setI2CPinsMenu(bruceConfigPins.i2c_bus); }   },
             {"UART Pins",      [this]() { setUARTPinsMenu(bruceConfigPins.uart_bus); } },
             {"GPS Pins",       [this]() { setUARTPinsMenu(bruceConfigPins.gps_bus); }  },
-            //{"Serial use USB",  [this]() { switchToUSBSerial(); }                       },
-            //{"Serial use UART", [this]() { switchToUARTSerial(); }                      },
+ //{"Serial use USB", [this]() { switchToUSBSerial(); } },
+ //{"Serial use UART", [this]() { switchToUARTSerial(); } },
             {"Back",           []() {}                                                 },
         };
 
