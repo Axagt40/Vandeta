@@ -1,4 +1,3 @@
-
 let eventLoop = require("event_loop");
 let gui = require("gui");
 
@@ -13,19 +12,21 @@ let filePicker = require("gui/file_picker");
 let icon = require("gui/icon");
 let flipper = require("flipper");
 
-let press =0;
 let serial = require("serial");
 
 serial.setup("usart", 115200);
 
+// Set by the explicit "Exit app" row only: anything else must leave the serial
+// session running, so backing out of the controller does not drop the link.
+let exiting = false;
 
 function SerialCMD(cmd) {
     serial.write(cmd);
 }
 
-
-
-// declare view instances
+// The controller used to switch to a static dialog, which never redraws, so the
+// page sat on its loading state forever. A submenu is a live view: it paints
+// once and every chosen index is a key press on the Flipper behind it.
 let views = {
     loading: loadingView.make(),
     empty: emptyView.make(),
@@ -42,7 +43,18 @@ let views = {
     longText: textBoxView.makeWith({
         text: "",
     }),
-   xmenu: submenuView.makeWith({
+    controller: submenuView.makeWith({
+        header: "Controller",
+        items: [
+            "Up",
+            "Down",
+            "Left",
+            "Right",
+            "Ok",
+            "Back",
+        ],
+    }),
+    xmenu: submenuView.makeWith({
         header: "xFlipper",
         items: [
             "Controller",
@@ -68,51 +80,49 @@ views.helloDialog.set("text", "hshax ");
 // selector
 eventLoop.subscribe(views.xmenu.chosen, function (_sub, index, gui, eventLoop, views) {
     if (index === 0) {
-        gui.viewDispatcher.switchTo(views.helloDialog);
+        gui.viewDispatcher.switchTo(views.controller);
     } else if (index === 1) {
         gui.viewDispatcher.switchTo(views.empty);
     } else if (index === 2) {
         gui.viewDispatcher.switchTo(views.empty);
     } else if (index === 3) {
+        // Only this row tears the link down.
+        exiting = true;
+        serial.end();
         eventLoop.stop();
     }
 }, gui, eventLoop, views);
 
-
+// D-pad: each row is one key press on the Flipper, and the controller stays up
+// so the next press lands on the new screen instead of unwinding the page.
+eventLoop.subscribe(views.controller.chosen, function (_sub, index, gui, views) {
+    const keys = ["nav up", "nav down", "nav prev", "nav next", "nav sel", "nav back"];
+    if (index >= 0 && index < keys.length) {
+        serial.write(keys[index]);
+        serial.write("\n");
+        delay(120);
+    }
+}, gui, views);
 
 // go back after the greeting dialog
 eventLoop.subscribe(views.helloDialog.input, function (_sub, button, gui, views) {
-
-    if (button === "left" && press === 0) {
-        press =2;
+    if (button === "left") {
         serial.write("nav prev\n");
-        delay(100);
-    } else if (button === "center" && press === 0) {
-        press =2;
+    } else if (button === "center") {
         serial.write("nav sel\n");
-        delay(100);
-
-    } else if (button === "right" && press === 0) {
-        press =2;
+    } else if (button === "right") {
         serial.write("nav next\n");
-        delay(100);
     } else {
         serial.write(button);
         serial.write("\n");
-        delay(100);
     }
-
-    if (press === 2) { press=0; }
-
+    delay(100);
 }, gui, views);
 
 //  when the back key is pressed
 eventLoop.subscribe(gui.viewDispatcher.navigation, function (_sub, _, gui, views, eventLoop) {
-    if (gui.viewDispatcher.currentView === views.xmenu) {
-        serial.end();
-        eventLoop.stop();
-        return;
-    }
+    // Back out of the controller to the app menu with the link still up; only
+    // "Exit app" ends the serial session.
     gui.viewDispatcher.switchTo(views.xmenu);
 }, gui, views, eventLoop);
 
