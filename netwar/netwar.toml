@@ -1,0 +1,29 @@
+# netwar arp - site constants.
+#
+# These are the values recorded from the guest-segment recon. Every field can
+# be overridden on the command line; nothing in the send path is hardcoded.
+#
+#   iface         wireless interface that carries the attack
+#   gateway_ip    the segment's default gateway (never poisoned as a host)
+#   gateway_mac   that gateway's MAC, used for the broadcast gateway pass and
+#                 the neighbour entry --engage writes
+#   subnet        the segment to sweep for hosts
+#   exclude       hosts or CIDRs that must never be touched (the gateway and
+#                 our own address are always excluded as well)
+#   pass_interval_ms  the sleep between passes (the pass itself is a burst),
+#                     milliseconds; jitter of 0-100 ms is added
+#   timeout_s     hard stop, after which the rollback runs and the tool exits 0
+#   my_ip         optional; the local address, read from the interface if empty
+#   my_mac        optional; the local MAC, read from the interface if empty
+#                 (set it for a byte-identical --dry-run on another machine)
+
+[site]
+iface = "wlan0"
+gateway_ip = "192.168.50.1"
+gateway_mac = "fa:92:bf:6d:b8:40"
+subnet = "192.168.50.0/24"
+exclude = []
+pass_interval_ms = 300
+timeout_s = 60
+my_ip = "192.168.50.2"
+my_mac = "02:00:5a:00:00:01"
