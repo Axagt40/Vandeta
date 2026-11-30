@@ -3,7 +3,7 @@
 Both run on the LilyGo T-Embed CC1101 Plus. Stock Bruce is the base: every menu,
 radio, app and script in it is still here. This page is only the difference.
 
-| | Stock Bruce 1.16.1 | Vandeta 1.5-pre |
+| | Stock Bruce 1.16.1 | Vandeta 1.5 |
 |---|---|---|
 | Radios while the screen redraws | the CC1101 shares the display's SPI bus, so a radio transaction that lands during a repaint is lost | every radio operation holds `rf_spi_lock()` and sweeps park between hops, so a repaint cannot swallow a capture |
 | Driving it from a PC | serial console with a few verbs | `ui`/`press`/`move`, `file`, `log`, `errors`, `display dump`, `js run`, `tune`, `patch`, `devflash`, `autotest` |

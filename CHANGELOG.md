@@ -4,6 +4,11 @@ One entry per published release, newest first. The full notes with the image
 digest stay on the release page.
 
 
+## vandeta-1.5 - 2026-11-30 (official)
+
+The 1.5-pre build `nogit-20261127-221849` (5,334,240 B) is now the official
+1.5 release, with its app image for the on-device updater.
+
 ## vandeta-1.5-pre - 2026-11-17 (pre-release)
 
 Assets: `vandeta.bin`, `vandeta.bin.sha256`

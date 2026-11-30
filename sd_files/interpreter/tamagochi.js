@@ -146,16 +146,16 @@ function loadPet() {
   return null; // No pet file found
 }
 
+var petFaces = {
+  cat: [" >_< ", "=^_^=", " ^-^ "],
+  dog: [" T_T ", " o_o ", " ^_^ "],
+  bird: [" x_x ", " -_- ", " ^v^ "]
+};
+
 function drawPet(pet) {
   var screenWidth = width();
   var screenHeight = height();
   var textYSpacing = 14;
-
-  var faces = {
-    cat: [" >_< ", "=^_^=", " ^-^ "],
-    dog: [" T_T ", " o_o ", " ^_^ "],
-    bird: [" x_x ", " -_- ", " ^v^ "]
-  };
 
   fillScreen(currentBgColor);
   setTextColor(faceColor);
@@ -165,7 +165,7 @@ function drawPet(pet) {
   var stateIndex = (pet.hunger >= 70 || pet.happiness <= 30 || pet.cleanliness <= 30) ? 0 :
                    (pet.hunger >= 30 || pet.happiness <= 50 || pet.cleanliness <= 50) ? 1 : 2;
 
-  var face = faces[pet.type][stateIndex];
+  var face = petFaces[pet.type][stateIndex];
   var faceWidth = face.length * 12;
   var faceX = Math.floor((screenWidth - faceWidth) / 2);
   var faceY = Math.floor(screenHeight * 0.3);
@@ -259,6 +259,7 @@ while (true) {
     pet.updateCleanliness();
     drawPet(pet);
     updateTime = now();
+    if (typeof gc === "function") gc();
   }
 
   if (keyboard.getNextPress()) {
@@ -342,5 +343,5 @@ while (true) {
     pet.save(); // Save after performing an action
   }
 
-  delay(10);
+  delay(50);
 }
