@@ -103,7 +103,15 @@ JSValue native_bleAdvertise(JSContext *ctx, JSValue *this_val, int argc, JSValue
 
     if (!bleJsEnsureStack(name)) return JS_NewBool(false);
     NimBLEServer *pServer = BLEDevice::createServer();
-    pServer->getAdvertising()->start();
+    if (pServer == nullptr) return JS_NewBool(false);
+    // A cold stack refuses the first advertising-data set (HCI 0x207, logged as
+    // 519 + "BLE_INIT: Malloc failed") even with 17 KB of DMA memory free; the
+    // same call succeeds a moment later. Retry once and report the real result,
+    // so a transient refusal does not read as a broken BLE stack.
+    if (!pServer->getAdvertising()->start()) {
+        vTaskDelay(pdMS_TO_TICKS(30));
+        if (!pServer->getAdvertising()->start()) return JS_NewBool(false);
+    }
 
     return JS_NewBool(true);
 }

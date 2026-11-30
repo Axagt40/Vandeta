@@ -47,6 +47,12 @@
  *                               while the attack still has no hit.
  *   info                        log the network facts (SSID/channel/board IP,
  *                               gateway IP + MAC) before the poison starts
+ *   recon                       one-shot capture into the run log: link
+ *                               (BSSID/channel/RSSI/TX/PHY/auth/cipher/WPS),
+ *                               network (IP/prefix/gateway/DNS/MAC), ARP
+ *                               neighbours with OUI vendors, gateway port
+ *                               probes, HTTP/login probe, latency, jitter,
+ *                               loss and DNS timing
  *   probe all|<ip>              log what is actually there: an ARP resolve per
  *                               address, `all` reuses the scan the pairing did
  *   forward off|auto|on         bridge the victim to the real gateway so it
@@ -200,6 +206,7 @@ struct MitmScriptResult {
     // Reconnaissance lines: read-only, logged in the run feed before any rule
     // fires. `probes` holds "all" or an IPv4 address per `probe` line.
     bool wantInfo = false;           // `info` was in the payload
+    bool wantRecon = false;          // `recon`: one-shot capture at run start
     String probes[MITM_PROBE_MAX];   // `probe` targets, in file order
     int probeCount = 0;
     // Many-target sweep (`sweep [ms]`): pair one host at a time, round-robin,

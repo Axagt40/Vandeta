@@ -171,6 +171,12 @@ extra layer on top of them.
 <details>
 <summary><b>WiFi</b></summary>
 
+* **Netwar** - `WiFi > Attacks > Netwar` starts the `Grandmas-biscuits` AP and
+  dashboard automatically, lists the lobby's devices like the phone live view
+  and shows compact `ALL / MINE / OTHER` target counts. It joins the lobby
+  like the phones: its own Start/Stop, or one from any other device, starts or
+  stops the board's NetCut cut and every phone/laptop shard together. The
+  laptop/phone cutter is in [`netwar/`](../netwar/).
 * ARP spoofing, DNS spoofing and HTTP interception/modification that reach
   WPA2/WPA3 clients (the frames go out on the encrypted station link).
 * **MITM Attack** runs a whole interception attack from the keypad: pick the

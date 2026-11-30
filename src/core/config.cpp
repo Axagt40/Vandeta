@@ -1339,11 +1339,17 @@ void BruceConfig::removeQrCodeEntry(const String &menuName) {
     saveFile();
 }
 
+// WebUI sessions are runtime state: a login is valid while the board is up, and
+// a fresh login makes a new one. They used to call saveFile() here, and these
+// run inside the async web task - saveFile() mounts the SD card and copies the
+// whole config onto it, which pinned that task for the length of an SD write.
+// Measured on the board: `/login` (302) is answered, then every request times
+// out for a minute or more (`/index.js` 8600 B never arrives, `/` 000) while the
+// board still pings - the page could not load its own CSS/JS after signing in.
 void BruceConfig::addWebUISession(const String &token) {
     webUISessions.push_back(token);
     // Limit to maximum 5 sessions - remove oldest (first element) if exceeded
     if (webUISessions.size() > 5) { webUISessions.erase(webUISessions.begin()); }
-    saveFile();
 }
 
 void BruceConfig::removeWebUISession(const String &token) {
@@ -1353,7 +1359,6 @@ void BruceConfig::removeWebUISession(const String &token) {
             break;
         }
     }
-    saveFile();
 }
 
 bool BruceConfig::isValidWebUISession(const String &token) {
@@ -1368,13 +1373,14 @@ bool BruceConfig::isValidWebUISession(const String &token) {
         return true; // Already most recent, no changes needed
     }
 
-    // Move token to end and save
+    // Move token to end (no saveFile here either: this runs on every request
+    // that carries an older token, and a flash+SD write per request is what
+    // made the authenticated page unusable).
     webUISessions.erase(it);
     webUISessions.push_back(token);
 
     // Limit to maximum 10 sessions
     if (webUISessions.size() > 10) { webUISessions.erase(webUISessions.begin()); }
 
-    saveFile();
     return true;
 }

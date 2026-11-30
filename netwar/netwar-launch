@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Netwar launcher for the desktop tile and a plain terminal.
+#
+# Runs the engine that sits next to it, so the installed copy works with no SD
+# card plugged in. sudo is optional: with it the laptop is a full cutter;
+# without it the same window opens as a SENSOR (scan and lobby) instead of
+# failing with a vault error, which is what the tile used to do.
+#
+# sudo is unlocked the way this project does it everywhere else: through the
+# PIN vault (vault_grant.sh -> vault_sudo.sh). The tile gets ONE attempt, and
+# every line the unlock prints goes to ~/.netwar-launch.log - never to the
+# terminal - so a stale vault cannot spray sudo/zenity output over the screen.
+set -u
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+LOG="$HOME/.netwar-launch.log"
+: >>"$LOG" 2>/dev/null
+
+log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*" >>"$LOG" 2>/dev/null; }
+say() { printf 'Netwar: %s\n' "$*" >&2; log "$*"; }
+
+run() {
+    if [ "${NETWAR_LAUNCH_DRYRUN:-0}" = "1" ]; then
+        printf 'would exec: %s\n' "$*"
+        exit 0
+    fi
+    log "exec: $*"
+    exec "$@"
+}
+
+# The T-Embed is an AP-only captive dashboard. It reaches the phones through
+# this USB bridge: the page prints NETWAR CMD start/stop, the bridge runs the
+# local daemon's start-all/stop. Start it before the TUI, only when we have
+# root (the control socket is root-only); without a board on USB it is a no-op.
+start_bridge() {
+    [ "${NETWAR_LAUNCH_DRYRUN:-0}" = "1" ] && return 0
+    [ -x "$PWD/netwar-serial-bridge" ] || return 0
+    pgrep -f netwar-serial-bridge >/dev/null 2>&1 && return 0
+    if [ "$(id -u)" -eq 0 ]; then
+        "$PWD/netwar-serial-bridge" >>"$LOG" 2>&1 &
+    elif sudo -n true 2>/dev/null; then
+        sudo -n -E "$PWD/netwar-serial-bridge" >>"$LOG" 2>&1 &
+    fi
+}
+
+[ -f netwar.py ] || {
+    say "netwar.py is missing next to the launcher ($PWD)."
+    exit 1
+}
+
+# root: full cutter, nothing to unlock
+if [ "$(id -u)" -eq 0 ]; then
+    start_bridge
+    run python3 netwar.py --ready
+fi
+
+# no sudo at all: the engine's own sensor mode
+if ! command -v sudo >/dev/null 2>&1; then
+    say "sudo is not installed - starting as a sensor (no cutting)."
+    start_bridge
+    run python3 netwar.py --ready --sensor
+fi
+
+# already unlocked by the session grant or a live sudo timestamp
+if sudo -n true 2>/dev/null; then
+    start_bridge
+    run sudo -n -E python3 netwar.py --ready
+fi
+
+make_grant() {
+    u=$(id -un)
+    sudo -n sh -c "printf '%s\n' '$u ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-freebuff-session &&
+        chmod 440 /etc/sudoers.d/90-freebuff-session &&
+        visudo -c -f /etc/sudoers.d/90-freebuff-session" >>"$LOG" 2>&1 || true
+}
+
+if [ "${NETWAR_LAUNCH_DRYRUN:-0}" = "1" ]; then
+    printf 'would unlock via vault (one PIN attempt), then exec: sudo -n -E python3 netwar.py --ready\n'
+    printf 'fallback if that fails: python3 netwar.py --ready --sensor\n'
+    exit 0
+fi
+
+# One vault attempt, and only when a PIN dialog can actually reach the desktop.
+# The first unlock script that exists is the only one tried: the old loop broke
+# out after the first candidate even when it had failed, which is how the tile
+# ended up reporting "vault_sudo.sh is missing on the card" with no SD card in.
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    for vault in \
+        "$PWD/vault_grant.sh" \
+        "$PWD/vault_sudo.sh" \
+        "/run/media/$(id -un)/SDCARD/Modded-Bruce-project/FREEBUFF/tools/vault_grant.sh"
+    do
+        [ -f "$vault" ] || continue
+        if VANDETA_VAULT_TRIES=1 sh "$vault" >>"$LOG" 2>&1 && sudo -n true 2>/dev/null; then
+            make_grant
+            start_bridge
+            run sudo -n -E python3 netwar.py --ready
+        fi
+        log "unlock script failed: $vault"
+        break
+    done
+fi
+
+say "sudo is locked, so this window opens as a SENSOR (scan and lobby only).
+Run 'sudo -v' once in a terminal, or fix the PIN vault, to cut again.
+Details: ~/.netwar-launch.log"
+start_bridge
+run python3 netwar.py --ready --sensor

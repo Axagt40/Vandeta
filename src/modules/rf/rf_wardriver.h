@@ -22,11 +22,14 @@
 // (WardriverMode in config.h). These are the values the tuning table seeds; the
 // capture loop reads them back by name so `tune set` applies without a rebuild.
  // --------------------------------------------------------------------------
-// Dwell per band in Hop. 400 ms covers a whole keyfob press (50-300 ms) on one
-// band before moving on, so a press is not cut in half by the hop.
+// Hop now uses Bruce's own sweep timing (the `rf.scan_dwell_ms` tunable), so
+// these two values are only the seed for Fast hop and for a fresh tune table.
+// HOP keeps the old name so `tune list` and saved configs stay valid.
 #define WR_HOP_MS_SLOW 400
 // Dwell per band in Fast hop. Shorter than most frames, which is why that mode
-// re-arms the dwell from the end of a burst instead of from the last hop.
+// re-arms the dwell from the end of a burst instead of from the last hop. Hop
+// is the one that uses `rf.scan_dwell_ms` and never re-arms on a burst, so the
+// two modes are no longer near-identical.
 #define WR_HOP_MS_FAST 120
 // Widest CC1101 passband. A remote whose carrier is 100-300 kHz off the centre
 // still lands inside it, at the cost of collecting far more noise.

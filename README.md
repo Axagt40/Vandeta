@@ -86,7 +86,7 @@ stock Bruce, and what that costs, is in
 
 ## Feature list
 
-Twelve things this build adds on top of stock Bruce 1.16.1. The long version,
+Thirteen things this build adds on top of stock Bruce 1.16.1. The long version,
 screen by screen, is in [docs/FEATURES.md](docs/FEATURES.md).
 
 * **USB console** - `ui`, `press`, `file`, `log`, `errors`, `display dump` and
@@ -104,6 +104,9 @@ screen by screen, is in [docs/FEATURES.md](docs/FEATURES.md).
   restored on stop.
 * **WiFi suite** - airspace page, hop plans, handshake capture, DHCP starvation,
   beacon spam.
+* **Netwar** - `WiFi > Attacks > Netwar` auto-hosts the lobby dashboard, lists
+  every device with `ALL / MINE / OTHER` counts, and starts or stops its own
+  cut together with every phone/laptop shard from the same button.
 * **Backup & Update** - settings and card snapshot to SD, restore, and a firmware
   download over WiFi.
 * **Ten UI languages, six keyboard layouts.**

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Relay the T-Embed dashboard's Start/Stop to the laptop's Netwar daemon.
+
+The board is an AP-only captive dashboard now: it has no station link, so it
+cannot reach the phones on the home Wi-Fi. It is on USB, and this bridge owns
+that port. It starts `netwar dashboard on` after the board boots and watches
+for the two lines the page prints:
+
+    NETWAR CMD start
+    NETWAR CMD stop
+
+Each one runs `netwar.py --start-all` / `--stop` on this machine, which sends
+the normal lobby broadcast to every phone/laptop in the split. USB cannot be
+filtered by the AP and cannot be lost to Wi-Fi power save, which is why this
+path replaced the board's UDP relay.
+
+Run it as root (the Netwar control socket is root-only). The desktop launcher
+starts it in the background before the TUI; without a board on USB it exits
+harmlessly, so the tile still works as a plain sensor/cutter.
+"""
+
+import os
+import select
+import subprocess
+import sys
+import termios
+import threading
+import time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+ENGINE = os.path.join(HERE, "netwar.py")
+PORT = os.environ.get("NETWAR_BOARD_PORT", "/dev/ttyACM0")
+LOG = os.path.expanduser("~/.netwar-bridge.log")
+BOOT_WAIT = 8.0
+
+
+def log(msg):
+    line = "%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg)
+    try:
+        with open(LOG, "a") as f:
+            f.write(line)
+    except Exception:
+        pass
+
+
+def configure(fd):
+    attrs = termios.tcgetattr(fd)
+    attrs[0] = 0                                  # iflag
+    attrs[1] = 0                                  # oflag
+    attrs[2] = termios.CS8 | termios.CREAD | termios.CLOCAL
+    attrs[3] = 0                                  # lflag
+    attrs[4] = termios.B115200
+    attrs[5] = termios.B115200
+    attrs[6][termios.VMIN] = 0
+    attrs[6][termios.VTIME] = 0
+    termios.tcsetattr(fd, termios.TCSANOW, attrs)
+
+
+def run_engine(what):
+    if not os.path.exists(ENGINE):
+        log("engine missing: %s" % ENGINE)
+        return
+    argv = [sys.executable, ENGINE, "--start-all" if what == "start" else "--stop"]
+    try:
+        p = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=60)
+        out = p.stdout.decode("utf-8", "replace").strip().splitlines()
+        log("%s -> rc=%s %s" % (what, p.returncode, out[0] if out else ""))
+    except Exception as e:
+        log("%s failed: %s" % (what, e))
+
+
+def dispatch(what):
+    threading.Thread(target=run_engine, args=(what,), daemon=True).start()
+
+
+def session(fd):
+    configure(fd)
+    log("board connected on %s" % PORT)
+    os.write(fd, b"\n")
+    time.sleep(BOOT_WAIT)
+    os.write(fd, b"netwar dashboard on\n")
+    log("sent: netwar dashboard on")
+    buf = b""
+    while True:
+        r, _, _ = select.select([fd], [], [], 1.0)
+        if not r:
+            continue
+        try:
+            data = os.read(fd, 4096)
+        except OSError:
+            return
+        if not data:
+            return
+        buf += data
+        while b"\n" in buf:
+            raw, buf = buf.split(b"\n", 1)
+            line = raw.decode("utf-8", "replace").strip()
+            if "NETWAR CMD start" in line:
+                log("board: %s" % line)
+                dispatch("start")
+            elif "NETWAR CMD stop" in line:
+                log("board: %s" % line)
+                dispatch("stop")
+            elif "NETWAR DASHBOARD OFF" in line:
+                log("board: %s" % line)
+                # the board rebooted or the service was stopped: bring it back
+                time.sleep(1.0)
+                try:
+                    os.write(fd, b"netwar dashboard on\n")
+                except OSError:
+                    return
+            elif line.startswith("[NETWAR]") or "NETWAR DASHBOARD" in line:
+                log("board: %s" % line)
+
+
+def main():
+    while True:
+        try:
+            fd = os.open(PORT, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        except OSError:
+            time.sleep(5.0)
+            continue
+        try:
+            session(fd)
+        except Exception as e:
+            log("session error: %s" % e)
+        finally:
+            try:
+                os.close(fd)
+            except Exception:
+                pass
+        # A disconnect can be the board flashing/rebooting; retry rather than
+        # exiting, so the next boot is picked up without restarting the tile.
+        time.sleep(3.0)
+
+
+if __name__ == "__main__":
+    main()

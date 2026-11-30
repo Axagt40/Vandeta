@@ -3,6 +3,46 @@
 Each entry was measured on the flashed image, not inferred from a build.
 Test scripts live in [`tools/tests/`](../tools/tests/).
 
+## WebUI and Flipper Link on the phone (2026-11-30)
+
+Image `nogit-20261130-213117`, 5,350,864 B, sha256
+`43f647f46ca61750632d50357b4c144f6430a673a4279101bacf0596b8062839`, flashed at
+`0x0` with NVS kept. **WebUI:** Chrome on the SM-A310F rendered the login page,
+the form login landed on the dashboard with the SD listing, and the page's own
+timings were `/index.css` 2,954 B in 954 ms, `/index.js` 8,900 B in 471 ms and
+`/systeminfo` 523 B in 163 ms with no console errors; `/getscreen` answered 200
+with 1,117 B in 20-29 ms. The navigator opened on `Auto Reload: 2s` and fetched
+3 frames in 6 s onto a 320x170 canvas, every pad direction was present, and
+`requestPost('/cm',{cmnd:'ui'})` returned `command ui queued` with `COMMAND: ui`
+printed on the board (this failed on the row-309 image: multipart bodies and a
+console-started WebUI that never drained its queue - both fixed in row 310).
+**Flipper Link** (row-309 image, BLE unchanged): the Android app paired (MTU
+247), read the device card (Vandeta / `vandeta 1.5` / 922.06 MiB of 14.43 GiB /
+Synced), mirrored the board screen in `Remote Control`, and its D-pad arrived as
+`input key=4` (OK) and `input key=1` (Down); no disconnect in the hold, one
+notify failure in 30 s.
+**Menu sweep:** all 15 root pages rendered, the WiFi scan listed 8 real APs and
+the BLE/RF/IR subtrees opened; no reboot or crash, `mem` after the walk read
+internal 57,307 B free (largest 20,468).
+
+
+## Netwar (2026-11-25)
+
+Image `nogit-20261125-212403`, 5,156,112 B, sha256
+`15aaec874ad31084022a260ef727b904634c57273abcdc2c0833074e7dce8bc4`, flashed at
+`0x0` with NVS kept. `FREEBUFF/tmp/netwar_check.py` passed: `WiFi > Attacks`
+lists `Wifi Atks / Evil Portal / NetCut / Netwar / Responder / Brucegotchi /
+WiFi Pass Recovery / Back`; opening `Netwar` auto-hosts the dashboard; `netwar
+status` reads `NETWAR DASHBOARD ON ... all=8 mine=0 other=8 DISABLED`.
+`t26_mitm_menus.py` is **36 passed / 0 failed / 0 skipped** on the same image.
+
+Not measured: the board's station was on a different subnet from the host, so
+no UDP 5599 heartbeat was captured and the lobby/page listing could not be
+injected. Start/Stop was deliberately not fired on the live LAN - it would cut
+the host. The on-board screen draws `DASHBOARD ON`, `ALL / MINE / OTHER` and the
+self row; the page lists the same rows. A two-device run is still needed to
+measure synchronized Start/Stop and the peer-IP exclusion on hardware.
+
 The 1.4 image (`nogit-20261116-131627`, 4,993,424 B, sha256
 `db660ae63353376b3b26cbbf7305ceb5a6c74b625baa988818ea2f3f62c7c9c3`) reports
 `vandeta 1.4` in `info`. On it, the published harness scored:

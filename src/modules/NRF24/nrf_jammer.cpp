@@ -10,60 +10,38 @@
 
       Sequential  - walk the mode's channel list in order, retune every loop
       FHSS        - same, in shuffled order
-      Enchanted   - activity-weighted: listen (RPD) on the mode's channels, then
-                    walk the WHOLE list with a short base dwell, parking a
-                    LOCKED carrier for longer on the channels that actually
-                    carry energy. Re-scans every ENCH_SCAN_MS.
+      Enchanted   - walk the same list in order, but hold a LOCKED carrier on
+                    each channel for ENCH_DWELL_US before moving on
 
-    Only Enchanted is an addition. Sequential and FHSS are stock Bruce, and so is
-    every entry of the mode table below - same lists, same retune loop - so the
-    sweeps jam exactly what they jam upstream. The one deliberate difference from
+    Sequential and FHSS are stock Bruce: same lists, same retune loop, so they
+    jam exactly what they jam upstream. The one deliberate difference from
     upstream in the shared path is that the 30 s safety timeout is gone (it is a
-    jammer; it runs until Esc). Everything this file adds lives behind the
-    Enchanted type: its own BLE maps, its scan, its dwells.
+    jammer; it runs until Esc).
 
-    Why Enchanted exists: the two sweeps retune RF_CH on every loop pass, i.e.
-    every few microseconds. The nRF24 PLL needs ~130 us to settle after a
-    channel change, so the carrier never fully locks onto a frequency - it
-    chirps across the band and only a fraction of the radiated energy lands
-    where the target is listening. Parking a locked carrier for >=300 us puts
-    the full PA output exactly on that channel, which is what extends range.
+    Why Enchanted exists: a sweep retunes RF_CH on every loop pass, i.e. every
+    few microseconds. The nRF24 PLL needs ~130 us to settle after a channel
+    change, so the carrier never fully locks onto a frequency - it chirps across
+    the band and only a fraction of the radiated energy lands where the target
+    listens. Holding a locked carrier for >= the lock time puts the full PA
+    output exactly on that channel for the whole visit.
 
-    Why it ALSO walks the quiet channels (the part the first version got wrong):
-    parking only on the handful of channels a scan happened to hear made
-    Enchanted cover LESS of the band than a sweep whenever the scan was
-    inconclusive or the target moved between scans - it measured worse than
-    FHSS on a real target. It now visits every channel of the mode each
-    rotation: a quiet channel gets ENCH_BASE_DWELL_US, a channel the scan heard
-    gets its own longer dwell. Being worse than a sweep is therefore
-    impossible; the extra dwell is pure bonus.
+    Enchanted used to sample the nRF24's RPD bit on every channel before each
+    rotation and park longer on the channels that carried energy. That is gone:
+    the scan ran with the carrier switched OFF (the receiver cannot hear while
+    the PA is up), so on start, and on every mode change, the first thing the
+    mode did was stop transmitting for a whole sweep - measured on the board as
+    "Enchanted does not jam at all, it listens first". It now transmits from the
+    first microsecond and never stops: the visit is ENCH_DWELL_US of locked
+    carrier on every channel of the list, in order, which is the same 1/N share
+    of the air a sweep gets and is never narrower than one.
 
-    The base dwell used to be 40 us on the theory that retuning faster than the
-    PLL locks "spreads energy like a sweep". It does not: the PA output is on a
-    frequency the PLL has not settled to, so the carrier is a chirp that a
-    receiver tuned to any one channel only sees as a few microseconds of
-    off-frequency noise. It was then raised to 150 us - exactly the ~130 us PLL
-    lock - which is still useless: only ~20 us of every 150 us visit is on-air,
-    so a 40-channel rotation spent 0.3 % of the time on any one frequency while
-    the stock sweep (one loop pass per channel) kept jamming. Measured verdict on
-    the board: "Enchanted does not jam at all" while Sequential did.
-
-    A visit must be a multiple of the lock time for the extra to radiate, so the
-    base dwell is 2 ms: ~1.87 ms of locked carrier per channel, i.e. the same
-    1/N share a sweep gets, with no off-frequency chirp. Hot channels park for
-    ENCH_TARGET_DWELL_US or more. A 40-channel rotation is ~80 ms, still inside
-    a BLE connection event cadence.
-
-    The activity map is the nRF24's own RPD bit (received power > ~-64 dBm),
-    sampled per channel while the carrier is briefly down.
+    The base dwell used to be 40 us, then 150 us (both below or at the PLL lock,
+    so most of every visit was an off-frequency chirp). ENCH_DWELL_US is 15x the
+    lock time, so the whole visit radiates on-frequency. A 40-channel rotation is
+    ~80 ms, still inside a BLE connection event cadence.
 */
 
-#define ENCH_SCAN_MS 800          // re-scan period (carrier is off while it runs)
-#define ENCH_RPD_SETTLE_US 250    // RX settle before the RPD bit is valid
-#define ENCH_MAX_TARGETS 12       // busiest channels that get a parked dwell
-#define ENCH_BASE_DWELL_US 2000   // 15x the ~130 us PLL lock: the visit is on-air, not a chirp
-#define ENCH_TARGET_DWELL_US 6000 // a hot channel parks for a full packet burst
-#define ENCH_MAX_DWELL_US 12000 //...and at most this long, so a rotation stays bounded
+#define ENCH_DWELL_US 2000 // 15x the ~130 us PLL lock: the whole visit is on-air
 
 // Enchanted's own BLE coverage, swapped in for the two BLE rows only. BLE data
 // channel k sits at 2402 + 2k MHz, i.e. nRF24 channel 2 + 2k, so the 40 data
@@ -84,17 +62,12 @@ struct NrfJamMode {
     uint8_t bleKind; // 0: stock list, 1: BLEch, 2: BLE Adv Pri (Enchanted swaps its own map in)
 };
 
-static uint8_t enchScore[125];       // decayed activity per nRF24 channel
-static uint8_t enchHits[125];        // one scan's raw hits
-static uint8_t enchTargets[ENCH_MAX_TARGETS];
-static uint16_t enchDwellByCh[125];  // 0 = base dwell; else that channel's parked dwell
-static size_t enchTargetCount = 0;
 static size_t enchRotate = 0;
-static uint32_t enchLastScan = 0;
-static size_t enchLastLoggedCount = (size_t)-1; // invalid on purpose: first scan logs
-static uint8_t enchLastLoggedTop = 0xFF;
 
 static void shuffleChannels(uint8_t *arr, size_t count) {
+    // count 0 underflows (size_t)-1 and walks off the array; a list that short
+    // is not jammable anyway.
+    if (count < 2) return;
     for (size_t i = count - 1; i > 0; i--) {
         size_t j = esp_random() % (i + 1);
         uint8_t tmp = arr[i];
@@ -103,117 +76,34 @@ static void shuffleChannels(uint8_t *arr, size_t count) {
     }
 }
 
-static void enchReset() {
-    memset(enchScore, 0, sizeof(enchScore));
-    memset(enchHits, 0, sizeof(enchHits));
-    memset(enchDwellByCh, 0, sizeof(enchDwellByCh));
-    enchTargetCount = 0;
-    enchRotate = 0;
-    enchLastScan = 0;
+/*
+    The carrier is one piece of radio state, and the two RF24 calls that drive
+    it are not symmetric: startConstCarrier() clears PRIM_RX but never powers the
+    chip up, while stopConstCarrier() does power it down (per the datasheet, the
+    only reliable way to turn a CONT_WAVE carrier off). So a start that follows
+    a stop is a silent no-op - CE goes high on a chip in power-down and nothing
+    is radiated. Every transition below therefore goes through these two
+    helpers, and the power-up is explicit rather than implied by whichever call
+    happened to run before.
+*/
+static NRF24_MODE jamMode = NRF_MODE_DISABLED;
+static bool jamCarrierUp = false;
+
+static void jamCarrierOn(uint8_t ch) {
+    if (!CHECK_NRF_SPI(jamMode)) return;
+    NRFradio.powerUp(); // required after any stopConstCarrier()
+    NRFradio.startConstCarrier(RF24_PA_MAX, ch);
+    jamCarrierUp = true;
 }
 
-static String enchTargetSummary() {
-    if (enchTargetCount == 0) return String("listening...");
-    return String(enchTargetCount) + " ch, top CH " + String(enchTargets[0]);
+static void jamCarrierOff() {
+    if (CHECK_NRF_SPI(jamMode)) NRFradio.stopConstCarrier();
+    jamCarrierUp = false;
 }
 
-// Leave the carrier, sample RPD on every channel of the mode, rebuild the
-// ranked target list and bring the carrier back up on the busiest channel.
-static void enchScan(const NrfJamMode &m) {
-    memset(enchHits, 0, sizeof(enchHits));
-
-    NRFradio.stopConstCarrier(); // per datasheet: CW is only reliable off via PWR_UP=0
-    NRFradio.startListening();   // powerUp (Tpd2stby) + PRIM_RX + CE high
-    // One sweep per scan. The RPD settle dominates the cost (250 us/channel), so a
-    // second sweep buys little and doubles the time the carrier is off the air -
-    // the one thing this mode must not waste.
-    for (size_t i = 0; i < m.count; i++) {
-        uint8_t ch = m.channels[i];
-        NRFradio.setChannel(ch);
-        delayMicroseconds(ENCH_RPD_SETTLE_US);
-        if (NRFradio.testRPD()) enchHits[ch]++;
-    }
-    NRFradio.stopListening();
-
-    // Decay the old map so a target that stops transmitting drops out, then
-    // add this scan. 40 points per hit vs 7/8 decay: a channel seen on both
-    // sweeps climbs to the top in ~2 scans, a silent one is gone in ~8.
-    for (uint8_t ch = 0; ch < 125; ch++) {
-        uint16_t v = (uint16_t)((enchScore[ch] * 7) / 8);
-        if (enchHits[ch]) v += (uint16_t)enchHits[ch] * 40;
-        enchScore[ch] = v > 255 ? 255 : (uint8_t)v;
-    }
-
-    // Rank the mode's channels by score (selection sort, no allocation) and give
-    // the busiest ones a parked dwell. Every other channel keeps the base dwell,
-    // so the rotation always covers the whole list.
-    uint8_t cand[125];
-    size_t candCount = 0;
-    memset(enchDwellByCh, 0, sizeof(enchDwellByCh));
-    for (size_t i = 0; i < m.count; i++) {
-        if (enchScore[m.channels[i]] > 0) cand[candCount++] = m.channels[i];
-    }
-    enchTargetCount = 0;
-    while (enchTargetCount < ENCH_MAX_TARGETS && candCount > 0) {
-        size_t best = 0;
-        for (size_t i = 1; i < candCount; i++) {
-            if (enchScore[cand[i]] > enchScore[cand[best]]) best = i;
-        }
-        uint8_t ch = cand[best];
-        enchTargets[enchTargetCount] = ch;
-        uint16_t dwell = ENCH_TARGET_DWELL_US + (uint16_t)enchScore[ch] * 10;
-        if (dwell > ENCH_MAX_DWELL_US) dwell = ENCH_MAX_DWELL_US;
-        enchDwellByCh[ch] = dwell;
-        enchTargetCount++;
-        cand[best] = cand[--candCount];
-    }
-    enchRotate = 0;
-
-    // One line per scan, and only when the picture changed, so the console
-    // stays readable while the page is open (Developer Options ON only). This
-    // is the only way to see what the scan actually heard without a radio
-    // receiver pointed at the target.
-    if (bruceConfig.usbDebug) {
-        uint8_t top = enchTargetCount ? enchTargets[0] : 0;
-        if (enchTargetCount != enchLastLoggedCount || top != enchLastLoggedTop) {
-            enchLastLoggedCount = enchTargetCount;
-            enchLastLoggedTop = top;
-            Serial.printf(
-                "[nrfjam] ench: %u targets, top CH %u (score %u)\n",
-                (unsigned)enchTargetCount,
-                (unsigned)top,
-                (unsigned)(enchTargetCount ? enchScore[top] : 0)
-            );
-        }
-    }
-
-    uint8_t first = enchTargetCount ? enchTargets[0] : (m.count ? m.channels[0] : 50);
-    NRFradio.startConstCarrier(RF24_PA_MAX, first);
-}
-
-// One step of the Enchanted engine: re-scan when due, then hold the carrier on
-// the next channel of the rotation for its dwell (the base dwell when the last
-// scan heard nothing there). Nothing is ever skipped, so a quiet-but-present
-// target is covered on every rotation even while the activity map is empty.
-static void enchantedTick(const NrfJamMode &m) {
-    if ((uint32_t)(millis() - enchLastScan) >= ENCH_SCAN_MS) {
-        enchScan(m);
-        enchLastScan = millis();
-    }
-
-    if (m.count == 0) return;
-
-    // Walk EVERY channel of the mode in order. A channel the last scan heard
-    // parks for its weighted dwell (locked carrier, full PA on the target); a
-    // quiet one gets the short base dwell, which retunes faster than the PLL
-    // locks and therefore spreads energy the way the sweep modes do. Enchanted
-    // is thus never narrower than a sweep - it only adds dwell where the scan
-    // actually found something.
-    uint8_t ch = m.channels[enchRotate % m.count];
-    enchRotate++;
-    NRFradio.setChannel(ch);
-    uint16_t dwell = enchDwellByCh[ch];
-    delayMicroseconds(dwell ? dwell : ENCH_BASE_DWELL_US);
+static String enchTargetLine(uint8_t ch, size_t count) {
+    if (count == 0) return String("no channels");
+    return String("CH ") + String(ch) + " " + String(ENCH_DWELL_US) + "us";
 }
 
 void nrf_jammer() {
@@ -224,8 +114,20 @@ void nrf_jammer() {
 
     static const char *typeNames[] = {"Sequential", "FHSS      ", "Enchanted "};
 
-    byte Test_channels[] = {50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 2,  4,  6,  8,
-                            10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48};
+    // Remembered between visits so the picker opens on the row that was used
+    // last instead of always at the top of the list.
+    static int jamLastTarget = 0;
+    static int jamLastType = 0;
+
+    // Test used to walk 2, 4, 6 ... 80 - only the even channels. That is the
+    // BLE 2 MHz grid, so BLE got jammed and classic Bluetooth did not: it hops
+    // on every 1 MHz channel, and half of them (the odd ones) were never
+    // visited. Test is a broad check, so it now covers the whole 2402-2480 MHz
+    // band at 1 MHz, high half first to keep the original starting point.
+    byte Test_channels[] = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+                            70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 2,  3,  4,  5,  6,  7,  8,  9,  10,
+                            11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+                            31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49};
 
     byte wifi_channels[] = {2, 7, 12, 17, 22, 27, 32, 37, 42, 47, 52, 57, 62, 67, 72, 77};
 
@@ -285,22 +187,78 @@ void nrf_jammer() {
         {"Zigbee      ", zigbee_channels,    sizeof(zigbee_channels) / sizeof(zigbee_channels[0]), 0      },
         {"Full        ", full_channels,      sizeof(full_channels) / sizeof(full_channels[0]), 0          }
     };
+    const int modeCount = (int)(sizeof(modes) / sizeof(modes[0]));
+
+    // --- target and type are chosen with the carrier OFF --------------------
+    // Next/Prev used to retarget a running jammer, and the carrier came up on
+    // every intermediate row as the user scrolled past it: selecting "Zigbee"
+    // meant radiating Test, WiFi, BLE, Bluetooth, USB and Video on the way. A
+    // picker that runs before any transmission (and between transmissions) makes
+    // the choice a menu, not a sweep, so a target the user only scrolled over
+    // is never radiated on.
+    auto pickTarget = [&](int current) -> int {
+        int picked = -1;
+        std::vector<Option> opts;
+        for (int i = 0; i < modeCount; i++) {
+            String label = String(modes[i].name);
+            label.trim();
+            opts.push_back({label, [&picked, i]() { picked = i; }});
+        }
+        opts.push_back({"Cancel", []() {}});
+        loopOptions(opts, MENU_TYPE_SUBMENU, "JAM TARGET", current);
+        returnToMenu = false;
+        EscPress = false; // Esc cancelled the picker, not the jammer
+        return picked;
+    };
+
+    auto pickType = [&](int current) -> int {
+        int picked = -1;
+        std::vector<Option> opts;
+        for (int i = 0; i < 3; i++) {
+            String label = String(typeNames[i]);
+            label.trim();
+            opts.push_back({label, [&picked, i]() { picked = i; }});
+        }
+        opts.push_back({"Cancel", []() {}});
+        loopOptions(opts, MENU_TYPE_SUBMENU, "JAM TYPE", current);
+        returnToMenu = false;
+        EscPress = false;
+        return picked;
+    };
+
+    int modeIndex = pickTarget(jamLastTarget);
+    if (modeIndex < 0) {
+        Serial.println("[nrfjam] cancelled at target picker, nothing transmitted");
+        return;
+    }
+    jamLastTarget = modeIndex;
+
+    int typePick = pickType(jamLastType);
+    if (typePick < 0) {
+        Serial.println("[nrfjam] cancelled at type picker, nothing transmitted");
+        return;
+    }
+    jamType = (uint8_t)typePick;
+    jamLastType = typePick;
 
     if (nrf_start(mode)) {
+        jamMode = mode;
 
-        int modeIndex = 0;
         int hopIndex = 0;
         bool redraw = true;
         bool need_reshuffle = true;
+        bool need_restart = true; // carrier + per-type state, at entry and after every change
         uint8_t shuffled_idx[128];
         int targetY = -1;
         uint32_t lastTargetDraw = 0;
-
-        enchReset();
+        uint8_t parkedCh = 0;
 
         if (CHECK_NRF_SPI(mode)) {
+            // PA, address, payload and rate BEFORE the carrier. setDataRate()
+            // masks RF_SETUP with 0b11000111, which clears the CONT_WAVE and
+            // PLL_LOCK bits startConstCarrier() sets - doing it afterwards
+            // quietly left the carrier unlocked on every entry.
             NRFradio.setPALevel(RF24_PA_MAX);
-            NRFradio.startConstCarrier(RF24_PA_MAX, 50);
             NRFradio.setAddressWidth(5);
             NRFradio.setPayloadSize(2);
             if (!NRFradio.setDataRate(RF24_2MBPS)) {
@@ -339,6 +297,43 @@ void nrf_jammer() {
                 }
             }
 
+            // The list this tick runs on. Enchanted swaps its own whole-band BLE
+            // maps in, so the improvement stays inside that type.
+            NrfJamMode view = modes[modeIndex];
+            if (view.bleKind == 1) {
+                view.channels = enchBleChannels;
+                view.count = sizeof(enchBleChannels) / sizeof(enchBleChannels[0]);
+            } else if (view.bleKind == 2) {
+                view.channels = enchAdvChannels;
+                view.count = sizeof(enchAdvChannels) / sizeof(enchAdvChannels[0]);
+            }
+
+            // One place that puts the radio into a known state: carrier off,
+            // per-type state cleared, carrier back up on the new list's first
+            // channel. Reached at entry and after every mode/type change, so a
+            // change can never inherit the previous list's channel, a half
+            // finished rotation or a powered-down chip.
+            if (need_restart) {
+                jamCarrierOff();
+                enchRotate = 0;
+                hopIndex = 0;
+                need_reshuffle = true;
+                parkedCh = view.count ? view.channels[0] : 0;
+                if (view.count) jamCarrierOn(parkedCh);
+                if (bruceConfig.usbDebug) {
+                    Serial.printf(
+                        "[nrfjam] start mode=%s type=%s list=%u ch=%u tx=%d\n",
+                        view.name,
+                        typeNames[jamType],
+                        (unsigned)view.count,
+                        (unsigned)parkedCh,
+                        jamCarrierUp ? 1 : 0
+                    );
+                }
+                need_restart = false;
+                redraw = true;
+            }
+
             if (redraw) {
                 drawMainBorderWithTitle("NRF JAMMER", false);
                 printSubtitle("NRF function Jammer");
@@ -351,9 +346,9 @@ void nrf_jammer() {
                 // in place (one line per second, not a full-page redraw).
                 targetY = tft.getCursorY();
                 tft.fillRect(0, targetY, tftWidth, tft.fontHeight(FP) + 2, bruceConfig.bgColor);
-                padprintln("TGT  : " + (jamType == 2 ? enchTargetSummary() : String("sweep")));
+                padprintln("TGT  : " + (jamType == 2 ? enchTargetLine(parkedCh, view.count) : String("sweep")));
                 padprintln("");
-                padprintln("> Switch Mode: Next/Prev");
+                padprintln("> Target: Next/Prev");
                 padprintln("> Type: Sel");
                 padprintln("> Exit: Esc");
 
@@ -368,21 +363,19 @@ void nrf_jammer() {
             }
 
             if (jamType == 2) {
-                // Enchanted runs its own scan/park loop; no per-iteration retune.
-                // On the two BLE rows it runs on its own whole-band map instead of
-                // stock's half-band list, so the improvement stays inside this type.
-                NrfJamMode view = modes[modeIndex];
-                if (view.bleKind == 1) {
-                    view.channels = enchBleChannels;
-                    view.count = sizeof(enchBleChannels) / sizeof(enchBleChannels[0]);
-                } else if (view.bleKind == 2) {
-                    view.channels = enchAdvChannels;
-                    view.count = sizeof(enchAdvChannels) / sizeof(enchAdvChannels[0]);
+                // Enchanted: a locked carrier on every channel of the list, in
+                // order, with no listening and no gap. Transmitting starts in
+                // the restart block above, so the first tick already radiates.
+                if (view.count) {
+                    uint8_t ch = view.channels[enchRotate % view.count];
+                    enchRotate++;
+                    NRFradio.setChannel(ch);
+                    parkedCh = ch;
+                    delayMicroseconds(ENCH_DWELL_US);
                 }
-                enchantedTick(view);
 
-                if (targetY >= 0 && (millis() - lastTargetDraw) >= 1000) {
-                    String t = "TGT  : " + enchTargetSummary();
+                if (targetY >= 0 && (millis() - lastTargetDraw) >= 250) {
+                    String t = "TGT  : " + enchTargetLine(parkedCh, view.count);
                     tft.fillRect(0, targetY, tftWidth, tft.fontHeight(FP) + 2, bruceConfig.bgColor);
                     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
                     tft.setTextSize(FP);
@@ -392,54 +385,60 @@ void nrf_jammer() {
                 }
             } else {
                 hopIndex++;
-                if (hopIndex >= (int)modes[modeIndex].count) {
+                if (hopIndex >= (int)view.count) {
                     hopIndex = 0;
                     need_reshuffle = true;
                 }
                 uint8_t ch_idx;
                 if (jamType == 1) {
                     if (need_reshuffle) {
-                        size_t cnt = modes[modeIndex].count;
-                        for (size_t i = 0; i < cnt; i++) shuffled_idx[i] = i;
-                        shuffleChannels(shuffled_idx, cnt);
+                        for (size_t i = 0; i < view.count; i++) shuffled_idx[i] = i;
+                        shuffleChannels(shuffled_idx, view.count);
                         need_reshuffle = false;
                     }
                     ch_idx = shuffled_idx[hopIndex];
                 } else {
                     ch_idx = hopIndex;
                 }
-                if (CHECK_NRF_SPI(mode)) { NRFradio.setChannel(modes[modeIndex].channels[ch_idx]); }
+                if (CHECK_NRF_SPI(mode) && view.count) {
+                    parkedCh = view.channels[ch_idx];
+                    NRFradio.setChannel(parkedCh);
+                }
             }
 
-            if (check(NextPress)) {
-                modeIndex++;
-                if (modeIndex >= (int)(sizeof(modes) / sizeof(modes[0]))) modeIndex = 0;
-                hopIndex = 0;
-                need_reshuffle = true;
-                enchReset();
+            // A change is a pause-and-choose, never a live retarget: the
+            // carrier is off for the whole time the picker is on screen.
+            bool navKey = check(NextPress);
+            if (check(PrevPress)) navKey = true;
+            if (navKey) {
+                jamCarrierOff();
+                int pick = pickTarget(modeIndex);
+                if (pick >= 0) {
+                    modeIndex = pick;
+                    jamLastTarget = pick;
+                }
+                need_restart = true;
                 redraw = true;
             }
-            if (check(PrevPress)) {
-                modeIndex--;
-                if (modeIndex < 0) modeIndex = (sizeof(modes) / sizeof(modes[0])) - 1;
-                hopIndex = 0;
-                need_reshuffle = true;
-                enchReset();
+            if (check(SelPress)) {
+                jamCarrierOff();
+                int pick = pickType((int)jamType);
+                if (pick >= 0) {
+                    jamType = (uint8_t)pick;
+                    jamLastType = pick;
+                }
+                need_restart = true;
                 redraw = true;
             }
             if (check(EscPress)) break;
-            if (check(SelPress)) {
-                jamType++;
-                if (jamType > 2) jamType = 0;
-                hopIndex = 0;
-                need_reshuffle = true;
-                enchReset();
-                redraw = true;
-            }
         }
 
-        if (CHECK_NRF_SPI(mode)) NRFradio.stopConstCarrier();
+        jamCarrierOff();
+        if (bruceConfig.usbDebug) {
+            Serial.printf("[nrfjam] stop tx=%d\n", jamCarrierUp ? 1 : 0);
+        }
         if ((CHECK_NRF_UART(mode)) || (CHECK_NRF_BOTH(mode))) { NRFSerial.println("OFF"); }
+        jamMode = NRF_MODE_DISABLED;
 
     } else {
         displayError("NRF24 not found", true);

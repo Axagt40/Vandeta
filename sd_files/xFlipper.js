@@ -96,7 +96,10 @@ eventLoop.subscribe(views.xmenu.chosen, function (_sub, index, gui, eventLoop, v
 // D-pad: each row is one key press on the Flipper, and the controller stays up
 // so the next press lands on the new screen instead of unwinding the page.
 eventLoop.subscribe(views.controller.chosen, function (_sub, index, gui, views) {
-    const keys = ["nav up", "nav down", "nav prev", "nav next", "nav sel", "nav back"];
+    // The board's `nav` verb takes next/prev/esc/up/down/sel/nextpage/prevpage.
+    // There is no "back", so the Back row used to answer "Unknown command" and
+    // never left the page; SIG/ESC is the key that backs out.
+    const keys = ["nav up", "nav down", "nav prev", "nav next", "nav sel", "nav esc"];
     if (index >= 0 && index < keys.length) {
         serial.write(keys[index]);
         serial.write("\n");

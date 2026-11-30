@@ -5,6 +5,7 @@
 // and contributors; the Flipper-name mapping mirrors the Flipper Zero firmware
 // (GPL-3.0-or-later). See THIRD_PARTY.md for full attribution.
 #include "rf_registry.h"
+#include "rf_registry_ext.h"
 
 // Canonical static OOK protocol table. Timings use the classic factor model
 // ({high,low} multiples of `te` µs). The numbered "RcSwitch_N" entries mirror
@@ -18,16 +19,16 @@
 #define FIXED RF_PF_FIXED_LEN
 
 static const RfProtocolDef rf_protocols[] = {
- // --- Named protocols (canonical identities) --------------------------
+    // ---- Named protocols (canonical identities) --------------------------
     // Two structural families share this table (same {high,low}-factor model):
- // * high-first (inv=false): pulse is HIGH for high*te then LOW for low*te;
- // the sync is a short HIGH followed by the long inter-frame LOW gap.
- // * space-coded (inv=true): pulse is LOW for high*te then HIGH for low*te;
- // the sync is the long LOW gap followed by a short HIGH preamble. For
- // these `sync` is stored as {gap_factor, preamble_factor}.
+    //   * high-first  (inv=false): pulse is HIGH for high*te then LOW for low*te;
+    //     the sync is a short HIGH followed by the long inter-frame LOW gap.
+    //   * space-coded (inv=true):  pulse is LOW  for high*te then HIGH for low*te;
+    //     the sync is the long LOW gap followed by a short HIGH preamble. For
+    //     these `sync` is stored as {gap_factor, preamble_factor}.
     // `bits` + FIXED is the per-protocol payload length; the decoder rejects a
     // frame whose decoded length differs, which disambiguates same-timing codes.
- // name te sync zero one bits inv flags
+    // name           te    sync       zero      one       bits inv  flags
     {"Princeton",     350, {1, 31},   {1, 3},   {3, 1},   24, false, SYNC},           // legacy proto 1
     {"NICE_FLO",      700, {1, 36},   {2, 1},   {1, 2},   12, false, SYNC | FIXED},   // legacy proto 22
     {"Nice_12bit",    700, {36, 1},   {1, 2},   {2, 1},   12, true,  SYNC | FIXED},   // RF Bruteforce
@@ -42,7 +43,7 @@ static const RfProtocolDef rf_protocols[] = {
     {"Holtek_HT12",   450, {23, 1},   {1, 2},   {2, 1},   12, true,  SYNC | FIXED},   // legacy proto 6 (HT6P20B)
     {"PhoenixV2",     427, {60, 6},   {1, 2},   {2, 1},   52, true,  SYNC | FIXED},
 
- // --- Generic numbered protocols (classic legacy proto 1..12) -------
+    // ---- Generic numbered protocols (classic legacy proto 1..12) -------
     {"RcSwitch_1",    350, {1, 31},   {1, 3},   {3, 1},   0,  false, SYNC},
     {"RcSwitch_2",    650, {1, 10},   {1, 2},   {2, 1},   0,  false, SYNC},
     {"RcSwitch_3",    100, {30, 71},  {4, 11},  {9, 6},   0,  false, SYNC},
@@ -70,12 +71,29 @@ struct RfProtoAlias {
     const char *canonical;
 };
 static const RfProtoAlias rf_proto_aliases[] = {
+
+    {"StarLine", "Star Line"},
+    {"Kia V3", "Kia V3/V4"},
+    {"Kia V4", "Kia V3/V4"},
+    {"KIA/HYU V3", "Kia V3/V4"},
+    {"KIA/HYU V4", "Kia V3/V4"},
+    {"Suzuki", "Kia V0"},
+    {"Suzuki V0", "Kia V0"},
+    {"Honda V0", "Kia V0"},
+    {"Mitsu V0", "Kia V0"},
+    {"Mitsu v0", "Kia V0"},
+    {"Mitsubishi V0", "Kia V0"},
+    {"Mitsubishi v0", "Kia V0"},
+    {"Land Rover V0", "Honda V2"},
+    {"VW", "VAG"},
+
     {"Nice FLO", "NICE_FLO"},
     {"Nice 12bit", "Nice_12bit"},
     {"Holtek 12bit", "Holtek_12bit"},
     {"Holtec 12bit", "Holtek_12bit"},
     {"Holtek_HT12X", "Holtek_HT12"},
     {"Phoenix_V2", "PhoenixV2"},
+    {"hormann", "Hormann_HSM"},
 };
 
 const RfProtocolDef *rf_find_protocol(const String &name) {
@@ -90,7 +108,7 @@ const RfProtocolDef *rf_find_protocol(const String &name) {
     for (const auto &p : rf_protocols) {
         if (wanted == p.name) return &p;
     }
-    return nullptr;
+    return rf_find_ext_protocol(wanted);
 }
 
 String rf_flipper_protocol_name(const String &canonical) {

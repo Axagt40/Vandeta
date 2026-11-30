@@ -117,6 +117,11 @@ void netcutMenu();
 int netcutScanDevices();
 
 /**
+ * @brief Number of hosts in the last scan (the internal table size).
+ */
+int netcutDeviceCount();
+
+/**
  * @brief Send ARP poison packets to a single device.
  *        Poisons both the target AND the gateway (bidirectional).
  *        Uses netif->linkoutput() via LwIP pbuf — NOT esp_wifi_internal_tx().
@@ -126,12 +131,27 @@ int netcutScanDevices();
 void netcutPoisonDevice(int deviceIndex, int burstCount = 1);
 
 /**
+ * @brief Poison every non-VIP host once, skipping the given host IPs.
+ */
+void netcutPoisonAllExcept(const String *skipIps, int count, int burstCount = 1);
+
+/**
+ * @brief Poison every non-VIP host once, for the periodic refresh.
+ */
+void netcutPoisonAll(int burstCount = 1);
+
+/**
  * @brief Send ARP restore packets to a single device.
  *        Sends correct gateway MAC to target, and correct target MAC to gateway.
  *        Uses broadcast + unicast ARP reply/request combo for reliability (RFC 826).
  * @param deviceIndex  Index in internal device list
  */
 void netcutRestoreDevice(int deviceIndex);
+
+/**
+ * @brief Cut all non-VIP devices, skipping the given host IPs.
+ */
+void netcutCutAllExcept(const String *skipIps, int count);
 
 /**
  * @brief Cut all non-VIP devices (bulk ARP poison).

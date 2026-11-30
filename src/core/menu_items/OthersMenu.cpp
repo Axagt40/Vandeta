@@ -11,6 +11,8 @@
 #include "modules/others/qrcode_menu.h"
 #include "modules/others/tururururu.h"
 #include "modules/others/u2f.h"
+#include "modules/wifi/countersurv.h"
+#include "modules/wire/wire_i2c.h"
 // Removed: #include "modules/others/timer.h"
 
 void OthersMenu::optionsMenu() {
@@ -28,7 +30,21 @@ void OthersMenu::optionsMenu() {
 #endif
 
 #ifndef LITE_VERSION
-        {"iButton",      setup_ibutton                },
+        // iButton and the Wire I2C scanner are the same bench job - what is on
+        // these pins - so they share one row instead of taking two slots on the
+        // Others page.
+        {"iButton & I2C",
+         [this]() {
+             std::vector<Option> sub = {
+                 {"iButton",  setup_ibutton },
+                 {"I2C Scan", i2cBusSetup   }, // Bruce 1.17 Wire Tools, ported
+                 {"Back",     []() {}        },
+             };
+             loopOptions(sub, MENU_TYPE_SUBMENU, "iButton & I2C");
+         }},
+        // Moved here from Wi-Fi > Wi-Fi Atks: it is a blue-team check, not an
+        // attack, so it belongs with the bench tools rather than the attack list.
+        {"Counter-Surv", [this]() { CounterSurv::dashboard(); }},
 #endif
 
         // Timer removed - moved to another "Clock"

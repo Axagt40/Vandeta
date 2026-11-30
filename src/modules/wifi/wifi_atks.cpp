@@ -19,7 +19,6 @@
 #include "evil_portal.h"
 #include "mitm_menu.h"
 #include "modules/ble/ble_common.h"
-#include "modules/wifi/countersurv.h"
 #include "modules/wifi/eapol_ident.h"
 #include "more_atks.h"
 #include "karma_attack.h"
@@ -283,11 +282,6 @@ void wifi_atk_menu() {
         // text (see mitm_menu.h). The console verbs are still `dnsinject` and
         // `htmlint`.
         {"MITM Attack",     [=]() { mitmAttackMenu(); }      },
- // blue-team tools live on the attack page next to the attacks
-        // they detect: the dashboard (deauth/evil twin/KARMA/ARP/Remote ID +
-        // BLE rotation). BLE Cadence moved to BLE > BLE Attacks, where the BLE
-        // menu owns it.
-        {"Counter-Surv",    [=]() { CounterSurv::dashboard(); }},
  // harvest now sits directly below EAPOL Logoff in Target Atks.
 #endif
     };

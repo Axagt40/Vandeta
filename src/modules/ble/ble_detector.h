@@ -28,8 +28,11 @@ void bleDetectorRun();
  * the table should show.
  *
  * Rows: Everything, Trackers & tags, Phones & audio, Apple, Drones, Beacons,
- * and Back. The classes all drive the same scan engine (the class only filters
- * rows), so switching never restarts the radio.
+ * Card skimmers, and Back. The classes all drive the same scan engine (the
+ * class only filters rows), so switching never restarts the radio. Card
+ * skimmers match the factory names of the serial-bridge modules skimming kits
+ * use (HC-05/HC-06, HM-10, CC41-A, BT05, AT-09, JDY); it is a heuristic, so the
+ * page marks the row 'K' and says "skimmer?" rather than claiming a find.
  */
 void vandetaRadarMenu();
 

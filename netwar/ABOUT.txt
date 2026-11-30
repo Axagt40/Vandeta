@@ -1,0 +1,4 @@
+USE
+
+Use Netwar only on a network you own or have written permission to test.
+It is loud by design and it is not a Wi-Fi password tool.

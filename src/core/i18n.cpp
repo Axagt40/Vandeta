@@ -602,6 +602,19 @@ static const Tr TR[] = {
     {"Brightness: ", "Brillo: ", "Luminosite: ", "Helligkeit: ", "Brilho: "},
     {"[BAT]", "[BAT]", "[BAT]", "[AKKU]", "[BAT]"},
     {"Charge: ", "Carga: ", "Charge: ", "Ladung: ", "Carga: "},
+ // --- update firmware page ---------------------------------------------
+    {"Latest version installed: ", "Ultima version instalada: ", "Derniere version installee: ", "Neueste Version installiert: ", "Ultima versao instalada: "},
+    {"Installing ", "Instalando ", "Installation ", "Installiere ", "Instalando "},
+    {"Download interrupted - retrying", "Descarga interrumpida - reintentando", "Telechargement interrompu - nouvel essai", "Download unterbrochen - neuer Versuch", "Download interrompido - tentando de novo"},
+    {"Download failed - try again", "Descarga fallida - intenta de nuevo", "Echec du telechargement - reessayer", "Download fehlgeschlagen - erneut versuchen", "Falha no download - tente de novo"},
+    {"Resuming at ", "Reanudando en ", "Reprise a ", "Setze fort bei ", "Retomando em "},
+    {"Update interrupted - retrying", "Actualizacion interrumpida - reintentando", "Mise a jour interrompue - nouvel essai", "Update unterbrochen - neuer Versuch", "Atualizacao interrompida - tentando de novo"},
+    {"Update failed - nothing changed", "Actualizacion fallida - nada cambio", "Echec de la mise a jour - rien n'a change", "Update fehlgeschlagen - nichts geaendert", "Atualizacao falhou - nada mudou"},
+    {"No WiFi connection", "Sin conexion WiFi", "Pas de connexion WiFi", "Keine WiFi-Verbindung", "Sem conexao WiFi"},
+    {"Extracting SD files...", "Extrayendo archivos SD...", "Extraction des fichiers SD...", "SD-Dateien entpacken...", "Extraindo arquivos SD..."},
+    {"Saved ", "Guardado ", "Enregistre ", "Gespeichert ", "Salvo "},
+    {"Update firmware", "Actualizar firmware", "Mettre a jour le firmware", "Firmware aktualisieren", "Atualizar firmware"},
+    {"Not enough RAM to update", "RAM insuficiente para actualizar", "RAM insuffisante pour mettre a jour", "Zu wenig RAM zum Update", "RAM insuficiente para atualizar"},
 };
 
 static const size_t TR_COUNT = sizeof(TR) / sizeof(TR[0]);
@@ -977,6 +990,18 @@ static const PackRow TH_PACK[] = {
     {"Brightness: ", "Khwam sang: "},
     {"[BAT]", "[BAT]"},
     {"Charge: ", "Kan chot: "},
+    {"Latest version installed: ", "Tit tang latesut leo"},
+    {"Installing ", "Kamlang tit tang "},
+    {"Download interrupted - retrying", "Lot mai sampret - kamlang long mai"},
+    {"Download failed - try again", "Lot mai mai dai - long ik"},
+    {"Resuming at ", "To mai thi "},
+    {"Update interrupted - retrying", "Ap det khat - kamlang long mai"},
+    {"Update failed - nothing changed", "Ap det mai dai - mai mi karn plian"},
+    {"No WiFi connection", "Mai mi karn chuam WiFi"},
+    {"Extracting SD files...", "Kamlang kae file SD..."},
+    {"Saved ", "Bantuk "},
+    {"Update firmware", "Ap det firmware"},
+    {"Not enough RAM to update", "RAM mai pho samrap ap det"},
 };
 
 // Italiano.
@@ -1490,6 +1515,18 @@ static const PackRow IT_PACK[] = {
     {"Brightness: ", "Luminosita: "},
     {"[BAT]", "[BAT]"},
     {"Charge: ", "Carica: "},
+    {"Latest version installed: ", "Ultima versione installata: "},
+    {"Installing ", "Installazione "},
+    {"Download interrupted - retrying", "Download interrotto - nuovo tentativo"},
+    {"Download failed - try again", "Download fallito - riprova"},
+    {"Resuming at ", "Ripresa a "},
+    {"Update interrupted - retrying", "Aggiornamento interrotto - nuovo tentativo"},
+    {"Update failed - nothing changed", "Aggiornamento fallito - nulla cambiato"},
+    {"No WiFi connection", "Nessuna connessione WiFi"},
+    {"Extracting SD files...", "Estrazione file SD..."},
+    {"Saved ", "Salvato "},
+    {"Update firmware", "Aggiorna firmware"},
+    {"Not enough RAM to update", "RAM insufficiente per aggiornare"},
 };
 
 // Bahasa Indonesia.
@@ -2008,6 +2045,18 @@ static const PackRow ID_PACK[] = {
     {"Brightness: ", "Kecerahan: "},
     {"[BAT]", "[BAT]"},
     {"Charge: ", "Daya: "},
+    {"Latest version installed: ", "Versi terbaru terpasang: "},
+    {"Installing ", "Memasang "},
+    {"Download interrupted - retrying", "Unduhan terputus - mencoba lagi"},
+    {"Download failed - try again", "Unduhan gagal - coba lagi"},
+    {"Resuming at ", "Melanjutkan di "},
+    {"Update interrupted - retrying", "Pembaruan terputus - mencoba lagi"},
+    {"Update failed - nothing changed", "Pembaruan gagal - tidak ada yang berubah"},
+    {"No WiFi connection", "Tidak ada koneksi WiFi"},
+    {"Extracting SD files...", "Mengekstrak file SD..."},
+    {"Saved ", "Tersimpan "},
+    {"Update firmware", "Perbarui firmware"},
+    {"Not enough RAM to update", "RAM tidak cukup untuk memperbarui"},
 };
 
 // Turkce (ASCII-folded: no c/g/i dots).
@@ -2529,6 +2578,18 @@ static const PackRow TR_PACK[] = {
     {"Brightness: ", "Parlaklik: "},
     {"[BAT]", "[BAT]"},
     {"Charge: ", "Sarj: "},
+    {"Latest version installed: ", "En son surum kurulu: "},
+    {"Installing ", "Kuruluyor "},
+    {"Download interrupted - retrying", "Indirme kesildi - yeniden deneniyor"},
+    {"Download failed - try again", "Indirme basarisiz - tekrar dene"},
+    {"Resuming at ", "Devam ediliyor: "},
+    {"Update interrupted - retrying", "Guncelleme kesildi - yeniden deneniyor"},
+    {"Update failed - nothing changed", "Guncelleme basarisiz - hicbir sey degismedi"},
+    {"No WiFi connection", "WiFi baglantisi yok"},
+    {"Extracting SD files...", "SD dosyalari cikariliyor..."},
+    {"Saved ", "Kaydedildi "},
+    {"Update firmware", "Firmware guncelle"},
+    {"Not enough RAM to update", "Guncelleme icin RAM yetersiz"},
 };
 
 // Nederlands.
@@ -3038,6 +3099,18 @@ static const PackRow NL_PACK[] = {
     {"Brightness: ", "Helderheid: "},
     {"[BAT]", "[BAT]"},
     {"Charge: ", "Lading: "},
+    {"Latest version installed: ", "Nieuwste versie geinstalleerd: "},
+    {"Installing ", "Installeren "},
+    {"Download interrupted - retrying", "Download onderbroken - opnieuw"},
+    {"Download failed - try again", "Download mislukt - probeer opnieuw"},
+    {"Resuming at ", "Hervatten bij "},
+    {"Update interrupted - retrying", "Update onderbroken - opnieuw"},
+    {"Update failed - nothing changed", "Update mislukt - niets gewijzigd"},
+    {"No WiFi connection", "Geen WiFi-verbinding"},
+    {"Extracting SD files...", "SD-bestanden uitpakken..."},
+    {"Saved ", "Opgeslagen "},
+    {"Update firmware", "Firmware bijwerken"},
+    {"Not enough RAM to update", "Onvoldoende RAM voor update"},
 };
 // END GENERATED PACKS
 

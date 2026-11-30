@@ -58,7 +58,10 @@ uint32_t webuiCallback(cmd *c) {
     Argument arg = cmd.getArgument("noAp");
     bool noAp = arg.isSet();
 
-    serialDevice->println(String("Starting Web UI ") + !noAp ? "AP" : "STA");
+    // Parentheses matter: the old expression concatenated `!noAp` into the
+    // string and then tested the (always non-empty) String, so every start
+    // printed "AP" even in station mode.
+    serialDevice->println(String("Starting Web UI ") + (noAp ? "STA" : "AP"));
     serialDevice->println("Press ESC to quit");
     startWebUi(!noAp); // MEMO: will quit when check(EscPress)
 

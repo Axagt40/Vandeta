@@ -1,0 +1,75 @@
+NETWAR - how it works (v3.2.5)
+
+WHAT
+One Python file (netwar.py, stdlib only). Finds devices on the local IPv4
+subnet, cuts them off at the ARP layer, and restores them on stop. Root
+(AF_PACKET, ip_forward) is needed to cut; without root it runs as a sensor
+that only scans and reports.
+
+LOBBY
+READY starts a daemon that joins a lobby over UDP 5599: heartbeats every 2 s
+carry id, ip/mac, state, target count, version, the full roster and ended
+sessions. A second READY attaches to the running daemon. START/STOP are
+broadcast commands with a session token; a token is adopted at most once, ever,
+so a missed STOP cannot restart a phone. Peers are never cut. A newer peer
+engine is fetched over TCP 5600 and the daemon re-execs into the lobby.
+
+TARGETS AND SPLIT
+A sweep every 20 s uses broadcast ARP plus the kernel neighbour table; peers
+also share their fresh host list over TCP 5601. Targets are sorted by IP, and
+phone i of N owns positions i, i+N, i+2N... so small networks still split
+evenly. A target missed by one sweep is kept for 90 s, not released.
+
+CUT
+For each owned target, roughly every 0.3 s: a forged ARP reply to the victim
+("gateway is at my MAC"), a forged reply to the gateway ("host is at my MAC"),
+and a forged ARP request with the same gateway claim (an Android cache that is
+still REACHABLE ignores an unsolicited reply, the request makes it stick).
+ARP requests seen for the gateway are answered immediately. ip_forward=0 drops
+what still reaches us; IPv6 router advertisements with lifetime 0 remove the
+v6 default route. There is no forwarding or NAT.
+
+RESTORE
+STOP/quit re-announces the real gateway and victim MACs (in the ARP payload,
+from our own L2 source) in several rounds, including requests both ways, then
+writes the original ip_forward back. Hosts recover within seconds.
+
+AROUND THE ATTACK
+Random lobby MAC per run; quiet mode drops other apps' traffic while keeping
+DHCP, ICMP and 5599/5600-5601 open; background app sweep; wakelock; volume
+keys start/stop; live full-screen view with a cmd> prompt; netwarctl from a
+second terminal; T-Embed dashboard/AP or `dashboard --local`.
+
+ARP STAGE (arp.py, host side)
+One segment that isolates clients: every claim is Ethernet broadcast, because
+the AP drops unicast between clients. Per cycle: per host a broadcast op=2
+claim, the op=1 twin 20 ms later, then one batched unicast to the gateway.
+Site constants live in netwar.toml (iface, gateway_ip, gateway_mac, subnet,
+exclude, interval_ms, timeout_s, my_ip, my_mac) and every field is overridable
+on the command line. --dry-run builds the set and writes a pcap without
+transmitting; --fake-link runs the timing and rollback into a pcap; --engage
+writes a permanent gateway neighbour entry, turns power save off and runs a
+10 s trial that reports DAI. The host table is a recon capture or an arp-scan
+of the subnet, with gateway/self/excluded rows dropped and a refusal below 20
+hosts; entry i goes to worker i mod N, offsets and spacing keep the workers
+apart, and the cycle is capped at 120 fps. Rollback on timeout/SIGINT/
+exception/lease loss re-announces the real gateway twice, then restores power
+save and the neighbour entry. 16 tests in netwar/tests/test_arp.py, including
+a byte-exact dry-run golden file.
+
+2.4 GHZ STAGE (board)
+netwar deauth on|off|status broadcasts reason-7 deauths from the two recorded
+BSSIDs (ch7 fa:92:bf:6d:b8:40, ch9 fa:92:bf:6d:b5:e2) at 12 pps each through
+the existing deauther frame builder. Best effort: PMF on a WPA2/WPA3
+transition SSID can drop them, and it never gates the ARP stage.
+
+LIMITS
+Local IPv4 subnet only. Blocks traffic through the gateway, not device-to-
+device. Static ARP, dynamic ARP inspection or AP client isolation can defeat
+it. All devices must be on the same Wi-Fi.
+
+PATHS AND PORTS
+Engine: /data/data/com.termux/files/usr/bin/netwar.py
+Runtime: /data/local/tmp/netcutd.pid, .sock, .log, netcut.agents
+Config: ~/.netcut.conf
+Ports: UDP 5599 (lobby), TCP 5600 (engine update), TCP 5601 (host lists)

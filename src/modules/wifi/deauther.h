@@ -45,4 +45,10 @@ void clientSnifferCallback(void *buf, wifi_promiscuous_pkt_type_t type);
 // Channel detection - shared with wifi_atks
 int getAPChannel(const uint8_t *target_bssid, bool *found = nullptr);
 
+// Broadcast a deauth burst from one BSSID on one channel. This is the same
+// frame builder the deauth pages use (buildOptimizedDeauthFrame) and the same
+// TX primitive (wifiRawTx); netwar's 2.4 GHz stage calls it instead of keeping
+// a second frame builder. Returns the number of frames the radio accepted.
+int deauthBroadcastBurst(const uint8_t *bssid, uint8_t channel, uint8_t reason, int frames);
+
 #endif

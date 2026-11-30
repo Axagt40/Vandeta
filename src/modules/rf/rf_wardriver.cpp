@@ -407,7 +407,12 @@ const char *rfWardriverModeName(uint8_t mode) {
 }
 
 static uint32_t wrDwellMs(bool fast) {
-    return (uint32_t)tuneGetByName(fast ? "ward.hop_ms_fast" : "ward.hop_ms_slow", nullptr);
+    if (fast) return (uint32_t)tuneGetByName("ward.hop_ms_fast", nullptr);
+    // Hop is Bruce's normal Sub-GHz sweep, not a second fast hop: same dwell
+    // the RF scan uses (`rf.scan_dwell_ms`), walked band by band. The old
+    // fixed 400 ms plus a 50 ms quiet-side probe read as "fast hop with one
+    // slow band" on the bench, which is what the owner reported.
+    return (uint32_t)tuneGetByName("rf.scan_dwell_ms", nullptr);
 }
 
 // PKTSTATUS (0x38) bit 6 is CS ("carrier sense"), high while the receiver sees a
@@ -1403,11 +1408,12 @@ void rfWardriverRun(int maxSeconds) {
             lastSquelchPoll = millis();
         }
 
-        // A burst restarts the dwell in BOTH hop modes, not only in fast hop: a
-        // keyfob press repeats its frame, and a band change in the gap between
-        // repeats would record the tail on a frequency it was never sent on (or
-        // miss it altogether).
-        if (burstEnded) {
+        // Fast hop restarts its dwell from the end of a burst (a keyfob press
+        // repeats its frame, and a hop in the gap between repeats would record
+        // the tail on a band it was never sent on). Hop does not: it keeps the
+        // plain sweep cadence of Bruce's RF scan, so the two modes really do
+        // behave differently.
+        if (burstEnded && fastHop) {
             lastHop = millis();
             bandBusy = true;
         }
@@ -1421,7 +1427,11 @@ void rfWardriverRun(int maxSeconds) {
         if (hopping && !wrStream.active) {
             const uint32_t dwell = wrDwellMs(fastHop);
             bool visitDone;
-            if (bandIdx == homeIdx || bandBusy) {
+            if (!fastHop) {
+                // Hop: every band gets the same full dwell, in order - exactly
+                // how Bruce's own Sub-GHz sweep walks its frequency list.
+                visitDone = millis() - lastHop > dwell;
+            } else if (bandIdx == homeIdx || bandBusy) {
                 visitDone = millis() - lastHop > dwell;
             } else {
                 visitDone = millis() - lastHop > WR_QUIET_PROBE_MS && !wrCarrierSense();

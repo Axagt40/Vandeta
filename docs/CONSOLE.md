@@ -72,6 +72,7 @@ modes when asked, so a mistyped command cannot leave the board unusable.
 | Command | What it does |
 |---------|--------------|
 | `moreatk` | Runs the WiFi attacks headlessly, with a deadline. |
+| `netwar on\|off\|status` | Starts or stops the on-board Netwar dashboard; status prints the URL, the lobby size and the `all= / mine= / other=` counts. |
 | `mitm status\|payload\|target\|run\|stop` | The MITM Attack page without the keypad. |
 | `dnsinject status\|payload\|rule\|wildcard\|rules\|clear\|example\|scan\|arp\|arpstop\|start\|stop\|captures` | DNS injection alone. |
 | `htmlint status\|match\|payload\|redirect\|rules\|clear\|example\|scan\|arp\|arpstop\|start\|stop\|captures` | HTML interception without the keypad. |

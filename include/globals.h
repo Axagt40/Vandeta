@@ -268,6 +268,39 @@ static inline int32_t drainRotarySteps() {
 }
 #endif
 
+// A synthetic press (`press`/`nav` on the console, `move`, the WebUI navigator)
+// used to only set the flag. On an encoder board that is not a press at all:
+// check() takes NextPress/PrevPress out of RotaryNetSteps and reports "no press"
+// when nothing is queued, so an injected Next moved nothing while an injected
+// Prev worked - display.cpp reads PrevPress raw before check(). Publish the same
+// one-detent event the wheel publishes (one step plus the wakeup flag), so the
+// menu's drain loop, check() and the apps all see exactly one press, and a real
+// detent and an injected one cannot be told apart or applied twice.
+static inline void queueSyntheticPress(volatile bool &btn) {
+    btn = true;
+#ifdef HAS_ENCODER
+    if (&btn == &NextPress) rotaryAddSteps(-1);
+    else if (&btn == &PrevPress) rotaryAddSteps(1);
+#endif
+}
+
+// The press was never read by the screen it was aimed at: drop the queued step
+// with it, or the next menu would consume the leftover and move by itself.
+// A consumed press has already cleared the flag, so this is a no-op for it.
+static inline void retractSyntheticPress(volatile bool &btn) {
+    if (!btn) return;
+#ifdef HAS_ENCODER
+    portENTER_CRITICAL(&rotaryMux);
+    if (&btn == &NextPress) {
+        if (RotaryNetSteps < 0) RotaryNetSteps += 1;
+    } else if (&btn == &PrevPress) {
+        if (RotaryNetSteps > 0) RotaryNetSteps -= 1;
+    }
+    portEXIT_CRITICAL(&rotaryMux);
+#endif
+    btn = false;
+}
+
 extern TaskHandle_t xHandle;
 extern inline bool check(volatile bool &btn, bool resetButtonStatus = true) {
 

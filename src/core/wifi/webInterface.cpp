@@ -28,6 +28,15 @@ IPAddress AP_GATEWAY(172, 0, 0, 1); // Gateway
 AsyncWebServer *server = nullptr; // initialise webserver
 const char *host = "vandeta";
 String uploadFolder = "";
+
+// Resolved once per server start by serveWebUIFile(): the built-in pages do not
+// change while the server runs, and probing the card for an override on every
+// asset request could block the async task for seconds on a slow SD
+// transaction. While it blocked, the response already in flight stopped and
+// every request behind it timed out (measured: /index.js stuck at 2,662 of
+// 8,600 B, then no HTTP at all until the card answered).
+static FS *webUiOverrideFs = nullptr;
+static bool webUiOverrideResolved = false;
 static bool mdnsRunning = false;
 
 // Generate random token
@@ -42,10 +51,17 @@ String generateToken(int length = 24) {
 **  Function: stopWebUi
 **  Turn off the WebUI
 **********************************************************************/
-void stopWebUi() {
-    tft.setLogging(false);
-    isWebUIActive = false;
-    server->end();
+// Set when a request handler asked for the WebUI to be torn down. The update
+// path calls wifiEnsureRadioMem(), which stops the WebUI when memory is tight -
+// and it can be reached from /cm (`upd`), i.e. from a handler running ON the
+// server's own task. Freeing the server there is a use-after-free against the
+// request that is still unwinding: the crash seen when an update was started
+// from the web page. The destroy is deferred to startWebUi() (UI task) instead.
+static volatile bool webUiDestroyPending = false;
+static TaskHandle_t webUiHttpTask = nullptr;
+
+static void destroyWebUi() {
+    if (!server) return;
     server->~AsyncWebServer();
     free(server);
     server = nullptr;
@@ -53,6 +69,22 @@ void stopWebUi() {
         MDNS.end();
         mdnsRunning = false;
     }
+}
+
+void stopWebUi() {
+    if (!server) {
+        isWebUIActive = false;
+        return;
+    }
+    tft.setLogging(false);
+    isWebUIActive = false;
+    server->end();
+    if (webUiHttpTask != nullptr && xTaskGetCurrentTaskHandle() == webUiHttpTask) {
+        webUiDestroyPending = true;
+        Serial.println("[WEBUI] stop requested from a request handler - deferred");
+        return;
+    }
+    destroyWebUi();
 }
 
 /**********************************************************************
@@ -127,6 +159,14 @@ String humanReadableSize(uint64_t bytes) {
 **********************************************************************/
 String listFiles(FS &fs, const String &folder) {
     // log_i("Listfiles Start");
+    // A folder with thousands of entries (the card root of a full SD) used to
+    // return all of them: one open() per file for its size plus a 1 ms delay
+    // each, on the async task that also serves /getscreen and /index.js. In that
+    // case the listing took minutes and every other request timed out meanwhile -
+    // the "webui is very slow" report. The cap keeps the page responsive; the
+    // tail of a very large folder is simply not listed.
+    const int kMaxEntries = 300;
+    int listed = 0;
     String returnText = "pa:" + folder + ":0\n";
     // Serial.println("Listing files stored on SD");
 
@@ -157,7 +197,10 @@ String listFiles(FS &fs, const String &folder) {
                 }
             }
         } else break;
-        delay(1);
+        if (++listed >= kMaxEntries) {
+            Serial.printf("[WEBUI] listfiles: %s truncated at %d entries\n", folder.c_str(), kMaxEntries);
+            break;
+        }
     }
     root.close();
     // log_i("ListFiles End");
@@ -170,6 +213,9 @@ String listFiles(FS &fs, const String &folder) {
 ** httpapitoken OR is authenticated by username and password
 **********************************************************************/
 bool checkUserWebAuth(AsyncWebServerRequest *request, bool onFailureReturnLoginPage = false) {
+    // Remember which task serves HTTP: stopWebUi() must not free the server from
+    // inside one of its own handlers (see webUiDestroyPending).
+    webUiHttpTask = xTaskGetCurrentTaskHandle();
     if (request->hasHeader("Cookie")) {
         const AsyncWebHeader *cookie = request->getHeader("Cookie");
         String c = cookie->value();
@@ -233,12 +279,19 @@ void handleUpload(
             String fullPath = uploadFolder + "/" + relativePath;
             String dirPath = fullPath.substring(0, fullPath.lastIndexOf("/"));
             if (dirPath.length() > 0) { createDirRecursive(dirPath, _webFS); }
-        RETRY:
-            request->_tempFile = _webFS.open(uploadFolder + "/" + filename, "w");
-            if (!request->_tempFile) {
-                // Serial.println("Failed to open file for writing: " + uploadFolder + "/" + filename);
-                goto RETRY;
+            // Bounded: this used to loop on `goto RETRY` forever when the
+            // filesystem refused the open (full or write-protected card), which
+            // blocks the only web task and ends in a watchdog reboot.
+            for (int tries = 0; tries < 3 && !request->_tempFile; tries++) {
+                request->_tempFile = _webFS.open(uploadFolder + "/" + filename, "w");
+                if (!request->_tempFile) {
+                    Serial.printf(
+                        "[WEBUI] upload: cannot open %s/%s\n", uploadFolder.c_str(), filename.c_str()
+                    );
+                    delay(20);
+                }
             }
+            if (!request->_tempFile) return;
         }
 
         if (len) {
@@ -349,11 +402,26 @@ void serveWebUIFile(
 ) {
     AsyncWebServerResponse *response = nullptr;
     FS *fs = NULL;
-    if (setupSdCard()) {
-        if (SD.exists("/BruceWebUI/" + filename)) fs = &SD;
-    } else if (LittleFS.exists("/BruceWebUI/" + filename)) {
-        fs = &LittleFS;
+    if (!webUiOverrideResolved) {
+        webUiOverrideResolved = true;
+        // Vandeta: looking for /BruceWebUI must not leave the card mounted.
+        // A mount costs ~16 KB of DMA-capable internal DRAM (measured: dma
+        // free 12,788 -> 1,903, largest block -> 788) and that is exactly the
+        // memory the Wi-Fi driver needs for a TX buffer: with it spent, the
+        // 8,600 B asset's response could not transmit (tcp_output ERR_MEM) and
+        // the socket parked until the host hung up.  Probe only a card that is
+        // already mounted, and hand the memory straight back if we mounted it
+        // ourselves for nothing.
+        bool mountedHere = false;
+        if (!sdcardMounted) { mountedHere = setupSdCard(); }
+        if (sdcardMounted && SD.exists("/BruceWebUI")) {
+            webUiOverrideFs = &SD;
+        } else if (LittleFS.exists("/BruceWebUI")) {
+            webUiOverrideFs = &LittleFS;
+        }
+        if (mountedHere && !webUiOverrideFs) { closeSdCard(); }
     }
+    if (webUiOverrideFs && webUiOverrideFs->exists("/BruceWebUI/" + filename)) fs = webUiOverrideFs;
     if (fs) {
         response = request->beginResponse(*fs, "/BruceWebUI/" + filename, contentType);
     } else {
@@ -387,6 +455,23 @@ void serveWebUIFile(
 static bool startMdnsResponder() {
     RAM_LOG("before MDNS");
 
+    // mDNS costs ~5.5 KB of internal DRAM on this board (measured: 22.4 KB
+    // free -> 16.9 KB). The WebUI's sockets come from that same pool, and at
+    // 16.9 KB the Wi-Fi link itself stops answering - ping 2/2 before
+    // `webui -noAp`, 0/2 right after it started, before a single HTTP request.
+    // The page is reachable by IP, so mDNS is the optional half; skip it when
+    // starting it would leave the radio without headroom.
+    const size_t internalFree = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    const size_t internalLargest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    if (internalFree < 24 * 1024 || internalLargest < 12 * 1024) {
+        Serial.printf(
+            "[WEBUI] mDNS skipped: internal free %u, largest %u\n",
+            (unsigned)internalFree,
+            (unsigned)internalLargest
+        );
+        return false;
+    }
+
     if (!MDNS.begin(host)) {
         RAM_LOG("MDNS failed");
         Serial.printf("Error setting up MDNS responder!\n");
@@ -418,13 +503,14 @@ static void webNavTaskFunc(void *) {
         if (!key) continue;
         AnyKeyPress = true;
         SerialCmdPress = true;
-        *key = true;
+        queueSyntheticPress(*key);
         unsigned long start = millis();
         while (millis() - start < req.holdMs) {
             if (!*key) break; // the UI consumed the press, release it now
             vTaskDelay(pdMS_TO_TICKS(5));
         }
-        *key = false;
+        // If the screen never read it, drop the rotary step queued with it too.
+        retractSyntheticPress(*key);
     }
 }
 
@@ -439,6 +525,8 @@ static void startWebNavTask() {
 **  configure web server
 **********************************************************************/
 void configureWebServer() {
+    webUiOverrideFs = nullptr;
+    webUiOverrideResolved = false;
     startWebNavTask();
     mdnsRunning = startMdnsResponder();
     DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
@@ -506,7 +594,7 @@ void configureWebServer() {
     // System Info
     server->on("/systeminfo", HTTP_GET, [](AsyncWebServerRequest *request) {
         if (checkUserWebAuth(request)) {
-            char response_body[300];
+            char response_body[460];
             uint64_t LittleFSTotalBytes = LittleFS.totalBytes();
             uint64_t LittleFSUsedBytes = LittleFS.usedBytes();
             uint64_t SDTotalBytes = SD.totalBytes();
@@ -515,7 +603,8 @@ void configureWebServer() {
                 response_body,
                 sizeof(response_body),
                 "{\"%s\":\"%s\",\"SD\":{\"%s\":\"%s\",\"%s\":\"%s\",\"%s\":\"%s\"},"
-                "\"LittleFS\":{\"%s\":\"%s\",\"%s\":\"%s\",\"%s\":\"%s\"}}",
+                "\"LittleFS\":{\"%s\":\"%s\",\"%s\":\"%s\",\"%s\":\"%s\"},"
+                "\"heap\":{\"internal\":\"%u\",\"largest\":\"%u\",\"psram\":\"%u\"}}",
                 "BRUCE_VERSION",
                 vndVersion(),
                 "free",
@@ -529,7 +618,10 @@ void configureWebServer() {
                 "used",
                 humanReadableSize(LittleFSUsedBytes).c_str(),
                 "total",
-                humanReadableSize(LittleFSTotalBytes).c_str()
+                humanReadableSize(LittleFSTotalBytes).c_str(),
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM)
             );
             request->send(200, "application/json", response_body);
         }
@@ -823,6 +915,17 @@ void startWebUi(bool mode_ap) {
         keepWifiConnected = true;
     }
 
+    // Finish a teardown that was deferred because it was asked for from inside a
+    // request handler (see stopWebUi). This runs on the UI task, so it is safe.
+    if (webUiDestroyPending) {
+        webUiDestroyPending = false;
+        if (server) destroyWebUi();
+        else if (mdnsRunning) {
+            MDNS.end();
+            mdnsRunning = false;
+        }
+    }
+
     // configure web server
 
     if (!server) {
@@ -838,12 +941,16 @@ void startWebUi(bool mode_ap) {
         configureWebServer();
 
         isWebUIActive = true;
+
     }
     tft.setLogging();
     drawWebUiScreen(mode_ap);
 #ifdef HAS_SCREEN // Headless always run in the background!
     while (!check(EscPress)) {
-        // nothing here, just to hold the screen until the server is on.
+        // Serve what the browser posts to /cm. When `webui` is typed on the
+        // console this loop runs on the serial command task, so without this
+        // the queue never drains and every Navigator press fails with 400.
+        drainSerialCmdQueue();
         vTaskDelay(pdMS_TO_TICKS(70));
     }
 

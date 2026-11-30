@@ -186,6 +186,13 @@ static bool flRemoteMode = false;
 // rendered from the live menu state (title + rows + selection) at 128x64 1bpp,
 // the format the app decodes, and sent only when that state changes.
 static volatile bool flStreaming = false;
+// A frame is dozens of notifies at a small MTU, so the 700 ms screen tick can
+// issue the next frame while the previous one is still retrying. Without this
+// guard one ENOMEM turns into a permanent notify storm.
+static volatile bool flFrameSending = false;
+// A client that never subscribes to the frame pipe (iOS) is streamed anyway
+// 1.5 s after connect; Android starts on its own subscribe.
+static uint32_t flStreamDeadlineMs = 0;
 // CCCD state per notify pipe. This NimBLE build has no getSubscribedCount(),
 // and notifying a pipe nobody listens to only produces "failed to send value".
 static volatile bool flFrameWanted = false;
@@ -276,14 +283,21 @@ static void flSend(const std::vector<uint8_t> &main) {
     // bytes, so one notify() would silently truncate it and the app would keep
     // waiting for the rest of the message.
     size_t chunk = flMtu > 3 ? (size_t)(flMtu - 3) : 20;
+    // A small MTU turns one frame into dozens of notifies and NimBLE's ACL pool
+    // is ~12 buffers deep: a 20 ms retry budget is shorter than one connection
+    // interval, so a full pool never drains in time and the frame is abandoned
+    // at 240/1035 (rc=6, BLE_HS_ENOMEM). Scale the budget to the MTU and give
+    // the pool a gap to drain between chunks.
+    uint8_t tries = flMtu < 100 ? 120 : 20;
     for (size_t off = 0; off < frame.size(); off += chunk) {
         size_t n = std::min(chunk, frame.size() - off);
-        if (!bleNotifyRetry(flTx, frame.data() + off, n, 20)) {
+        if (!bleNotifyRetry(flTx, frame.data() + off, n, tries)) {
             // A silent notify failure is indistinguishable from a request the
             // app never made; say it on the console.
             Serial.printf("[FLIPPER] notify failed at %u/%u (mtu=%u)\n", (unsigned)off, (unsigned)frame.size(), (unsigned)flMtu);
             break;
         }
+        if (flMtu < 100) vTaskDelay(pdMS_TO_TICKS(6));
     }
 }
 
@@ -405,6 +419,9 @@ static void flDrawText(int x, int y, const String &text) {
 /// for) that is the same information the user sees.
 static void flSendMenuFrame() {
     if (!flConnected || flTx == nullptr) return;
+    // The previous frame is still draining; leave the hash untouched so this
+    // state is sent on the next tick instead of being marked as already sent.
+    if (flFrameSending) return;
 
     std::vector<Option> &opts = activeMenuOptions();
     memset(flFrame, 0, sizeof(flFrame));
@@ -434,7 +451,9 @@ static void flSendMenuFrame() {
     pbTag(main, 22, 2); // gui_screen_frame
     pbVarint(main, inner.size());
     main.insert(main.end(), inner.begin(), inner.end());
+    flFrameSending = true;
     flSend(main);
+    flFrameSending = false;
 }
 
 static void flScreenTask(void *arg) {
@@ -450,6 +469,11 @@ static void flScreenTask(void *arg) {
             int rc = 0;
             bool sent = NimBLEDevice::startSecurity(flConnHandle, &rc);
             Serial.printf("[FLIPPER] security request sent=%d rc=%d\n", (int)sent, rc);
+        }
+        // Fallback for a client that never subscribes its frame pipe.
+        if (!flStreaming && flConnected && flStreamDeadlineMs &&
+            (int32_t)(millis() - flStreamDeadlineMs) >= 0) {
+            flStreaming = true;
         }
         if (flStreaming && flConnected) flSendMenuFrame();
         vTaskDelay(pdMS_TO_TICKS(700));
@@ -969,11 +993,12 @@ class FlServerCallbacks : public NimBLEServerCallbacks {
         flConnHandle = connInfo.getConnHandle();
         flBonded = connInfo.isBonded();
         flSecAsked = false;
-        // Stream from the first moment the app is on the link. The Android app
-        // subscribes to the frame pipe when its Remote screen opens, but iOS
-        // does not signal the stream at all, so waiting for a subscribe or a
-        // gui_start left the iPhone mirror on the placeholder forever.
-        flStreaming = true;
+        // Do not stream into a pipe nobody subscribed: the board would spin on
+        // "failed to send value, rc=6" for the whole session and its menu would
+        // stop reading keys. Android starts streaming on subscribe; iOS never
+        // subscribes, so it gets the 1.5 s fallback in flScreenTask().
+        flStreaming = false;
+        flStreamDeadlineMs = millis() + 1500;
         // A connected peripheral must not keep advertising: the phone's system
         // stack then tries a second connection to the same address and the
         // extra link is what it reports as a failed connect.
@@ -1009,6 +1034,8 @@ class FlServerCallbacks : public NimBLEServerCallbacks {
         Serial.printf("[FLIPPER] client disconnected, reason=0x%02X\n", (unsigned)reason);
         flConnected = false;
         flStreaming = false;
+        flStreamDeadlineMs = 0;
+        flFrameSending = false;
         flRxBuf.clear();
         flConnHandle = 0xFFFF;
         flBonded = false;

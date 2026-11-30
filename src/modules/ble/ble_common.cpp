@@ -40,10 +40,19 @@ bool bleInit(const char *name) {
     esp_err_t nvs = nvs_flash_init();
     Serial.printf("[BLE] nvs init rc=%d (%s)\n", (int)nvs, esp_err_to_name(nvs));
 
-    if (NimBLEDevice::init(name == nullptr ? "" : name)) return true;
-
-    esp_bt_controller_disable();
-    esp_bt_controller_deinit();
+    // A cold controller refuses the first bring-up transiently - either HCI
+    // MEM_CAPACITY ("519" plus "BLE_INIT: Malloc failed") or
+    // ESP_ERR_INVALID_STATE - while the heap still holds ~17 KB of contiguous
+    // DMA-capable internal DRAM, and the same call succeeds a moment later.
+    // Retry before giving up, releasing the controller between attempts so the
+    // next one starts from a clean state; callers see one failure only when all
+    // attempts are refused.
+    for (int attempt = 0; attempt < 3; attempt++) {
+        if (NimBLEDevice::init(name == nullptr ? "" : name)) return true;
+        esp_bt_controller_disable();
+        esp_bt_controller_deinit();
+        vTaskDelay(pdMS_TO_TICKS(120));
+    }
 
     Serial.printf(
         "[BLE] init failed; controller released, internal free=%u dma free=%u\n",

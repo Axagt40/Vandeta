@@ -9,6 +9,22 @@ digest stay on the release page.
 The 1.5-pre build `nogit-20261127-221849` (5,334,240 B) is now the official
 1.5 release, with its app image for the on-device updater.
 
+**2026-11-30 update** - `vandeta.bin` 5,350,864 B, sha256
+`43f647f46ca61750632d50357b4c144f6430a673a4279101bacf0596b8062839`; app image
+5,285,328 B, sha256
+`829c71ca05ee17cdddd97054166c99cc21a2796beae5d29d6daa18d6a27bafa5`; build
+`nogit-20261130-213117`. The release page's two known problems are closed:
+- **WebUI** - the asset stall is gone after rebuilding `liblwip.a` with
+  `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`; ten back-to-back asset rounds and a
+  real phone session (login, dashboard, live navigator at 2 s, working
+  Serial Command / pad) pass. The page now POSTs urlencoded, and a WebUI started
+  from the serial console no longer blocks its command queue.
+- **Flipper Link** - the app session answers (storage/property RPCs), the device
+  card reads the card and version, and Remote Control mirrors the screen with a
+  working D-pad.
+- Still open and stated on the page: HTTPS MITM bodies above ~480 B and the
+  per-session DRAM drift, IPv6 DNS, and headless BLE spam.
+
 ## vandeta-1.5-pre - 2026-11-17 (pre-release)
 
 Assets: `vandeta.bin`, `vandeta.bin.sha256`

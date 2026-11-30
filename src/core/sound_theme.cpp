@@ -63,15 +63,28 @@ static const AudioCueNote CLASSIC_CUES[CUE_COUNT][4] = {
     /* READ       */ {{5000, 50, 0, 100}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}},
 };
 
-static const UBaseType_t QUEUE_DEPTH = 4; // a queue of one would drop every tick
-// 6 KB: the cue task sits inside ESP8266Audio's generator loop, and the measured
+// 8 KB: the cue task sits inside ESP8266Audio's generator loop, and the measured
 // high-water mark on the board was already 2.6 KB of 4 KB - too close to the
 // edge to leave alone.
 static const uint32_t TASK_STACK = 8192;
-static const UBaseType_t TASK_PRIORITY = 1;
-static const BaseType_t TASK_CORE = 0; // keep off the core that draws the UI
+// The cue must feed I2S every millisecond, and the Wi-Fi driver on core 0 runs
+// at priority 23: a burst there held the old core-0/priority-1 cue task off the
+// CPU long enough for its 26 ms DMA ring to run dry (measured: the 360 ms ERROR
+// cue took 404 ms and the 420 ms SUSPECT cue 517 ms with Wi-Fi up - audible
+// gaps). Core 1 carries the UI loop (priority 1), so priority 2 keeps the cue
+// fed and still yields the core between the generator's 1 ms sleeps.
+static const UBaseType_t TASK_PRIORITY = 2;
+static const BaseType_t TASK_CORE = 1;
 
-static QueueHandle_t cueQueue = nullptr;
+// A cue owns its task for the cue's length and gives it back afterwards. The
+// task used to live for the whole boot: its stack, TCB and queue measured
+// 9,412 B of internal DRAM on the board (78,767 free before the first cue,
+// 69,355 after it, flat afterwards), and that permanent 9 KB is what left the
+// updater with ~19 KB of internal DRAM once Wi-Fi was up. Every update after a
+// menu had beeped once then failed on RAM - the same shortage that makes the
+// cues themselves skip when the DMA block runs out.
+static volatile bool cueInFlight = false;
+static portMUX_TYPE cueFlagMux = portMUX_INITIALIZER_UNLOCKED;
 static portMUX_TYPE suppressMux = portMUX_INITIALIZER_UNLOCKED;
 static uint8_t suppressDepth = 0;
 // When the outermost push happened. Every push/pop pair in the tree is balanced,
@@ -143,13 +156,9 @@ static bool cueAllowed() {
     return true;
 }
 
-static void soundTask(void *) {
-    for (;;) {
-        uint8_t cue = 0;
-        if (xQueueReceive(cueQueue, &cue, portMAX_DELAY) != pdTRUE) continue;
-        if (cue >= CUE_COUNT) continue;
-        if (!cueAllowed()) continue;
-
+static void soundTask(void *arg) {
+    const uint8_t cue = (uint8_t)(uintptr_t)arg;
+    if (cue < CUE_COUNT && cueAllowed()) {
         const AudioCueNote *notes;
         switch (bruceConfig.soundTheme) {
             case SOUND_THEME_CLASSIC: notes = CLASSIC_CUES[cue]; break;
@@ -159,17 +168,16 @@ static void soundTask(void *) {
 
         int count = 0;
         while (count < 4 && notes[count].freq != 0) count++;
-        if (count == 0) continue;
 
 #if defined(HAS_NS4168_SPKR)
         // One waveform for the whole cue: one I2S start and one drain, so a
         // 50 ms note is 50 ms and the next note starts on time. Blocks for the
         // cue's length, which is why it runs on this task and not in a caller.
-        playCueSequence(notes, count, volumeCurve(bruceConfig.soundVolume));
+        if (count > 0) playCueSequence(notes, count, volumeCurve(bruceConfig.soundVolume));
 #elif defined(BUZZ_PIN)
         for (int i = 0; i < count; i++) {
             if (!cueAllowed()) break; // muted or a radio started mid-cue
- // tone(BUZZ_PIN,...) has no gain, so the level is ignored on these
+            // tone(BUZZ_PIN,...) has no gain, so the level is ignored on these
             // boards. Do not fake one by shortening the note.
             tone(BUZZ_PIN, notes[i].freq, notes[i].ms);
             vTaskDelay(pdMS_TO_TICKS(notes[i].ms));
@@ -180,6 +188,13 @@ static void soundTask(void *) {
         (void)count;
 #endif
     }
+
+    // Hand the stack back with the task itself: it is only borrowed for the
+    // length of one cue, and the update path needs it once Wi-Fi is up.
+    portENTER_CRITICAL(&cueFlagMux);
+    cueInFlight = false;
+    portEXIT_CRITICAL(&cueFlagMux);
+    vTaskDelete(nullptr);
 }
 
 void soundPlay(SoundCue cue) {
@@ -187,17 +202,23 @@ void soundPlay(SoundCue cue) {
     if (!bruceConfig.soundEnabled || bruceConfig.soundTheme == SOUND_THEME_OFF) return;
     if (soundIsSuppressed()) return;
 
-    if (cueQueue == nullptr) {
-        cueQueue = xQueueCreate(QUEUE_DEPTH, sizeof(uint8_t));
-        if (cueQueue == nullptr) return; // no cue is better than a crash
-        if (xTaskCreate(soundTask, "soundCue", TASK_STACK, nullptr, TASK_PRIORITY, nullptr) != pdPASS) {
-            vQueueDelete(cueQueue);
-            cueQueue = nullptr;
-            return;
-        }
+    // One cue at a time, on a task that exists only while the cue plays. A cue
+    // that arrives while one is playing is dropped: late feedback is worse than
+    // none, and a fast scroll only needs some of the ticks to be heard.
+    portENTER_CRITICAL(&cueFlagMux);
+    if (cueInFlight) {
+        portEXIT_CRITICAL(&cueFlagMux);
+        return;
     }
+    cueInFlight = true;
+    portEXIT_CRITICAL(&cueFlagMux);
 
-    // Never wait for room: feedback that arrives late is worse than no feedback.
-    uint8_t value = cue;
-    xQueueSend(cueQueue, &value, 0);
+    if (xTaskCreatePinnedToCore(
+            soundTask, "soundCue", TASK_STACK, (void *)(uintptr_t)cue, TASK_PRIORITY, nullptr, TASK_CORE
+        ) != pdPASS) {
+        // No cue is better than a stuck flag: clear it so the next one may try.
+        portENTER_CRITICAL(&cueFlagMux);
+        cueInFlight = false;
+        portEXIT_CRITICAL(&cueFlagMux);
+    }
 }

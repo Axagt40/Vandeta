@@ -1,0 +1,34 @@
+# T-Embed CC1101, 16 MB: two OTA app slots + 64 KB dev-only patch partition +
+# LittleFS + coredump. This is the layout that lets Config > Backup & Update >
+# Update firmware INSTALL, not just download.
+#
+# Sizes: the app image is ~5.0 MB (5,092,224 B on 2026-11-26) and an OTA slot has
+# to hold a whole app twice - the running one and the one being written - so
+# 0x580000 per slot leaves 675 KB of headroom.
+#
+# otadata sits at 0xE000 on purpose, INSIDE the span a merged image covers
+# (0x0 .. app end). A web flash at 0x0 therefore blanks it, the bootloader falls
+# back to app0 - which is where that image writes the app - and a later update
+# lands in app1. Moving otadata past the app would leave a stale pointer to app1
+# after a web flash, i.e. the freshly flashed image would not run.
+#
+# That is also why nvs is 0x5000 and not the old 0x6000: nvs has to end where
+# otadata starts. flash_keep_config.sh backs up exactly this range, so it was
+# updated with the table. A few keys (Wi-Fi profile) live in the first pages, so
+# the existing contents stay readable.
+#
+# spiffs moved from 0x510000 to 0xB20000 and shrank from 0xAE0000 to 0x4D0000,
+# because 0x510000 is exactly where the second app slot has to begin, and the
+# LittleFS measured 16 KB USED at runtime. The new partition has no superblock,
+# so begin_storage() formats it once on the first boot: settings return to
+# defaults, NVS (Wi-Fi) does not.
+#
+# vndpatch is found by label (data, subtype 0x40), never by offset.
+# Name,     Type, SubType,   Offset,   Size,     Flags
+nvs,        data, nvs,       0x9000,   0x5000,
+otadata,    data, ota,       0xE000,   0x2000,
+app0,       app,  ota_0,     0x10000,  0x580000,
+app1,       app,  ota_1,     0x590000, 0x580000,
+vndpatch,   data, 0x40,      0xB10000, 0x10000,
+spiffs,     data, spiffs,    0xB20000, 0x4D0000,
+coredump,   data, coredump,  0xFF0000, 0x10000,

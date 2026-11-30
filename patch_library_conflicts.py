@@ -270,15 +270,34 @@ conflicts = [
         '    _writtenLength += payloadlen;\n'
         '    if (payloadlen) _lastProgress = millis();'
     ),
-    # --- AsyncTCP one-segment cap: TRIED AND REVERTED (row 304) ------------
-    # Capping add() to one MSS so at most one pbuf is parked was measured on
-    # the board: the first page load still truncated at 4,308 of 4,700 B and
-    # every later request plus ping failed (no route to host).  It is the same
-    # wedge as rows 270-272 - the driver pool is gone after the first response
-    # - so the cap bought nothing and is deliberately not applied.  The route
-    # that can work is the Wi-Fi core build (CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP
-    # or more static TX buffers), which needs the precompiled Arduino core to
-    # be rebuilt; the project tree cannot change those settings.
+    # --- AsyncTCP: keep one segment in flight (row 305) --------------------
+    # Rows 270-272 measured the stall exactly: the first client->add() of an
+    # 8,600 B response returns 0 while the socket still has 5,744 B of send
+    # space, tcp_output answers ERR_MEM, and the pcb holds `unsent=4/5858B` with
+    # `unacked=0` - five 1,528 B pbufs still live 40 s later, taken out of the
+    # same internal DMA-capable heap the Wi-Fi driver needs for its four static
+    # TX buffers.  Row 304 capped add() to one MSS; that bought nothing because
+    # the loop in write_send_buffs() calls add() again while space() is still
+    # large, so the whole 5,744 B window landed in one pass and all six pbufs
+    # were parked before tcp_output ran.  Gate the window itself: report no
+    # space while a segment is queued, so exactly one 2xMSS stage goes to lwIP
+    # at a time and the driver always has a TX buffer free.  ACKs (and the poll
+    # path) re-enter write_send_buffs(), so the body continues one stage per
+    # round trip instead of parking the queue behind a refused write.
+    (
+        ".pio/libdeps/*/AsyncTCP/src/AsyncTCP.cpp",
+        r'size_t AsyncClient::space\(\) const \{\n  if \(\(_pcb != NULL\) && \(_pcb->state == ESTABLISHED\)\) \{\n    return tcp_sndbuf\(_pcb\);\n  \}\n  return 0;\n\}',
+        'size_t AsyncClient::space() const {\n'
+        '  if ((_pcb != NULL) && (_pcb->state == ESTABLISHED)) {\n'
+        '    // Vandeta: advertise room only when nothing is queued (see patch file).\n'
+        '    if (tcp_sndqueuelen(_pcb) > 0) {\n'
+        '      return 0;\n'
+        '    }\n'
+        '    return tcp_sndbuf(_pcb);\n'
+        '  }\n'
+        '  return 0;\n'
+        '}'
+    ),
     # The 2xMSS staging buffer is the big per-response allocation.  On the
     # T-Embed the WebUI starts with ~22 KB internal free and every 8,600 B asset
     # allocates/frees 2.8 KB there; measured after the mDNS fix, two responses

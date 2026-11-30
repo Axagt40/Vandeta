@@ -100,6 +100,29 @@ void handleSerialCommands(SerialCli &serialCli) {
     if (!cmd_trimmed.startsWith("nav") && !cmd_trimmed.startsWith("option")) { backToMenu(); }
 }
 
+// The console `webui` command runs startWebUi() on this very task, so while its
+// "press Esc" loop is up nothing returns here: the queue the browser posts to
+// (/cm, and every Navigator pad press) stayed full and every request failed
+// with 400. startWebUi's loop calls this each pass so those commands still run.
+void drainSerialCmdQueue() {
+    if (consoleSuspended || !cmdQueue || !rspQueue) return;
+    CmdPacket packet;
+    if (xQueueReceive(cmdQueue, &packet, 0) != pdTRUE) return;
+    String text = String(packet.text);
+    text.trim();
+    // Re-entering startWebUi from inside its own loop would nest the server
+    // screen and the console; that command is meaningless here.
+    if (text.startsWith("webui")) {
+        Serial.println("[CLI] webui is already running; command dropped");
+        return;
+    }
+    Serial.println("COMMAND: " + text);
+    setConsoleContext(true);
+    bool result = serialCli.parse(text);
+    setConsoleContext(false);
+    xQueueSend(rspQueue, &result, 0);
+}
+
 void _serialCmdsTaskLoop(void *pvParameters) {
     Serial.begin(115200);
     while (1) {

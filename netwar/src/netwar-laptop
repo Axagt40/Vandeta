@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Open Netwar from the tui-desktop app list (Super -> Netwar).
+# With sudo the laptop is a full cutter; without it, a sensor.
+set -u
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+if [ "$(id -u)" -eq 0 ]; then
+    exec python3 netwar.py --ready
+fi
+if command -v sudo >/dev/null 2>&1; then
+    # Ask for the password before the full-screen app starts. An inline
+    # `sudo python3` prompt used to leave the tui-desktop window in a state
+    # the live view inherited, so the GUI looked broken until the password
+    # had been typed and the app redrew. Validate first, clear the leftover
+    # prompt, then exec with cached credentials and no prompt at all.
+    if ! sudo -n true 2>/dev/null; then
+        sudo -v || exit 1
+        clear 2>/dev/null || true
+    fi
+    exec sudo -n -E python3 netwar.py --ready
+fi
+exec python3 netwar.py --ready --sensor

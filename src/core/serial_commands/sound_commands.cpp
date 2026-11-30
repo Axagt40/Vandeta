@@ -1,5 +1,6 @@
 #include "sound_commands.h"
 #include "core/sd_functions.h"
+#include "core/sound_theme.h" // `cue`: play a UI cue without walking a menu
 #include "modules/others/audio.h"
 #include <globals.h>
 
@@ -84,10 +85,40 @@ uint32_t ttsCallback(cmd *c) {
     return r;
 }
 
+uint32_t cueCallback(cmd *c) {
+    // The cues were only reachable by walking a menu, so "can this board still
+    // beep" and any cue regression could not be checked from the console.
+    Command cmd(c);
+    Argument arg = cmd.getArgument("index");
+    String value = arg.getValue();
+    value.trim();
+    int index = value.length() ? value.toInt() : 0;
+    if (index < 0 || index >= CUE_COUNT) {
+        serialDevice->println("cue index 0-9: select back tick error recstart recstop tracker remoteid suspect read");
+        return false;
+    }
+    serialDevice->printf(
+        "cue=%d theme=%s volume=%d enabled=%d\n",
+        index,
+        soundThemeName(bruceConfig.soundTheme),
+        bruceConfig.soundVolume,
+        bruceConfig.soundEnabled
+    );
+    soundPlay((SoundCue)index);
+    // The cue plays on its own task; hold the console so the next command does
+    // not talk over it and so a test can assert the line after it. A cue is at
+    // most ~300 ms plus the silent tail.
+    delay(600);
+    return true;
+}
+
 void createSoundCommands(SimpleCLI *cli) {
     Command toneCmd = cli->addCommand("tone,beep", toneCallback);
     toneCmd.addPosArg("frequency", "500UL");
     toneCmd.addPosArg("duration", "500UL");
+
+    Command cueCmd = cli->addCommand("cue", cueCallback);
+    cueCmd.addPosArg("index", "0");
 
 #ifdef HAS_NS4168_SPKR
     Command playCmd = cli->addCommand("play,music_player", playCallback);

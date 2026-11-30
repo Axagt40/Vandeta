@@ -54,7 +54,8 @@ struct BleDetEntry {
     uint32_t firstSeen;
     uint32_t lastSeen;
     bool used;
-    bool apple; // Apple Continuity advert (iPhone/iPad/Watch/AirPods)
+    bool apple;    // Apple Continuity advert (iPhone/iPad/Watch/AirPods)
+    bool skimmer;  // name is one of the serial-bridge modules skimming kits use
 };
 
 // The device table is only live while the detector page is open, so it comes from
@@ -155,6 +156,20 @@ static bool bleDetHasService(const NimBLEAdvertisedDevice *dev, uint16_t uuid16)
         for (uint8_t i = 0; i < count; i++)
             if (dev->getServiceDataUUID(i).equals(want)) return true;
     }
+    return false;
+}
+
+// Credit-card skimmers hang a cheap Bluetooth serial bridge off the card
+// reader; the modules ship with these factory names. This is a name match and
+// nothing more - the same HC-05/HM-10 parts are used by every hobby UART
+// project - so the row and the footer say "possible", never "skimmer found".
+static bool bleDetSkimmerName(const String &name) {
+    static const char *const kNames[] = {
+        "hc-05", "hc-06", "hc-08", "hc05", "hc06", "hm-10", "hm10", "cc41",
+        "bt05",  "bt-05", "at-09", "at09", "jdy",   "skimmer", "skim",
+    };
+    for (const char *n : kNames)
+        if (bleDetNameHas(name, n)) return true;
     return false;
 }
 
@@ -288,6 +303,7 @@ static char bleDetVendorLetter(uint16_t company) {
 // The tag column: a recognised vendor's own letter wins, so a Tile, a SmartTag
 // and a Chipolo stop looking like every other BLE advertiser.
 static char bleDetLetter(const BleDetEntry &e) {
+    if (e.skimmer) return 'K';
     if (e.vendor >= 0 && e.vendor < BLE_DET_VENDOR_COUNT) return bleDetVendors[e.vendor].letter;
     return bleDetVendorLetter(e.company);
 }
@@ -316,6 +332,7 @@ enum BleRadarClass : uint8_t {
     RADAR_APPLE,
     RADAR_DRONES,
     RADAR_BEACONS,
+    RADAR_SKIMMERS,
 };
 
 static BleRadarClass sRadarClass = RADAR_EVERYTHING;
@@ -327,6 +344,7 @@ static const char *bleRadarClassName() {
         case RADAR_APPLE: return "APPLE";
         case RADAR_DRONES: return "DRONES";
         case RADAR_BEACONS: return "BEACONS";
+        case RADAR_SKIMMERS: return "SKIMMERS";
         default: return "EVERYTHING";
     }
 }
@@ -354,6 +372,7 @@ static bool bleRadarMatch(const BleDetEntry &e) {
                     strcmp(bleDetVendors[e.vendor].label, "Drone") == 0) ||
                    bleDetNameHas(name, "drone");
         case RADAR_BEACONS: return e.advType == BLE_DET_ADV_NONCONN;
+        case RADAR_SKIMMERS: return e.skimmer;
         default: return true;
     }
 }
@@ -414,6 +433,7 @@ class BleDetCallbacks : public NimBLEScanCallbacks {
         // Track page (only things that actually are trackers, not every beacon).
         const int vendor = bleDetVendorMatch(dev, name, company, haveMfr, appleType);
         if (name.length() == 0 && vendor >= 0) name = bleDetVendors[vendor].label;
+        const bool skimName = bleDetSkimmerName(name);
 
         // Remote ID: a compliant drone advertises no name - the identity is
         // inside the ODID message pack in its 0xFFFA service data. Only a pack
@@ -473,6 +493,9 @@ class BleDetCallbacks : public NimBLEScanCallbacks {
             e.apple = apple;
         }
         if (vendor >= 0) e.vendor = (int8_t)vendor;
+        // Sticky, like the vendor: a scan response without a name must not
+        // turn a flagged row back into an unknown one.
+        if (skimName) e.skimmer = true;
         // The beacon test is about the device's own advertisement; a scan
         // response has its own PDU type and must not overwrite it.
         if (dev->getAdvType() != BLE_DET_ADV_SCAN_RSP) e.advType = dev->getAdvType();
@@ -583,8 +606,11 @@ static void bleDetDraw(bool full, int count, uint32_t total, uint32_t uptimeMs, 
     const uint32_t now = millis();
 
     int flagged = 0;
-    for (int i = 0; i < vis; i++)
+    int skimmers = 0;
+    for (int i = 0; i < vis; i++) {
         if (bleDetBeaconLike(snap[order[i]], now)) flagged++;
+        if (snap[order[i]].skimmer) skimmers++;
+    }
 
     const int selIdx = bleDetSelValid ? bleDetFindVisible(snap, order, vis, bleDetSelAddr, bleDetSelType) : -1;
     if (bleDetSelValid && selIdx < 0) bleDetSelValid = false; // the device left
@@ -629,6 +655,8 @@ static void bleDetDraw(bool full, int count, uint32_t total, uint32_t uptimeMs, 
     String footer = String("seen ") + String(vis) + "/" + String(n);
     if (pages > 1) footer += String("  pg ") + String(page + 1) + "/" + String(pages);
     if (flagged > 0) footer += "  " + String(flagged) + " beacon-like";
+    // "?" is deliberate: the class is a factory-name match, not a measurement.
+    if (skimmers > 0) footer += "  " + String(skimmers) + " skimmer?";
     // A drone is the one row worth calling out from the footer: it is a legal
     // broadcast, not a suspect, so it is marked DRONE and never "threat".
     portENTER_CRITICAL(&bleDetDroneMux);
@@ -1079,6 +1107,7 @@ void vandetaRadarMenu() {
             {"Apple devices",   []() { sRadarClass = RADAR_APPLE; bleDetectorRun(); }},
             {"Drones",          []() { sRadarClass = RADAR_DRONES; bleDetectorRun(); }},
             {"Beacons",         []() { sRadarClass = RADAR_BEACONS; bleDetectorRun(); }},
+            {"Card skimmers",   []() { sRadarClass = RADAR_SKIMMERS; bleDetectorRun(); }},
             {"Back",            [&leave]() { leave = true; }},
         };
         // BACK used to fall straight through: loopOptions() returns -1 for ESC,

@@ -12,6 +12,7 @@
 #include "modules/wifi/clients.h"
 #include "modules/wifi/evil_portal.h"
 #include "modules/wifi/karma_attack.h"
+#include "modules/netwar/netwar.h"
 #include "modules/wifi/netcut.h"
 #include "modules/wifi/responder.h"
 #include "modules/wifi/scan_hosts.h"
@@ -87,6 +88,7 @@ void WifiMenu::attacksMenu() {
                         EvilPortal();
                     }});
     atks.push_back({"NetCut", [=]() { netcutMenu(); }});
+    atks.push_back({"Netwar", [=]() { netwarApp(); }});
  // atks.push_back({"ReverseShell", [=]() { ReverseShell(); }});
 #ifndef LITE_VERSION
     atks.push_back({"Responder", responder});

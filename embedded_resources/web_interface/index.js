@@ -158,7 +158,11 @@ async function requestGet(url, data) {
 
 async function requestPost(url, data) {
   return new Promise((resolve, reject) => {
-    let fd = new FormData();
+    // Form-urlencoded, not multipart: the firmware's POST handlers read
+    // urlencoded args, and a multipart body made every text POST (/cm, /edit,
+    // /rename) come back as "missing required arg" or "command failed" - the
+    // Serial Command box and the Navigator pad did nothing on the phone.
+    let fd = new URLSearchParams();
     for (let key in data) {
       if (data.hasOwnProperty(key)) fd.append(key, data[key]);
     }
@@ -167,6 +171,7 @@ async function requestPost(url, data) {
     if (IS_DEV) realUrl = "/bruce" + url;
     let req = new XMLHttpRequest();
     req.open("POST", realUrl, true);
+    req.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     req.onload = () => {
       if (req.status >= 200 && req.status < 300) {
         resolve(req.responseText);
@@ -178,7 +183,7 @@ async function requestPost(url, data) {
       }
     };
     req.onerror = () => reject(new Error("Network error"));
-    req.send(fd);
+    req.send(fd.toString());
   });
 }
 
@@ -514,12 +519,14 @@ async function runNavigation(direction) {
   SCREEN_NAVIGATING = true;
   try {
     drawCanvasLoading();
-    // Menus move on Prev/Next; UpPress/DownPress are only read by a few pages.
-    // Mapping the four arrows onto the two menu keys makes every arrow move
-    // the launcher grid instead of silently doing nothing on the main screen.
+    // Each arrow sends its own key. Collapsing Up/Down onto Prev/Next made the
+    // pad move the highlight left/right when the arrow pointed up/down, which
+    // is the "scrambled controls" report: the launcher grid reads UpPress and
+    // DownPress as well as Prev/Next (display.cpp), so an honest arrow is both
+    // correct there and correct on pages that distinguish the axes.
     const language = {
-      up: "nav prev",
-      down: "nav next",
+      up: "nav up",
+      down: "nav down",
       left: "nav prev",
       right: "nav next",
       prev: "nav prev",
@@ -960,7 +967,11 @@ function drawCanvasLoading() {
   ctx.restore();
 }
 
-let oldTimerSession = sessionStorage.getItem("autoReload") || "0";
+// Default to the 2 s auto reload this page ships with (`<option value="2000"
+// selected>`). Falling back to "0" ("Reload After Navigate") left the mirror
+// frozen on the first frame until a pad button was pressed, which reads as a
+// dead screen on a phone that has just opened the navigator.
+let oldTimerSession = sessionStorage.getItem("autoReload") || "2000";
 eConfigAutoReload.querySelector(`option[value="${oldTimerSession}"]`).selected =
   true;
 eConfigAutoReload.addEventListener("change", async (e) => {

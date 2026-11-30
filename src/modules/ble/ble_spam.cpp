@@ -29,6 +29,7 @@
  */
 
 #include "ble_spam.h"
+#include "ble_common.h"
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/radio_mem.h"
@@ -621,8 +622,11 @@ struct BleSpamAttackOption {
 };
 
 struct BleSpamConfig {
-    uint32_t adv_ms = 5;
-    uint32_t gap_ms = 5;
+    // The advertising interval below is 20-30 ms (setMinInterval(32) is in
+    // 0.625 ms units), so a 5 ms window never contains an advertising event:
+    // every enable was cancelled before the controller could send anything.
+    uint32_t adv_ms = 100;
+    uint32_t gap_ms = 20;
     BleSpamTxPower tx_power = BLE_SPAM_TX_MAX;
     BleSpamMacRandMode mac_rand_mode = BLE_SPAM_MAC_EVERY_PACKET;
 };
@@ -642,6 +646,7 @@ struct BleSpamRunState {
     bool adv_active = false;
     uint32_t next_send_ms = 0;
     uint32_t adv_stop_ms = 0;
+    uint32_t fail_streak = 0;
     uint32_t packet_counter = 0;
     uint32_t sent_count = 0;
     uint32_t window_start_ms = 0;
@@ -836,16 +841,25 @@ static BleSpamConfig bleSpamLoadConfig() {
     Preferences prefs;
     if (prefs.begin("ble_spam", false)) {
         uint8_t tx_init = prefs.getUChar("tx_init", 0);
-        if (tx_init == 0) {
-            config.adv_ms = 5;
-            config.gap_ms = 5;
-            config.mac_rand_mode = BLE_SPAM_MAC_EVERY_PACKET;
-            config.tx_power = BLE_SPAM_TX_MAX;
-            prefs.putUInt("adv_ms", config.adv_ms);
-            prefs.putUInt("gap_ms", config.gap_ms);
+        if (tx_init < 2) {
+            // tx_init 0 = never written; 1 = the 5/5 ms window used before row
+            // 307. Both are migrated once: keep the saved power/MAC choices and
+            // raise only the window that was too short to transmit.
+            if (tx_init == 1) {
+                config.adv_ms = prefs.getUInt("adv_ms", config.adv_ms);
+                config.gap_ms = prefs.getUInt("gap_ms", config.gap_ms);
+                config.mac_rand_mode = bleSpamClampMacMode(
+                    prefs.getUChar("mac_rand", static_cast<uint8_t>(config.mac_rand_mode)));
+                config.tx_power = bleSpamClampTxPower(
+                    prefs.getUChar("tx_power", static_cast<uint8_t>(config.tx_power)));
+            }
+            if (config.adv_ms < 100) config.adv_ms = 100;
+            if (config.gap_ms < 20) config.gap_ms = 20;
+            prefs.putUInt("adv_ms", bleSpamClampMs(config.adv_ms));
+            prefs.putUInt("gap_ms", bleSpamClampMs(config.gap_ms));
             prefs.putUChar("mac_rand", static_cast<uint8_t>(config.mac_rand_mode));
             prefs.putUChar("tx_power", static_cast<uint8_t>(config.tx_power));
-            prefs.putUChar("tx_init", 1);
+            prefs.putUChar("tx_init", 2);
         } else {
             config.adv_ms = bleSpamClampMs(prefs.getUInt("adv_ms", config.adv_ms));
             config.gap_ms = bleSpamClampMs(prefs.getUInt("gap_ms", config.gap_ms));
@@ -866,7 +880,7 @@ static void bleSpamSaveConfig(const BleSpamConfig &config) {
         prefs.putUInt("gap_ms", bleSpamClampMs(config.gap_ms));
         prefs.putUChar("tx_power", static_cast<uint8_t>(config.tx_power));
         prefs.putUChar("mac_rand", static_cast<uint8_t>(config.mac_rand_mode));
-        prefs.putUChar("tx_init", 1);
+        prefs.putUChar("tx_init", 2);
         prefs.end();
     }
 #endif
@@ -969,11 +983,63 @@ static void bleSpamRenderList(
     }
 }
 
+// Publish a hand-drawn spam page to the serial readback (`ui`, UISTATE, `ui
+// watch`, `move`/`press`).  These pages are key-driven and never call
+// loopOptions(), so without this the console saw the parent menu
+// ("BLE Attacks", 0 options) for the whole time a spam page was on screen: a
+// host replay could not tell whether a key had reached the page, which is why
+// the on-air acceptance test could not be driven headlessly.  Active while the
+// object lives; the previous menu is restored on exit, exactly like
+// loopOptions() does with activeOptions.
+class BleSpamUiPage {
+    std::vector<Option> rows;
+    std::vector<Option> *prevOptions = nullptr;
+    String prevLabel;
+    uint8_t prevType = MENU_TYPE_SUBMENU;
+
+  public:
+    explicit BleSpamUiPage(const String &title) {
+        prevOptions = activeOptions;
+        prevLabel = menuOptionLabel;
+        prevType = menuOptionType;
+        activeOptions = &rows;
+        menuOptionLabel = title;
+        menuOptionType = MENU_TYPE_SUBMENU;
+    }
+    ~BleSpamUiPage() {
+        activeOptions = prevOptions;
+        menuOptionLabel = prevLabel;
+        menuOptionType = prevType;
+    }
+
+    void set(const std::vector<String> &labels, int cursor) {
+        rows.clear();
+        rows.reserve(labels.size());
+        for (int i = 0; i < (int)labels.size(); i++)
+            rows.push_back(Option(labels[i], []() {}, false, nullptr, nullptr, i == cursor));
+    }
+    void set(const std::function<const char *(int)> &labelFn, int count, int cursor) {
+        std::vector<String> labels;
+        labels.reserve(count);
+        for (int i = 0; i < count; i++) labels.push_back(labelFn(i));
+        set(labels, cursor);
+    }
+};
+
+static std::vector<String> bleSpamConfigRowLabels(bool withStart) {
+    std::vector<String> labels = {"Adv ms", "Gap ms", "TX Power", "MAC Rand"};
+    if (withStart) labels.push_back("[ Start ]");
+    return labels;
+}
+
 static int bleSpamListLoop(
     const String &title, int itemCount, int initialIndex, const std::function<const char *(int)> &labelFn,
     const char *footer
 ) {
     if (itemCount <= 0) return -1;
+
+    returnToMenu = false; // the console sets it per command; this page handles its own ESC
+    BleSpamUiPage uiPage(title);
 
     BleSpamListState state;
     state.cursor = (initialIndex >= 0 && initialIndex < itemCount) ? initialIndex : 0;
@@ -987,12 +1053,22 @@ static int bleSpamListLoop(
     while (true) {
         if (state.redraw) {
             bleSpamRenderList(title, itemCount, state, metrics, labelFn, footer, !layoutDrawn);
+            uiPage.set(labelFn, itemCount, state.cursor);
             layoutDrawn = true;
             state.redraw = false;
         }
 
         if (EscPress && PrevPress) EscPress = false;
         if (check(EscPress)) return -1;
+
+        // `ui select <n>` from the serial console: same semantics as loopOptions,
+        // i.e. pick the row and take it. Left pending it would be consumed by the
+        // next loopOptions() page and select a row there instead.
+        if (forceMenuOption >= 0) {
+            int chosen = forceMenuOption;
+            forceMenuOption = -1;
+            if (chosen < itemCount) return chosen;
+        }
 
         if (check(NextPress)) {
             state.cursor = (state.cursor + 1) % itemCount;
@@ -1545,9 +1621,16 @@ static void bleSpamInitAdvertiser(
         state.mac_initialized = false;
     }
 
-    // FIX: Always init - if already init'd, it's a no-op
-    BLEDevice::init("");
-    vTaskDelay(5 / portTICK_PERIOD_MS);
+    // Go through bleInit(): it retries a transient cold-start refusal and
+    // releases the controller when it really fails. Calling BLEDevice::init()
+    // directly here left a half-initialised controller behind and the next tick
+    // crashed the board.
+    if (!bleInit("")) {
+        pAdvertising = nullptr;
+        state.adv_active = false;
+        state.next_send_ms = millis() + 250;
+        return;
+    }
 
     pAdvertising = BLEDevice::getAdvertising();
     if (pAdvertising) {
@@ -1666,10 +1749,25 @@ bleSpamSendTick(BleSpamRunState &state, const BleSpamConfig &config, const BleSp
             bleSpamSelectAdvertisement(state, attackType, deviceIndex);
         if (!advertisementData) return;
 
-        pAdvertising->setAdvertisementData(*advertisementData);
+        // A cold stack refuses the first advertising-data set after
+        // BLEDevice::init() (HCI 0x207 MEM_CAPACITY, seen as 519) and succeeds
+        // on a later attempt. A refused enable is not a sent packet: back off
+        // instead of re-trying every tick and counting it.
+        if (!pAdvertising->setAdvertisementData(*advertisementData)) {
+            if (++state.fail_streak >= 3) {
+                pAdvertising->stop();
+                vTaskDelay(pdMS_TO_TICKS(20));
+            }
+            state.next_send_ms = now + 50;
+            return;
+        }
         pAdvertising->setScanResponseData(emptyScanResponse);
-        pAdvertising->start();
+        if (!pAdvertising->start()) {
+            state.next_send_ms = now + 50;
+            return;
+        }
 
+        state.fail_streak = 0;
         state.adv_active = true;
         state.adv_stop_ms = now + config.adv_ms;
         state.next_send_ms = now + config.adv_ms + config.gap_ms;
@@ -1723,6 +1821,11 @@ static void bleSpamRenderConfigRows(
 
 static bool
 bleSpamConfigScreen(const BleSpamSelection &selection, BleSpamConfig &config, bool &configChanged) {
+    returnToMenu = false;
+    BleSpamUiPage uiPage(
+        String(bleSpamGetDeviceName(selection.attack_type, selection.device_index)) + " > Config"
+    );
+
     BleSpamEditState editState;
     int cursor = 0;
     bool layoutDrawn = false;
@@ -1735,6 +1838,18 @@ bleSpamConfigScreen(const BleSpamSelection &selection, BleSpamConfig &config, bo
             drawMainBorderWithTitle(bleSpamMakeTitle(title));
             layoutDrawn = true;
             redrawRows = true;
+        }
+
+        // `ui select 4` starts the run, 0-3 move the edit cursor - the same
+        // contract loopOptions() pages have.
+        if (forceMenuOption >= 0) {
+            int chosen = forceMenuOption;
+            forceMenuOption = -1;
+            if (chosen == 4) return true;
+            if (chosen >= 0 && chosen < 4) {
+                cursor = chosen;
+                redrawRows = true;
+            }
         }
 
         if (redrawRows) {
@@ -1756,6 +1871,7 @@ bleSpamConfigScreen(const BleSpamSelection &selection, BleSpamConfig &config, bo
             tft.fillRect(8, footerY, tftWidth - 16, footerH, bruceConfig.bgColor);
             tft.drawCentreString("Click=Select  ESC=Back", tftWidth / 2, footerY + 2, 1);
 
+            uiPage.set(bleSpamConfigRowLabels(true), cursor);
             redrawRows = false;
         }
 
@@ -1895,6 +2011,11 @@ static void bleSpamRenderRunningScreen(
 }
 
 static bool bleSpamStoppedPrompt(const BleSpamSelection &selection, uint32_t sentCount) {
+    returnToMenu = false;
+    BleSpamUiPage uiPage(
+        String(bleSpamGetDeviceName(selection.attack_type, selection.device_index)) + " STOPPED"
+    );
+
     int cursor = 0;
     bool redraw = true;
     bool layoutDrawn = false;
@@ -1934,11 +2055,18 @@ static bool bleSpamStoppedPrompt(const BleSpamSelection &selection, uint32_t sen
                 tft.drawString(String(selected ? "> " : "  ") + options[i], 12, rowY + 2, 1);
             }
 
+            uiPage.set({"Restart", "Back to Config"}, cursor);
             redraw = false;
         }
 
         if (EscPress && PrevPress) EscPress = false;
         if (check(EscPress)) return false;
+
+        if (forceMenuOption >= 0) {
+            int chosen = forceMenuOption;
+            forceMenuOption = -1;
+            if (chosen < optionCount) return chosen == 0;
+        }
 
         if (check(NextPress)) {
             cursor = (cursor + 1) % optionCount;
@@ -1960,6 +2088,17 @@ static void bleSpamRunScreen(const BleSpamSelection &selection, BleSpamConfig &c
         uint8_t initialMac[6];
         bool haveMac = bleSpamGetNextMac(runState, config.mac_rand_mode, initialMac);
         bleSpamInitAdvertiser(runState, config, haveMac ? initialMac : nullptr, true);
+        Serial.printf(
+            "[SPAM] run start mode=%s adv=%lums gap=%lums sent=%lu\n",
+            bleSpamGetDeviceName(selection.attack_type, selection.device_index), (unsigned long)config.adv_ms,
+            (unsigned long)config.gap_ms, (unsigned long)runState.sent_count
+        );
+
+        returnToMenu = false;
+        BleSpamUiPage uiPage(
+            String(bleSpamGetDeviceName(selection.attack_type, selection.device_index)) + " > Run"
+        );
+        uiPage.set(bleSpamConfigRowLabels(false), 0);
 
         BleSpamEditState editState;
         editState.editing = false;
@@ -2084,6 +2223,11 @@ static void bleSpamRunScreen(const BleSpamSelection &selection, BleSpamConfig &c
                 blinkDirty
             );
 
+            // Only when the page actually repainted: this loop runs every 1 ms
+            // and rebuilding five Option strings per tick would just churn heap.
+            if (fullRedraw || statsDirty || configDirty)
+                uiPage.set(bleSpamConfigRowLabels(false), cursor);
+
             fullRedraw = false;
             statsDirty = false;
             configDirty = false;
@@ -2092,12 +2236,16 @@ static void bleSpamRunScreen(const BleSpamSelection &selection, BleSpamConfig &c
         }
 
         bleSpamDeinitAdvertiser();
+        Serial.printf("[SPAM] run stop sent=%lu\n", (unsigned long)runState.sent_count);
         restart = bleSpamStoppedPrompt(selection, runState.sent_count);
     } while (restart);
 }
 
 // Show a 2-option popup. Returns 0 for first option, 1 for second, -1 for ESC.
 static int bleSpamTwoOptionPrompt(const String &title, const char *opt0, const char *opt1) {
+    returnToMenu = false;
+    BleSpamUiPage uiPage(title);
+
     int cursor = 0;
     bool redraw = true;
     bool layoutDrawn = false;
@@ -2119,10 +2267,16 @@ static int bleSpamTwoOptionPrompt(const String &title, const char *opt0, const c
                 tft.setTextSize(FP);
                 tft.drawString(String(sel ? "> " : "  ") + (i == 0 ? opt0 : opt1), 14, rowY + 2, 1);
             }
+            uiPage.set({opt0, opt1}, cursor);
             redraw = false;
         }
         if (EscPress && PrevPress) EscPress = false;
         if (check(EscPress)) return -1;
+        if (forceMenuOption >= 0) {
+            int chosen = forceMenuOption;
+            forceMenuOption = -1;
+            if (chosen >= 0 && chosen < 2) return chosen;
+        }
         if (check(NextPress)) {
             cursor = (cursor + 1) % 2;
             redraw = true;
@@ -2190,6 +2344,7 @@ static bool bleSpamHandleCustomNameDevice(
 }
 
 static void bleSpamMenuUi() {
+    returnToMenu = false;
     BleSpamConfig config = bleSpamLoadConfig();
     bool configChanged = false;
 

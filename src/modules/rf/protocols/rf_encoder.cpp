@@ -2,10 +2,10 @@
 //
 // Part of Bruce (AGPL-3.0-or-later). This file contains code DERIVED FROM and
 // modified after:
- // rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
- // the classic OOK protocol send state machine;
- // Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
- // contributors — the KeeLoq OOK framing.
+//   - rc-switch (LGPL-2.1-or-later), (C) 2011 Suat Ozgur and contributors —
+//     the classic OOK protocol send state machine;
+//   - Flipper Zero firmware (GPL-3.0-or-later), (C) Flipper Devices Inc. and
+//     contributors — the KeeLoq OOK framing.
 // See THIRD_PARTY.md for full attribution.
 #include "rf_encoder.h"
 #include "../rf_utils.h" // bruceConfigPins, RMT defines
@@ -59,7 +59,7 @@ bool rf_tx_durations(const std::vector<int> &durations) {
         if (d == 0) continue;
         uint8_t level = (d > 0) ? 1 : 0;
         long dur = (d > 0) ? d : -d;
-        totalUs += (uint64_t)dur;
+        totalUs += uint64_t(dur);
         rf_push_half(syms, pendingLow, level, dur);
     }
     if (syms.empty()) return false;
@@ -104,13 +104,9 @@ bool rf_tx_durations(const std::vector<int> &durations) {
             RF_DBG("rmt_transmit failed: %d", (int)err);
             ok = false;
         } else {
-            // Wait for as long as the train actually takes, not a fixed 2 s: a
-            // raw wardriver capture can hold several repeated presses, and
-            // timing out mid-transmission dropped the channel while the radio
-            // was still keyed.
-            int waitMs = (int)(totalUs / 1000ULL) + 500;
-            if (waitMs > 30000) waitMs = 30000;
-            err = rmt_tx_wait_all_done(ch, waitMs);
+            // Long remote bursts must not be cut off by the former fixed 2 s timeout.
+            uint64_t waitMs = totalUs / 1000 + 500;
+            err = rmt_tx_wait_all_done(ch, int(waitMs > 60000 ? 60000 : waitMs));
             if (err != ESP_OK) {
                 RF_DBG("rmt_tx_wait_all_done failed: %d", (int)err);
                 ok = false;
@@ -124,48 +120,22 @@ bool rf_tx_durations(const std::vector<int> &durations) {
     return ok;
 }
 
-bool rf_encode_protocol(
-    uint64_t data, unsigned int bits, int te, const RfProtocolDef *def, int repeat,
-    std::vector<int> &out
-) {
-    out.clear();
-    if (def == nullptr || bits == 0) return false;
-    // A `.sub` file supplies `bits` and `repeat`; without the clamp a corrupt
-    // entry (Bit: 200) would shift a 64-bit key by >= 64 (undefined) and could
-    // ask for an allocation of gigabytes on a board with ~80 KB free.
-    if (bits > 64) bits = 64;
-    if (repeat < 1) repeat = 1;
-    if (repeat > 100) repeat = 100;
-    int base = (te > 0) ? te : def->te;
-    if (base <= 0 || base > 100000) return false;
-
-    // Faithful port of the classic OOK send: for each repetition emit the data bits
-    // MSB first, then the sync/pilot pulse. Each pulse is firstLevel for
-    // high*te µs then secondLevel for low*te µs; inverted protocols swap levels.
-    const bool inv = def->inverted;
-    const bool hasSync = (def->sync.high != 0 || def->sync.low != 0);
-
-    out.reserve((size_t)repeat * (bits + 1) * 2);
-
-    auto emitPulse = [&](const HighLow &p) {
-        long first = (long)p.high * base;
-        long second = (long)p.low * base;
-        // sign: + HIGH, - LOW. Non-inverted -> first half HIGH, second LOW.
-        out.push_back(inv ? -(int)first : (int)first);
-        out.push_back(inv ? (int)second : -(int)second);
-    };
-
-    for (int r = 0; r < repeat; r++) {
-        for (int i = (int)bits - 1; i >= 0; i--) {
-            const HighLow &p = ((data >> i) & 1ULL) ? def->one : def->zero;
-            emitPulse(p);
-        }
-        if (hasSync) emitPulse(def->sync);
-    }
-    return true;
-}
-
 bool rf_tx_protocol(uint64_t data, unsigned int bits, int te, const RfProtocolDef *def, int repeat) {
+    // Extended protocols with an encode callback are dispatched differently.
+    if (def->encode) {
+        RfCodes codes;
+        codes.key = data;
+        codes.Bit = bits;
+        codes.protocol = def->name;
+        std::vector<int> durs;
+        if (!def->encode(codes, durs)) return false;
+        std::vector<int> repeated;
+        repeated.reserve(durs.size() * repeat);
+        for (int r = 0; r < repeat; r++)
+            repeated.insert(repeated.end(), durs.begin(), durs.end());
+        return rf_tx_durations(repeated);
+    }
+
     std::vector<int> durs;
     if (!rf_encode_protocol(data, bits, te, def, repeat, durs)) return false;
 
@@ -178,44 +148,6 @@ bool rf_tx_protocol(uint64_t data, unsigned int bits, int te, const RfProtocolDe
         (repeat < 1) ? 1 : repeat
     );
     return rf_tx_durations(durs);
-}
-
-// KeeLoq OOK framing (te_short=400, te_long=800), ported from the reference
-// encoder: 11x{short,short} header, sync {short HIGH, 10*short LOW}, then 64
-// data bits MSB-first (bit 1 = short HIGH + long LOW; bit 0 = long HIGH + short
-// LOW), a trailing status bit and a large inter-frame gap (40*short).
-#define RF_KL_SHORT 400
-#define RF_KL_LONG 800
-
-bool rf_keeloq_durations(uint64_t key, std::vector<int> &out) {
-    out.clear();
-    out.reserve(11 * 2 + 2 + 64 * 2 + 4);
-
-    // Header: 11 short HIGH/LOW pairs.
-    for (int i = 0; i < 11; i++) {
-        out.push_back(RF_KL_SHORT);
-        out.push_back(-RF_KL_SHORT);
-    }
-    // Sync: short HIGH then 10*short LOW.
-    out.push_back(RF_KL_SHORT);
-    out.push_back(-RF_KL_SHORT * 10);
-
-    // 64 data bits, MSB first.
-    for (int i = 63; i >= 0; i--) {
-        if ((key >> i) & 1ULL) { // bit 1: short HIGH, long LOW
-            out.push_back(RF_KL_SHORT);
-            out.push_back(-RF_KL_LONG);
-        } else { // bit 0: long HIGH, short LOW
-            out.push_back(RF_KL_LONG);
-            out.push_back(-RF_KL_SHORT);
-        }
-    }
-    // Trailing status bit + end pulse + large inter-frame gap.
-    out.push_back(RF_KL_SHORT);
-    out.push_back(-RF_KL_LONG);
-    out.push_back(RF_KL_SHORT);
-    out.push_back(-RF_KL_SHORT * 40);
-    return true;
 }
 
 bool rf_tx_keeloq(uint64_t key, int repeat) {
@@ -254,7 +186,7 @@ bool rf_tx_raw_bits(const String &bits, int te) {
 }
 
 #if RF_DEBUG
- // --------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // Golden encoder self-test (`subghz selftest`).
 //
 // For each reference-derived protocol, encode key=0xA / 4 bits / 1 repetition
@@ -263,7 +195,7 @@ bool rf_tx_raw_bits(const String &bits, int te) {
 // preamble) rather than re-derived from the registry factors. A mismatch beyond
 // RF_GOLDEN_TOL therefore catches a wrong factor, te or pulse order in a def —
 // the spec-fidelity gap that loopback (self-consistent by construction) hides.
- // --------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 #define RF_GOLDEN_TOL 16 // µs (covers the few protocols whose te_long != k*te_short)
 
 // key=0xA -> bits 1,0,1,0 (MSB first) -> one,zero,one,zero,sync

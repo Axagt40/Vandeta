@@ -42,6 +42,11 @@ bool startBLEJammer(BLEJamMode mode, int param) {
     currentMode = mode;
     NRF24_MODE nrfMode = nrf_setMode();
     if (!CHECK_NRF_SPI(nrfMode)) return false;
+    // stopBLEJammer() powers the radio down and RF24::startConstCarrier() never
+    // powers it back up, so a start after a stop (power change, mode change,
+    // a second attack run) put CE high on a chip in power-down: the page said
+    // it was jamming and nothing was radiated.
+    NRFradio.powerUp();
 
     switch (mode) {
         case BLE_JAM_ADV_CHANNELS:
@@ -70,6 +75,7 @@ bool startBLEJammer(BLEJamMode mode, int param) {
             currentChannelIndex = 0;
             break;
         case BLE_JAM_CONNECT_ATTACK:
+            NRFradio.startConstCarrier(currentPowerLevel, bleAdvertisingChannels[0]);
             isHopping = false;
             jamStartTime = millis();
             break;

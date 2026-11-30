@@ -99,6 +99,9 @@ void tft_logger::asyncSerialTaskFunc(void *pv) {
                     continue;
                 }
                 uint8_t imageSlot = entry[12];
+                // A half-written entry can carry any slot value; images[] has
+                // MAX_LOG_IMAGES rows, so an unchecked slot reads past it.
+                if (imageSlot >= MAX_LOG_IMAGES) continue;
                 const char *imgPath = logger->images[imageSlot];
                 size_t baseLen = 12; // AA SS FN XX XX YY YY Ce Ce Ms Ms FS
                 size_t imgLen = strlen(imgPath);
@@ -191,6 +194,10 @@ void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize) {
             if (!images) continue;
             uint8_t imageSlot = entry[12]; // AA SS FN XX XX YY YY Ce Ce Ms Ms FS SLOT
  // 0 1 2 3 4 5 6 7 8 9 10 11 12
+            // Bound it: this buffer is read from the web task while the display
+            // task writes it, so a half-written entry carries any slot value and
+            // images[] has MAX_LOG_IMAGES (1) rows.
+            if (imageSlot >= MAX_LOG_IMAGES) continue;
             const char *imgPath = images[imageSlot];
             size_t baseLen = 12; // AA SS FN XX XX YY YY Ce Ce Ms Ms FS + PATH
             size_t imgLen = strlen(imgPath);
@@ -204,6 +211,7 @@ void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize) {
             outBuffer[outSize - imgLen - baseLen + 1] = baseLen + imgLen; // update packet size
         } else {
             uint8_t size = entry[1];
+            if (size > MAX_LOG_SIZE) continue; // entry still being written
             if (outSize + size > MAX_LOG_SIZE * MAX_LOG_ENTRIES) continue;
             memcpy(outBuffer + outSize, entry, size);
             outSize += size;

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Open Netwar from a terminal or the app list.
+#
+# This used to exec `sudo -E python3 netwar.py --ready`, so a locked sudo turned
+# the window into repeating "Sorry, try again" / "3 incorrect password
+# attempts" lines. The launcher next to this file is the one place that decides
+# cutter vs sensor and keeps every prompt out of the window.
+set -u
+here=$(dirname "$(readlink -f "$0")")
+if [ -x "$here/netwar-launch" ]; then
+    exec bash "$here/netwar-launch" "$@"
+fi
+exec python3 "$here/netwar.py" --ready --sensor

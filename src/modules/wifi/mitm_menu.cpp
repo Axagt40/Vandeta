@@ -692,6 +692,9 @@ MitmScriptResult mitmPayloadLoadScript(const String &path) {
         } else if (cmd == "info") {
             // Reconnaissance only: no arguments, nothing armed.
             res.wantInfo = true;
+        } else if (cmd == "recon") {
+            // One-shot capture; runs once when the attack starts, never per frame.
+            res.wantRecon = true;
         } else if (cmd == "probe" || cmd == "lookup") {
             String who = mitmNextToken(line, cur);
             who.toLowerCase();
@@ -786,7 +789,13 @@ MitmScriptResult mitmPayloadLoadScript(const String &path) {
     mitmSkipCount = res.skipCount;
     for (int i = 0; i < res.skipCount && i < MITM_SKIP_MAX; i++) mitmSkipIp[i] = res.skips[i];
 
-    res.ok = (res.pages + res.redirects + res.dns) > 0 || res.wantInfo || res.probeCount > 0 ||
+    // `recon` is a complete payload on its own: it captures at start and arms
+    // nothing, exactly like `info`. Without it here the loader rejected the new
+    // recon.mitm as "payload has no rules" before it could run.
+    // Recon is also non-disruptive by default: a capture must not take the
+    // victims offline, so forwarding is auto unless the file says otherwise.
+    if (res.wantRecon && res.forward == 0) res.forward = 1;
+    res.ok = (res.pages + res.redirects + res.dns) > 0 || res.wantInfo || res.wantRecon || res.probeCount > 0 ||
              res.forward != 0 || res.ucSniffMs > 0 || res.ucTwinSsid.length() > 0;
     if (!res.ok && res.error.length() == 0) {
         res.error = res.bad > 0 ? String("no usable lines (all rejected)") : String("payload has no rules");
@@ -1381,7 +1390,191 @@ static String mitmMacLabel(const uint8_t *mac) {
  * Runs after the pairs are up so a `probe all` can read the list the pairing
  * scan already built; a single-target run scans only when the list is empty.
  */
+static int mitmReconPrefixLen(const IPAddress &mask) {
+    int bits = 0;
+    for (int i = 0; i < 4; i++) {
+        uint8_t b = mask[i];
+        while (b) {
+            bits += b & 1;
+            b >>= 1;
+        }
+    }
+    return bits;
+}
+
+static const char *mitmReconAuthName(wifi_auth_mode_t m) {
+    switch (m) {
+        case WIFI_AUTH_OPEN: return "open";
+        case WIFI_AUTH_WEP: return "wep";
+        case WIFI_AUTH_WPA_PSK: return "wpa";
+        case WIFI_AUTH_WPA2_PSK: return "wpa2";
+        case WIFI_AUTH_WPA_WPA2_PSK: return "wpa/wpa2";
+        case WIFI_AUTH_WPA2_ENTERPRISE: return "wpa2-ent";
+        case WIFI_AUTH_WPA3_PSK: return "wpa3";
+        case WIFI_AUTH_WPA2_WPA3_PSK: return "wpa2/wpa3";
+        case WIFI_AUTH_WAPI_PSK: return "wapi";
+        default: return "?";
+    }
+}
+
+static const char *mitmReconCipherName(wifi_cipher_type_t c) {
+    switch (c) {
+        case WIFI_CIPHER_TYPE_NONE: return "none";
+        case WIFI_CIPHER_TYPE_WEP40: return "wep40";
+        case WIFI_CIPHER_TYPE_WEP104: return "wep104";
+        case WIFI_CIPHER_TYPE_TKIP: return "tkip";
+        case WIFI_CIPHER_TYPE_CCMP: return "ccmp";
+        case WIFI_CIPHER_TYPE_TKIP_CCMP: return "tkip+ccmp";
+        case WIFI_CIPHER_TYPE_AES_CMAC128: return "aes-cmac";
+        case WIFI_CIPHER_TYPE_GCMP: return "gcmp";
+        case WIFI_CIPHER_TYPE_GCMP256: return "gcmp256";
+        default: return "?";
+    }
+}
+
+// A tiny OUI table: enough to name the router, the phones and the ESP boards
+// on a home network without carrying the IEEE database on flash.
+static String mitmVendorOui(const String &mac) {
+    static const struct {
+        const char *oui;
+        const char *name;
+    } kOui[] = {
+        {"00:1b:63", "Apple"},    {"3c:22:fb", "Apple"},   {"f0:18:98", "Apple"},   {"00:12:fb", "Samsung"},
+        {"8c:77:12", "Samsung"},  {"00:1b:21", "Intel"},   {"3c:97:0e", "Intel"},   {"50:c7:bf", "TP-Link"},
+        {"98:da:c4", "TP-Link"},  {"00:00:0c", "Cisco"},   {"00:18:82", "Huawei"}, {"64:09:80", "Xiaomi"},
+        {"78:11:dc", "Xiaomi"},   {"3c:5a:b4", "Google"},  {"44:65:0d", "Amazon"}, {"24:a4:3c", "Ubiquiti"},
+        {"00:14:6c", "Netgear"},  {"00:1b:11", "D-Link"},  {"00:e0:4c", "Realtek"}, {"b8:27:eb", "Raspberry"},
+        {"dc:a6:32", "Raspberry"},{"24:0a:c4", "Espressif"},{"dc:4f:22", "Espressif"},{"84:cc:a8", "Espressif"},
+    };
+    String low = mac;
+    low.toLowerCase();
+    for (const auto &e : kOui)
+        if (low.startsWith(e.oui)) return String(e.name);
+    return String();
+}
+
+/// One-shot capture run once at attack start (`recon` in a payload).
+///
+/// Everything here is measured or read from the stack - no dmesg on this board,
+/// so roaming history, RA and client-isolation claims are deliberately absent
+/// rather than guessed. The report goes through mitmLogAdd, so it lands in the
+/// run feed and in the Save-logs file for the network.
+static void mitmReconCapture() {
+    mitmLogAdd("recon: one-shot capture");
+
+    wifi_ap_record_t ap = {};
+    uint8_t ch = (uint8_t)WiFi.channel();
+    if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
+        if (ap.primary) ch = ap.primary;
+        int8_t tx = 0;
+        esp_wifi_get_max_tx_power(&tx);
+        mitmLogAdd(
+            String("recon ap ") + (const char *)ap.ssid + " " + mitmMacLabel(ap.bssid) + " ch" + String(ch) +
+            (ch <= 14 ? " 2.4G" : " 5G") + " rssi " + String(ap.rssi) + " tx " + String(tx / 4) + "dBm"
+        );
+        String phy;
+        if (ap.phy_11b) phy += "b";
+        if (ap.phy_11g) phy += "g";
+        if (ap.phy_11n) phy += "n";
+        if (!phy.length()) phy = "-";
+        mitmLogAdd(
+            String("recon phy ") + phy + " bw" + (ap.bandwidth == WIFI_BW_HT40 ? "40" : "20") + " auth " +
+            mitmReconAuthName(ap.authmode) + " pair " + mitmReconCipherName(ap.pairwise_cipher) + " grp " +
+            mitmReconCipherName(ap.group_cipher) + (ap.wps ? " wps on" : " wps off")
+        );
+    } else {
+        mitmLogAdd("recon ap: no association");
+    }
+
+    mitmLogAdd(
+        String("recon net ") + WiFi.localIP().toString() + "/" + String(mitmReconPrefixLen(WiFi.subnetMask())) +
+        " gw " + WiFi.gatewayIP().toString() + " mac " + WiFi.macAddress()
+    );
+    mitmLogAdd(String("recon dns ") + WiFi.dnsIP(0).toString() + " " + WiFi.dnsIP(1).toString());
+
+    String err;
+    if (netspoof_target_count() == 0) netspoof_scan_targets(6000, err);
+    const int n = netspoof_target_count();
+    mitmLogAdd(String("recon arp ") + String(n) + " host(s)");
+    for (int i = 0; i < n && i < 12; i++) {
+        const NetSpoofTarget *t = netspoof_target(i);
+        if (!t) continue;
+        String v = mitmVendorOui(t->macStr);
+        mitmLogAdd(String("recon host ") + t->ip.toString() + " " + t->macStr + (v.length() ? " " + v : ""));
+    }
+
+    const IPAddress gw = WiFi.gatewayIP();
+    static const uint16_t kPorts[] = {80, 443, 53, 22, 8080};
+    for (uint16_t port : kPorts) {
+        WiFiClient c;
+        const uint32_t t0 = millis();
+        const bool ok = c.connect(gw, port, 600);
+        const uint32_t dt = millis() - t0;
+        c.stop();
+        mitmLogAdd(String("recon gw ") + String(port) + (ok ? " open " : " closed ") + String(dt) + "ms");
+    }
+
+    WiFiClient h;
+    if (h.connect(gw, 80, 1200)) {
+        h.print(String("GET / HTTP/1.0\r\nHost: ") + gw.toString() + "\r\nUser-Agent: vandeta-recon\r\n\r\n");
+        String resp;
+        const uint32_t t0 = millis();
+        while (millis() - t0 < 2000 && resp.length() < 900) {
+            while (h.available() && resp.length() < 900) resp += (char)h.read();
+            if (!h.connected() && !h.available()) break;
+            delay(10);
+        }
+        h.stop();
+        const int eol = resp.indexOf('\n');
+        String status = eol > 0 ? resp.substring(0, eol) : String("no answer");
+        status.trim();
+        String low = resp;
+        low.toLowerCase();
+        const bool login =
+            low.indexOf("login") >= 0 || low.indexOf("sign in") >= 0 || low.indexOf("password") >= 0;
+        mitmLogAdd(String("recon http ") + status + (login ? " login-page yes" : " login-page no"));
+    } else {
+        mitmLogAdd("recon http 80 no answer");
+    }
+
+    int okN = 0, loss = 0;
+    uint32_t mn = 0xFFFFFFFF, mx = 0, sum = 0, prev = 0, jit = 0;
+    for (int i = 0; i < 5; i++) {
+        WiFiClient c;
+        const uint32_t t0 = millis();
+        const bool ok = c.connect(gw, 80, 700);
+        const uint32_t dt = millis() - t0;
+        c.stop();
+        if (ok) {
+            okN++;
+            sum += dt;
+            if (dt < mn) mn = dt;
+            if (dt > mx) mx = dt;
+            if (prev) jit += (dt > prev ? dt - prev : prev - dt);
+            prev = dt;
+        } else {
+            loss++;
+        }
+        delay(60);
+    }
+    if (okN)
+        mitmLogAdd(
+            String("recon perf tcp80 min ") + String(mn) + " avg " + String(sum / okN) + " max " + String(mx) +
+            " jitter " + String(jit / (okN > 1 ? okN - 1 : 1)) + "ms loss " + String(loss * 20) + "%"
+        );
+    else mitmLogAdd("recon perf tcp80 5/5 loss");
+
+    IPAddress dip;
+    const uint32_t d0 = millis();
+    const bool dok = WiFi.hostByName("example.com", dip) == 1;
+    mitmLogAdd(
+        String("recon dnsq example.com ") + (dok ? dip.toString() : String("failed")) + " " +
+        String(millis() - d0) + "ms"
+    );
+}
+
 static void mitmRunRecon(const MitmScriptResult &r) {
+    if (r.wantRecon) mitmReconCapture();
     if (r.wantInfo) {
         bool linked = WiFi.isConnected();
         mitmLogAdd(

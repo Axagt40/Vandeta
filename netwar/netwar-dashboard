@@ -1,0 +1,628 @@
+#!/usr/bin/env python3
+"""Netwar dashboard - one page for the whole lobby.
+
+Brings up a small Wi-Fi AP ("Grandmas-biscuits") and serves a single-page
+dashboard on it. A device that joins that AP opens
+
+    http://10.42.0.1/
+
+(any hostname resolves there too) and sees the live lobby plus Start / Stop.
+Start sends "start-all", so every Netwar device in the lobby starts cutting;
+Stop sends "stop", so every device goes back to READY.
+
+The HTTP server binds only the AP address, so the page cannot be reached from
+any other network the laptop is on (its normal Wi-Fi, ethernet, tailscale).
+
+By default the AP runs on its own virtual interface on the same radio, which
+keeps the laptop connected to its normal network (the driver must support
+concurrent AP + station; it is the same channel). If that is not possible the
+AP takes over the uplink interface instead - use --iface to choose.
+
+TARGET WI-FI on the page is the network under attack - the SSID the daemon
+reports, or this laptop's uplink SSID - never the dashboard's own AP name.
+
+    dashboard                   board on USB hosts it; otherwise a local AP
+    dashboard --local           host the AP on this laptop (no board)
+    dashboard --no-ap           serve only, e.g. for testing on localhost
+    dashboard --no-daemon       do not start netwar.py if nothing is running
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SSID = "Grandmas-biscuits"
+PASSWORD = "axa1236236@"
+AP_ADDR = "10.42.0.1"
+AP_CIDR = AP_ADDR + "/24"
+AP_IFACE = "netwar-ap"
+DHCP_RANGE = "10.42.0.10,10.42.0.200"
+HOSTAPD_CONF = "/tmp/netwar-hostapd.conf"
+AP_SSID = SSID          # this dashboard's own AP; main() follows --ssid
+TARGET_SSID = ""        # network under attack; --target-ssid overrides
+uplink_iface_name = None
+DNSMASQ_CONF = "/tmp/netwar-dnsmasq.conf"
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+PAGE = """<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NETWAR</title>
+<style>
+ :root { color-scheme: dark; }
+ * { box-sizing:border-box; }
+ body { margin:0; min-height:100vh; display:flex; align-items:center;
+        justify-content:center; background:#0b0d10; color:#e8eaed;
+        font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+        sans-serif; }
+ .card { width:min(94vw,440px); padding:26px; border-radius:18px;
+         background:#14181d; border:1px solid #232a32;
+         box-shadow:0 18px 50px rgba(0,0,0,.45); }
+ h1 { margin:0 0 4px; font-size:25px; letter-spacing:.28em; }
+ .sub { color:#7c8794; font-size:12px; letter-spacing:.12em;
+        text-transform:uppercase; margin-bottom:22px; }
+ .status { display:inline-flex; align-items:center; gap:9px;
+           padding:8px 16px; border-radius:999px; font-weight:600;
+           letter-spacing:.06em; background:#1d232b; color:#8b95a1; }
+ .status.active { background:#0f2e1d; color:#4ade80; }
+ .dot { width:9px; height:9px; border-radius:50%; background:currentColor; }
+ .buttons { display:flex; gap:10px; margin-top:22px; }
+ button { flex:1; padding:15px; font-size:16px; font-weight:700;
+          letter-spacing:.06em; border:0; border-radius:12px;
+          cursor:pointer; }
+ #start { background:#4ade80; color:#08110c; }
+ #stop { background:#24303a; color:#a7b4c1; }
+ button:disabled { opacity:.32; cursor:default; }
+ .ssid { margin:-8px 0 16px; font-size:13px; color:#9aa6b2;
+         letter-spacing:.06em; }
+ .ssid b { color:#e8eaed; letter-spacing:.02em; }
+ .meta { margin-top:14px; font-size:12px; color:#7c8794; display:flex;
+         justify-content:space-between; gap:10px; }
+ .devices { margin-top:18px; border-top:1px solid #232a32; padding-top:12px; }
+ .devices h2 { margin:0 0 8px; font-size:11px; letter-spacing:.14em;
+               text-transform:uppercase; color:#7c8794; font-weight:600; }
+ table { width:100%; border-collapse:collapse; font-size:13px; }
+ td { padding:7px 2px; border-bottom:1px solid #1b2128; }
+ td.ip { font-variant-numeric:tabular-nums; }
+ td.role { color:#9aa6b2; }
+ td.state { text-align:right; color:#8b95a1; }
+ tr.me td { color:#e8eaed; }
+ tr.me td.role { color:#4ade80; }
+ .empty { color:#66727f; font-size:13px; padding:8px 0; }
+ .msg { margin-top:12px; min-height:17px; font-size:12px; color:#8b95a1;
+        word-break:break-word; }
+</style></head>
+<body><div class="card">
+ <h1>NETWAR</h1>
+ <div class="sub">lobby control</div>
+ <div class="ssid">TARGET WI-FI <b id="ssid">-</b></div>
+ <div id="status" class="status"><span class="dot"></span><span
+   id="label">DISABLED</span></div>
+ <div class="buttons">
+   <button id="start" onclick="act('start')">Start</button>
+   <button id="stop" onclick="act('stop')">Stop</button>
+ </div>
+ <div class="meta"><span id="split">-</span><span id="targets">-</span></div>
+ <div class="devices">
+   <h2>Devices in the lobby</h2>
+   <div id="devices" class="empty">-</div>
+ </div>
+ <div id="msg" class="msg"></div>
+</div>
+<script>
+ const $ = id => document.getElementById(id);
+ const chip = $('status'), label = $('label'), msg = $('msg');
+ function render(d) {
+   const active = !!d.active;
+   chip.classList.toggle('active', active);
+   label.textContent = active ? 'ACTIVE' : 'DISABLED';
+   $('start').disabled = active;
+   $('stop').disabled = !active;
+   $('split').textContent = d.shard ? ('shard ' + d.shard[0] + '/' + d.shard[1]) : '-';
+   $('targets').textContent = d.targets ? (d.targets.mine + ' mine / ' + d.targets.all + ' all') : '-';
+   $('ssid').textContent = d.ssid || '-' ;
+   const box = $('devices');
+   box.className = '';
+   if (!d.devices || !d.devices.length) {
+     box.className = 'empty';
+     box.textContent = 'no Netwar device is running';
+     return;
+   }
+   box.innerHTML = '<table>' + d.devices.map(v =>
+     '<tr class="' + (v.me ? 'me' : '') + '"><td class="role">' + v.role +
+     '</td><td class="ip">' + v.ip + '</td><td class="state">' +
+     v.state + ' · ' + v.targets + 't</td></tr>').join('') + '</table>';
+ }
+ async function refresh() {
+   try {
+     const d = await (await fetch('/api/status', {cache:'no-store'})).json();
+     render(d);
+     if (d.detail) msg.textContent = d.detail;
+   } catch (e) {
+     chip.classList.remove('active');
+     label.textContent = 'DISABLED';
+     $('start').disabled = true;
+     $('stop').disabled = true;
+     msg.textContent = 'dashboard unreachable';
+   }
+ }
+ async function act(what) {
+   msg.textContent = what === 'start' ? 'starting every device...' : 'stopping...';
+   try {
+     const r = await fetch('/api/' + what, {method:'POST'});
+     const d = await r.json();
+     msg.textContent = d.message || (d.ok ? 'ok' : 'failed');
+   } catch (e) {
+     msg.textContent = 'request failed';
+   }
+   setTimeout(refresh, 300);
+ }
+ refresh();
+ setInterval(refresh, 2000);
+</script></body></html>
+"""
+
+
+def run(cmd, timeout=20):
+    try:
+        p = subprocess.run(cmd, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=timeout)
+        return p.returncode, p.stdout.decode("utf-8", "replace").strip()
+    except Exception as e:
+        return 1, str(e)
+
+
+def have(cmd):
+    return shutil.which(cmd) is not None
+
+
+def uplink_iface():
+    rc, out = run(["ip", "route", "show", "default"])
+    m = re.search(r"dev (\S+)", out)
+    return m.group(1) if m and rc == 0 else None
+
+
+def phy_of(iface):
+    rc, out = run(["iw", "dev", iface, "info"])
+    m = re.search(r"wiphy (\d+)", out)
+    return "phy%s" % m.group(1) if m else None
+
+
+def channel_of(iface):
+    rc, out = run(["iw", "dev", iface, "info"])
+    m = re.search(r"channel (\d+)", out)
+    return int(m.group(1)) if m else None
+
+
+def iface_exists(name):
+    return os.path.exists("/sys/class/net/%s" % name)
+
+
+_ssid_cache = {"at": 0.0, "ssid": ""}
+
+
+def uplink_ssid():
+    """SSID of this laptop's uplink - the network the cutters are on."""
+    now = time.time()
+    if now - _ssid_cache["at"] < 10.0:
+        return _ssid_cache["ssid"]
+    ssid = ""
+    iface = uplink_iface_name or uplink_iface()
+    if iface and have("iw"):
+        rc, out = run(["iw", "dev", iface, "link"], timeout=4)
+        m = re.search(r"SSID:\s*(.+)", out) if rc == 0 else None
+        if m:
+            ssid = m.group(1).strip()
+    _ssid_cache.update({"at": now, "ssid": ssid})
+    return ssid
+
+
+def target_ssid(reported=""):
+    """The network under attack - never the dashboard's own AP name."""
+    return (TARGET_SSID or reported or uplink_ssid() or "-").strip() or "-"
+
+
+def ctl(sock_path, line, timeout=90.0):
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(timeout)
+    try:
+        s.connect(sock_path)
+        s.sendall((line + "\n").encode())
+        buf = b""
+        while b"\n" not in buf:
+            chunk = s.recv(65536)
+            if not chunk:
+                break
+            buf += chunk
+        return buf.decode("utf-8", "replace").strip()
+    finally:
+        try:
+            s.close()
+        except Exception:
+            pass
+
+
+def daemon_status(sock_path):
+    down = {"running": False, "active": False, "state": "-",
+            "devices": [], "targets": {"all": 0, "mine": 0, "other": 0},
+            "ssid": target_ssid(),
+            "detail": "Netwar is not running on the laptop"}
+    try:
+        d = json.loads(ctl(sock_path, "json", timeout=2.0))
+    except Exception:
+        # older daemon without the json command: fall back to the text status
+        try:
+            text = ctl(sock_path, "status", timeout=2.0)
+        except Exception:
+            return down
+        m = re.search(r"STATE=(\w+)", text)
+        d = {"state": (m.group(1) if m else "-").upper(), "devices": [],
+             "targets": {"all": 0, "mine": 0, "other": 0}, "shard": [0, 1]}
+    d["running"] = True
+    d["active"] = d.get("state") == "ATTACK"
+    # The daemon reports the Wi-Fi it is cutting; --target-ssid wins, and the
+    # laptop's own uplink is the last resort. The AP name is not the target.
+    d["ssid"] = target_ssid(d.get("ssid") or "")
+    t = d.get("targets") or {}
+    d["detail"] = "%d device(s) in the lobby   %d target(s), %d mine" % (
+        len(d.get("devices") or []), t.get("all", 0), t.get("mine", 0))
+    return d
+
+
+class Ap(object):
+    def __init__(self, iface, ssid, password, addr, channel=None,
+                 create=False, uplink=None, country="US"):
+        self.iface = iface
+        self.ssid = ssid
+        self.password = password
+        self.addr = addr
+        self.uplink = uplink
+        self.create = create
+        self.created = False
+        self.channel = channel or 6
+        self.country = country
+        self.hostapd = None
+        self.dnsmasq = None
+        self.log = "/tmp/netwar-ap.log"
+
+    def configs(self):
+        five = self.channel > 14
+        hostapd = """interface=%(if)s
+driver=nl80211
+ssid=%(ssid)s
+country_code=%(cc)s
+hw_mode=%(mode)s
+channel=%(ch)d
+ieee80211n=1
+wmm_enabled=1
+auth_algs=1
+%(dfs)s
+wpa=2
+wpa_passphrase=%(pw)s
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+""" % {"if": self.iface, "ssid": self.ssid, "pw": self.password,
+       "mode": "a" if five else "g", "ch": self.channel,
+       "cc": self.country,
+       # a DFS channel (52-64) needs 802.11h handling + radar detection
+       "dfs": "ieee80211d=1\nieee80211h=1" if five else ""}
+        dnsmasq = """interface=%(if)s
+bind-interfaces
+dhcp-range=%(range)s,255.255.255.0,12h
+dhcp-option=3,%(addr)s
+dhcp-option=6,%(addr)s
+dhcp-authoritative
+no-resolv
+address=/#/%(addr)s
+""" % {"if": self.iface, "range": DHCP_RANGE, "addr": self.addr}
+        return hostapd, dnsmasq
+
+    def setup_iface(self):
+        if self.create and not iface_exists(self.iface):
+            phy = phy_of(self.uplink) if self.uplink else None
+            rc, out = run(["iw", "phy", phy or "phy0", "interface", "add",
+                           self.iface, "type", "__ap"])
+            if rc != 0:
+                raise RuntimeError("cannot create %s: %s" % (self.iface, out))
+            self.created = True
+            return
+        run(["ip", "link", "set", self.iface, "down"])
+        run(["ip", "addr", "flush", "dev", self.iface])
+
+    def up(self):
+        hostapd, dnsmasq = self.configs()
+        with open(HOSTAPD_CONF, "w") as f:
+            f.write(hostapd)
+        with open(DNSMASQ_CONF, "w") as f:
+            f.write(dnsmasq)
+        self.setup_iface()
+        run(["ip", "addr", "add", AP_CIDR, "dev", self.iface])
+        run(["ip", "link", "set", self.iface, "up"])
+        self.hostapd = subprocess.Popen(
+            ["hostapd", HOSTAPD_CONF],
+            stdout=open(self.log, "wb"), stderr=subprocess.STDOUT)
+        # a DFS channel needs a minute of CAC before the AP comes up
+        deadline = time.time() + 90.0
+        while time.time() < deadline:
+            if self.hostapd.poll() is not None:
+                raise RuntimeError("hostapd exited - see %s" % self.log)
+            rc, out = run(["iw", "dev", self.iface, "info"])
+            if "type AP" in out:
+                break
+            time.sleep(2.0)
+        else:
+            raise RuntimeError("AP did not come up - see %s" % self.log)
+        self.dnsmasq = subprocess.Popen(
+            ["dnsmasq", "--conf-file=" + DNSMASQ_CONF, "--no-daemon"],
+            stdout=open(self.log, "ab"), stderr=subprocess.STDOUT)
+        time.sleep(0.5)
+        if self.dnsmasq.poll() is not None:
+            raise RuntimeError("dnsmasq did not start - see %s" % self.log)
+
+    def down(self):
+        for p in (self.dnsmasq, self.hostapd):
+            if p and p.poll() is None:
+                try:
+                    p.terminate()
+                    p.wait(timeout=3)
+                except Exception:
+                    try:
+                        p.kill()
+                    except Exception:
+                        pass
+        if self.created:
+            run(["iw", "dev", self.iface, "del"])
+            self.created = False
+        else:
+            run(["ip", "addr", "flush", "dev", self.iface])
+            run(["ip", "link", "set", self.iface, "up"])
+
+
+def make_handler(sock_path, lock):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "NetwarDashboard/1.2"
+
+        def log_message(self, fmt, *args):
+            pass
+
+        def _send(self, code, body, ctype="text/html; charset=utf-8"):
+            data = body.encode("utf-8") if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            try:
+                self.wfile.write(data)
+            except Exception:
+                pass
+
+        def do_GET(self):
+            if self.path in ("/", "/index.html"):
+                return self._send(200, PAGE)
+            if self.path == "/api/status":
+                return self._send(200, json.dumps(daemon_status(sock_path)),
+                                  "application/json")
+            if self.path == "/favicon.ico":
+                return self._send(204, b"")
+            return self._send(404, "not found", "text/plain")
+
+        def do_POST(self):
+            what = {"/api/start": "start-all",
+                    "/api/stop": "stop"}.get(self.path)
+            if not what:
+                return self._send(404, "not found", "text/plain")
+            with lock:
+                st = daemon_status(sock_path)
+                if not st["running"]:
+                    return self._send(409, json.dumps({
+                        "ok": False,
+                        "message": "Netwar is not running on the laptop yet"}),
+                        "application/json")
+                try:
+                    reply = ctl(sock_path, what, timeout=60.0)
+                except Exception as e:
+                    return self._send(500, json.dumps({
+                        "ok": False, "message": "control error: %s" % e}),
+                        "application/json")
+            ok = reply.startswith("OK")
+            return self._send(200, json.dumps({
+                "ok": ok, "message": reply.splitlines()[0] if reply else ""}),
+                "application/json")
+
+    return Handler
+
+
+def wait_for_socket(path, timeout=12.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            ctl(path, "status", timeout=1.0)
+            return True
+        except Exception:
+            time.sleep(0.5)
+    return False
+
+
+def main(argv):
+    global AP_SSID, TARGET_SSID, uplink_iface_name
+    p = argparse.ArgumentParser(
+        prog="dashboard",
+        description="Netwar one-page lobby dashboard on a private Wi-Fi AP.")
+    p.add_argument("--iface",
+                   help="AP interface (default: a virtual %s, keeping the "
+                        "uplink; pass wlan0 to take it over)" % AP_IFACE)
+    p.add_argument("--ssid", default=SSID)
+    p.add_argument("--target-ssid", default="",
+                   help="network under attack shown as TARGET WI-FI "
+                        "(default: the daemon's / uplink's SSID)")
+    p.add_argument("--password", default=PASSWORD)
+    p.add_argument("--channel", type=int, default=0,
+                   help="AP channel (default: the uplink's, else 6)")
+    p.add_argument("--port", type=int, default=80)
+    p.add_argument("--bind", help="HTTP bind address (default: the AP address)")
+    p.add_argument("--country", default="US",
+                   help="regulatory country code for the AP (default US)")
+    p.add_argument("--no-ap", action="store_true",
+                   help="do not create the AP (testing: binds --bind)")
+    p.add_argument("--local", action="store_true",
+                   help="do not use a plugged-in T-Embed; host the AP here")
+    p.add_argument("--no-daemon", action="store_true",
+                   help="do not start netwar.py when nothing is running")
+    p.add_argument("--sock", default="/tmp/netcutd.sock",
+                   help="netwar control socket")
+    args = p.parse_args(argv)
+
+    ap_wanted = not args.no_ap
+    if ap_wanted and os.geteuid() != 0:
+        if not have("sudo"):
+            sys.exit("dashboard: needs root (or sudo) to create the AP")
+        os.execvp("sudo", ["sudo", sys.executable,
+                           os.path.abspath(__file__)] + argv)
+
+    TARGET_SSID = args.target_ssid.strip()
+    uplink = uplink_iface()
+    uplink_iface_name = uplink
+    if args.iface:
+        iface = args.iface
+        create = not iface_exists(iface)
+    else:
+        iface = AP_IFACE
+        create = not iface_exists(iface)
+    if ap_wanted:
+        for cmd in ("hostapd", "dnsmasq", "ip", "iw"):
+            if not have(cmd):
+                sys.exit("dashboard: %s is missing (install hostapd dnsmasq "
+                         "iw)" % cmd)
+        if create and not uplink:
+            sys.exit("dashboard: no uplink to host the virtual AP on")
+    channel = args.channel or ((channel_of(uplink) if create and uplink
+                                else None) or 6)
+    bind = args.bind or (AP_ADDR if ap_wanted else "127.0.0.1")
+
+    if ap_wanted and not args.local:
+        # A T-Embed on USB hosts the AP and the page, which leaves this
+        # laptop's Wi-Fi free for the attack.
+        engine = os.path.join(HERE, "netwar.py")
+        rc, out = run([sys.executable, engine, "--esp-dashboard", "on"],
+                      timeout=40)
+        if rc == 0 and out.startswith("http"):
+            print("Netwar dashboard is hosted by the T-Embed")
+            print("  AP   : %s  (password %s)" % (args.ssid, args.password))
+            print("  URL  : %s" % out.strip())
+            print("  stop : netwar --esp-dashboard off")
+            return 0
+
+    spawned = None
+    if not args.no_daemon:
+        try:
+            ctl(args.sock, "status", timeout=1.0)
+        except Exception:
+            engine = os.path.join(HERE, "netwar.py")
+            if os.path.exists(engine):
+                log = open("/tmp/netwar-dashboard-daemon.log", "ab")
+                spawned = subprocess.Popen(
+                    [sys.executable, engine, "--ready", "--no-ui"],
+                    cwd=HERE, stdout=log, stderr=subprocess.STDOUT)
+                if not wait_for_socket(args.sock):
+                    sys.stderr.write("dashboard: netwar did not come up "
+                                     "(see /tmp/netwar-dashboard-daemon.log)\n")
+
+    ap = None
+    AP_SSID = args.ssid
+    if ap_wanted:
+        ap = Ap(iface, args.ssid, args.password, AP_ADDR, channel,
+                create=create, uplink=uplink, country=args.country)
+        try:
+            if create:
+                print("bringing up %s on %s (channel %d)..."
+                      % (iface, uplink, channel))
+                sys.stdout.flush()
+            ap.up()
+        except Exception as e:
+            sys.stderr.write("dashboard: AP failed: %s\n" % e)
+            try:
+                ap.down()
+            except Exception:
+                pass
+            if spawned:
+                spawned.terminate()
+            sys.exit(1)
+
+    lock = threading.Lock()
+    try:
+        srv = ThreadingHTTPServer((bind, args.port),
+                                  make_handler(args.sock, lock))
+    except OSError as e:
+        sys.stderr.write("dashboard: cannot bind %s:%d (%s)\n"
+                         % (bind, args.port, e))
+        if ap:
+            ap.down()
+        if spawned:
+            spawned.terminate()
+        return 1
+    srv.daemon_threads = True
+
+    def shutdown(*_):
+        threading.Thread(target=srv.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGINT, shutdown)
+    signal.signal(signal.SIGTERM, shutdown)
+
+    print("Netwar dashboard")
+    if ap:
+        print("  AP      : %s  (password %s, %s on channel %d)"
+              % (args.ssid, args.password, iface, channel))
+        print("  URL     : http://%s/   (only from that AP)" % bind)
+    else:
+        print("  URL     : http://%s:%d/" % (bind, args.port))
+    print("  target  : %s" % target_ssid())
+    print("  control : %s" % args.sock)
+    if spawned:
+        print("  daemon  : started netwar.py --ready")
+    print("  ctrl-c  : stop")
+    sys.stdout.flush()
+
+    try:
+        srv.serve_forever(poll_interval=0.5)
+    finally:
+        try:
+            srv.server_close()
+        except Exception:
+            pass
+        if ap:
+            try:
+                ap.down()
+            except Exception as e:
+                sys.stderr.write("dashboard: AP cleanup: %s\n" % e)
+        if spawned:
+            # only the daemon this dashboard started is stopped here
+            try:
+                ctl(args.sock, "quit", timeout=5.0)
+            except Exception:
+                pass
+            try:
+                spawned.wait(timeout=5)
+            except Exception:
+                pass
+            if spawned.poll() is None:
+                try:
+                    spawned.terminate()
+                except Exception:
+                    pass
+        print("\ndashboard stopped", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

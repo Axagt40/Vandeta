@@ -8,7 +8,11 @@
 #include "rfbits_commands.h"
 #include "watch_commands.h"
 #include "more_atk_commands.h"
+#if defined(T_EMBED_1101)
+#include "modules/netwar/netwar.h"
+#endif
 #include "gpio_commands.h"
+#include "i2c_commands.h"
 #include "interpreter_commands.h"
 #include "ir_commands.h"
 #include "mitm_commands.h"
@@ -46,6 +50,7 @@ void SerialCli::setup() {
 
     createCryptoCommands(&_cli);
     createGpioCommands(&_cli);
+    createI2cCommands(&_cli); // Wire Tools I2C scan/read/dump (ported from 1.17)
     createIrCommands(&_cli);
     createPowerCommands(&_cli);
     createRfCommands(&_cli);
@@ -54,6 +59,9 @@ void SerialCli::setup() {
     createStorageCommands(&_cli);
     createUtilCommands(&_cli);
     createWifiCommands(&_cli);
+    #if defined(T_EMBED_1101)
+    createNetwarCommands(&_cli);
+#endif // T-Embed dashboard host (netwar on|off|status)
     createDebugCommands(&_cli); // Developer Options verbs (gated on bruceConfig.usbDebug)
     createTuneCommands(&_cli); // tunables (gated on Developer Mode)
     createPatchCommands(&_cli); // variant tables (same gate)

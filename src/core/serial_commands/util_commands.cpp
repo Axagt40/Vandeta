@@ -5,6 +5,7 @@
 #include "core/main_menu.h"
 #include "core/sd_functions.h"
 #include "core/settings.h" // chargeLimitPercent()
+#include "core/updates.h"   // updatesHeadless(), console `upd` verb
 #include "core/utils.h" // to return optionsJSON
 #include "core/wifi/webInterface.h"
 #include "core/wifi/wifi_common.h" //to return MAC addr
@@ -420,13 +421,15 @@ uint32_t navCallback(cmd *c) {
         if (*var == false) {
             AnyKeyPress = true;
             SerialCmdPress = true;
-            *var = true;
+            queueSyntheticPress(*var);
             if (!LongPress) break;
         }
         vTaskDelay(10 / portTICK_PERIOD_MS);
     }
     tmp = millis() - tmp;
     Serial.printf("and Released after %lums", tmp);
+    // Unread press: drop the step queued for an encoder board with it.
+    retractSyntheticPress(*var);
     optionsList();
 
     return true;
@@ -625,6 +628,22 @@ uint32_t batteryCallback(cmd *c) {
     return true;
 }
 
+// `upd` - run the firmware update with no prompt on the panel. The menus ignore
+// injected keys, so this is how the download and the OTA slot write get
+// exercised from the host; it prints the same [UPD] trace the menu path does.
+uint32_t updCallback(cmd *c) {
+    Command cmd(c);
+    // `upd check` stops after the release list: the only way to test the fetch
+    // (the reported "cannot read the release list") without installing a
+    // downgrade over whatever build the board is running.
+    if (cmd.getArgument("op").getValue() == "check") {
+        updatesCheck();
+        return 0;
+    }
+    updatesHeadless();
+    return 0;
+}
+
 void createUtilCommands(SimpleCLI *cli) {
     cli->addCommand("uptime", uptimeCallback);
     cli->addCommand("battery", batteryCallback);
@@ -633,6 +652,8 @@ void createUtilCommands(SimpleCLI *cli) {
     i2cCmd.addPosArg("op", "scan");
     cli->addCommand("free", freeCallback);
     cli->addCommand("info,!,device_info", infoCallback);
+    Command updCmd = cli->addCommand("upd,update", updCallback);
+    updCmd.addPosArg("op", "");
     Command help = cli->addCommand("help,?,halp", helpCallback);
     help.addPosArg("topic", "");
     cli->addCommand("optionsJSON", optionsJsonCallback);

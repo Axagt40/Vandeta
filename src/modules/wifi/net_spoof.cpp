@@ -3589,7 +3589,21 @@ bool netspoof_https_start(String &err) {
     // keep their headroom; lru_purge evicts a stuck handshake rather than
     // exhausting the pool.
     cfg.httpd.max_open_sockets = 1;
-    cfg.httpd.stack_size = 12288;
+    // Measured on the T-Embed (row 309): with the station up and the interceptor
+    // armed the internal pool sits at ~23.7 KB free with a 13.3 KB largest block,
+    // so a 12,288 B task stack (plus its TCB) is refused with ESP_ERR_HTTPD_TASK
+    // and no HTTPS responder ever exists - which is what Chrome rendered as "This
+    // site doesn't support a secure connection". 8 KB still leaves room for the
+    // mbedtls handshake (the framework default for the TLS server is 10,240) and
+    // fits the largest contiguous block.
+    cfg.httpd.stack_size = 8192;
+    // ...and the stack itself has to live in PSRAM.  With an internal stack the
+    // endpoint kept ~6.1 KB internal free (largest 2.8 KB), which is why
+    // `httpd_accept_conn: session creation failed` closed every TLS connection
+    // before the handshake: 12.6 KB of the small internal pool went to this task
+    // alone.  The board has 8 MB of PSRAM and CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM,
+    // so the TLS task is the right thing to move out of it.
+    cfg.httpd.task_caps = (MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     cfg.httpd.core_id = tskNO_AFFINITY;
     cfg.httpd.lru_purge_enable = true;
     cfg.httpd.recv_wait_timeout = 5;

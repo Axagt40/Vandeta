@@ -21,6 +21,10 @@
 **   parts of the task (consistent Back, bounded history jump, keyboard search) are
 **   phase 2 and are NOT wired here.
 ***************************************************************************************/
+// The launcher grid is 3 columns wide (drawMainMenuGrid). loopOptions() reads
+// it to give Up/Down a full row of movement on the root menu.
+#define MAIN_GRID_COLS 3
+
 static String navPathStack[NAV_PATH_MAX];
 static uint8_t navPathDepth = 0;
 
@@ -821,6 +825,27 @@ int loopOptionsImpl(
         } else
 #endif
         {
+            /* Launcher grid: an arrow means a row, not one tile. Up/Down used to
+               be aliases of Prev/Next here, so the up arrow moved the highlight
+               sideways - the WebUI "scrambled controls" report. Only the grid
+               changes; submenus keep the alias because their rows are one column. */
+            if (menuType == MENU_TYPE_MAIN) {
+                if (check(UpPress)) {
+                    int target = index - MAIN_GRID_COLS;
+                    while (target >= 0 && !options[target].enabled) target--;
+                    if (target >= 0) {
+                        index = target;
+                        redraw = true;
+                    }
+                } else if (check(DownPress)) {
+                    int target = index + MAIN_GRID_COLS;
+                    while (target < (int)options.size() && !options[target].enabled) target++;
+                    if (target < (int)options.size()) {
+                        index = target;
+                        redraw = true;
+                    }
+                }
+            }
             if (PrevPress || check(UpPress)) {
                 devModeCounter = 0;
 #ifdef HAS_KEYBOARD
@@ -1073,7 +1098,6 @@ Opt_Coord drawOptions(
 **                loopOptions(), which walks the tiles and rolls onto the next page at
 **                the end of a row.
 ***************************************************************************************/
-#define MAIN_GRID_COLS 3
 #define MAIN_GRID_ROWS 3
 
 void drawMainMenuGrid(int index, std::vector<Option> &options) {

@@ -734,7 +734,11 @@ static void playToneInternal(
     // primed) and every cue went silent. Length, not buffer size, was the bug.
     out->SetBuffers(3, 768);
 
-    AudioFileSourceFunction *file = new AudioFileSourceFunction(duration / 1000.0);
+    // 44.1 kHz mono, not the library default: AudioFileSourceFunction defaults to
+    // 8000 Hz, where anything above 4 kHz folds back into the audible band. That
+    // is why the cues sounded like they were playing "in a can" and the 5 kHz
+    // CLASSIC blip had no note left in it.
+    AudioFileSourceFunction *file = new AudioFileSourceFunction(duration / 1000.0, 1, 44100, 16);
     if (!file) {
         delete out;
         _setup_codec_speaker(false);
@@ -815,9 +819,28 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
     }
     if (used == 0 || total <= 0.0) return;
 
-    // Same DMA preflight as a single tone: a cue that cannot play is not worth
-    // a reboot.
-    const size_t dmaNeed = 3 * 768 + 1024;
+    // Queue 100 ms of silence after the last note. AudioGeneratorWAV::stop()
+    // calls output->stop() the moment it reaches EOF, and AudioOutputI2S::stop()
+    // disables + deletes the channel immediately - whatever is still in the DMA
+    // ring is discarded. That ring is 3 x 1536 B = 26 ms here, so without a tail
+    // every cue lost its last 26 ms (most of a 12 ms NAV_TICK, all of the release
+    // of a 50 ms blip), and the 80 ms delay that used to follow the loop could
+    // not help because I2S was already off by then. With the tail, EOF only
+    // throws away silence.
+    static const uint32_t CUE_TAIL_MS = 100;
+    total += CUE_TAIL_MS / 1000.0;
+
+    // Same DMA preflight as before (3 x 768 B + 1 KB), NOT a larger one: with
+    // Wi-Fi up and the driver holding its DMA, `mem` measured a largest free
+    // block of 5,364 B on this board, and a cue that refuses to play because it
+    // wants 5,632 B is a silent device - the exact failure this pass is fixing.
+    // 768 bytes is 192 stereo frames = 8.7 ms per descriptor, 26 ms in total at
+    // 22.05 kHz, which is 2x the 13 ms the 44.1 kHz change had left and 2.7x the
+    // old 8 kHz's data rate removed as a source of aliasing. The tail below, not
+    // the ring, is what guarantees the last samples are heard.
+    static const int CUE_DMA_BUFFERS = 3;
+    static const int CUE_DMA_BYTES = 768;
+    const size_t dmaNeed = (size_t)CUE_DMA_BUFFERS * CUE_DMA_BYTES + 1024;
     size_t dmaHave = heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
     if (dmaHave < dmaNeed) {
         Serial.printf("[AUDIO] cue skipped: DMA block %u < %u bytes\n", (unsigned)dmaHave, (unsigned)dmaNeed);
@@ -831,13 +854,19 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
         _setup_codec_speaker(false);
         return;
     }
-    out->SetBuffers(3, 768);
+    out->SetBuffers(CUE_DMA_BUFFERS, CUE_DMA_BYTES);
 
     // The generator IS the cue: it walks the note table by elapsed time, so a
     // 50 ms note is 50 ms and the next one starts on time. Starting an I2S
     // session per note (the old path) added a teardown silence between notes
     // and forced every note to a 120 ms floor.
-    AudioFileSourceFunction *file = new AudioFileSourceFunction(total);
+    // 22.05 kHz, never the 8 kHz default: at 8 kHz every partial above Nyquist
+    // folded down into the band as roughness (the "in a can" report) and the
+    // 5 kHz CLASSIC blip was above Nyquist outright. 44.1 kHz fixed that but
+    // quartered the ring's real-time depth at the same byte size; 22.05 kHz is
+    // above every partial the tables actually keep (10 kHz, see the cutoff in
+    // the generator) and leaves 26 ms of buffer.
+    AudioFileSourceFunction *file = new AudioFileSourceFunction(total, 1, 22050, 16);
     if (!file) {
         delete out;
         _setup_codec_speaker(false);
@@ -855,10 +884,35 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
                 // aliases on a 44.1 kHz DAC and sounds like static. Keep the
                 // odd harmonics that fit under 16 kHz and normalise the sum.
                 float v = sinf(phase);
-                if (hz * 3.0 <= 16000.0) v += sinf(3.0 * phase) / 3.0f;
-                if (hz * 5.0 <= 16000.0) v += sinf(5.0 * phase) / 5.0f;
-                if (hz * 7.0 <= 16000.0) v += sinf(7.0 * phase) / 7.0f;
-                v *= 0.75f;
+                // Divide by the sum of the partials actually added. The old
+                // `v *= 0.75f` did not normalise anything: four partials peak at
+                // 1.676, so the low notes (which keep all of them) came out
+                // clipped and harsh while the high ones stayed quiet.
+                // 10 kHz, not 16 kHz: the source is generated at 22.05 kHz, so
+                // a partial above 11 kHz would alias back into the band - a
+                // 2.6 kHz note's 5th harmonic would land at 2 kHz as a phantom.
+                // Everything kept here is below Nyquist at 22.05 kHz.
+                float norm = 1.0f;
+                if (hz * 3.0 <= 10000.0) {
+                    v += sinf(3.0 * phase) / 3.0f;
+                    norm += 1.0f / 3.0f;
+                }
+                if (hz * 5.0 <= 10000.0) {
+                    v += sinf(5.0 * phase) / 5.0f;
+                    norm += 1.0f / 5.0f;
+                }
+                if (hz * 7.0 <= 10000.0) {
+                    v += sinf(7.0 * phase) / 7.0f;
+                    norm += 1.0f / 7.0f;
+                }
+                // No makeup gain. Dividing by the partial sum already puts the
+                // worst case (all partials at their peak together) at exactly
+                // 1.0; the old x1.15 pushed that into the clamp below, which
+                // flattened the top of every loud note into a hard clip - a
+                // square-wave buzz that 44.1 kHz now reproduces faithfully.
+                v = v / norm;
+                if (v > 1.0f) v = 1.0f;
+                if (v < -1.0f) v = -1.0f;
                 // 3 ms attack, 8 ms release: gating a tone hard is the click
                 // that made the old cues sound like pops instead of beeps.
                 const double tms = t * 1000.0;
@@ -880,18 +934,39 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
         Serial.println("[AUDIO] cue begin failed");
         delete wav;
         delete file;
+        out->stop(); // uninstall the I2S driver the failed begin may have left
         delete out;
         _setup_codec_speaker(false);
         return;
     }
 
+    const uint32_t startedMs = millis();
     while (wav->isRunning()) {
         if (!wav->loop()) wav->stop();
         vTaskDelay(pdMS_TO_TICKS(1));
     }
+    // Starvation detector: the generator is fed by this task's 1 ms polling, so
+    // if higher-priority WiFi work holds the CPU the cue takes longer than its
+    // own length. One line only when that happens - a healthy cue stays silent,
+    // and this is the measurement that says whether the DMA ring is deep enough
+    // on a board whose largest free DMA block was 5,364 B at the time.
+    const uint32_t tookMs = millis() - startedMs;
+    if (tookMs > (uint32_t)(total * 1000.0) + 40) {
+        Serial.printf(
+            "[AUDIO] cue late: %u ms for %u ms (dma block %u)\n",
+            (unsigned)tookMs,
+            (unsigned)(total * 1000.0),
+            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL)
+        );
+    }
 
-    // Let the last buffers reach the amplifier before I2S is stopped.
-    vTaskDelay(pdMS_TO_TICKS(30));
+    // No drain delay: the silent tail above was queued after the last note, so
+    // the generator's own stop at EOF has already played every audible sample
+    // and only throws away silence. Deleting the output alone used to leave the
+    // I2S driver installed with this cue's DMA buffers, which is why the first
+    // cue after boot sounded right and the rest came out distorted; stop it
+    // explicitly in case the generator ran out of samples without stopping.
+    out->stop();
 
     delete wav;
     delete file;
