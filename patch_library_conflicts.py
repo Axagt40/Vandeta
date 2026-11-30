@@ -200,6 +200,114 @@ conflicts = [
         r'#define RFAL_NFCA_N_RETRANS         2U',
         '#define RFAL_NFCA_N_RETRANS         4U'
     ),
+    # --- ESPAsyncWebServer: never park a response on a refused write ----------
+    # Measured on this board (`webui -noAp`, repeated /index.js, row 264): after
+    # 3-4 whole 8,600 B fetches the response stops mid-body and every later
+    # request answers 000 until a reboot.  Serial trace at the stall shows
+    # `wsb len=0 st=1 sent=0 clen=8600 win=5744` - a fresh response whose first
+    # client->add() returned 0 while the socket still had 5,744 B of send space.
+    # That is lwIP ERR_MEM (internal heap exhausted), not back-pressure: no ACK
+    # will ever arrive to retry it, and with only ~17-22 KB internal heap the
+    # parked request+pcb+buffers (~5 KB each) exhaust the rest, so every later
+    # accept and tcp_write fails too.  Close that one connection instead: the
+    # resources are freed immediately and the browser retries on a fresh one.
+    # A 10 s no-progress watchdog covers the other park (the in-flight credit
+    # gate) where nothing is written at all.
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponseImpl.h",
+        r'  // intermediate buffer to copy outbound data to, also it will keep pending data between _send calls',
+        '  // intermediate buffer to copy outbound data to, also it will keep pending data between _send calls\n'
+        '  // Vandeta: last time a byte was handed to the socket; write_send_buffs()\n'
+        '  // uses it to drop a response the transport stopped draining.\n'
+        '  uint32_t _lastProgress{0};'
+    ),
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponses.cpp",
+        r'  _ackedLength \+= len;\n\n  size_t payloadlen\{0\};  // amount of data to be written to tcp sockbuff during this call, used as return value of this method\n\n  // send http headers first',
+        '  // Vandeta: a response that has had nothing handed to the socket for 10 s\n'
+        '  // is wedged (address-space credit gate or a refused write); close it so the\n'
+        '  // request, pcb and buffers are freed instead of leaking until a reboot.\n'
+        '  const uint32_t progressNow = millis();\n'
+        '  if (_lastProgress == 0) _lastProgress = progressNow;\n'
+        '  if (_state > RESPONSE_SETUP && _state < RESPONSE_END &&\n'
+        '      (progressNow - _lastProgress) > 10000) {\n'
+        '    _state = RESPONSE_FAILED;\n'
+        '    request->client()->close();\n'
+        '    return 0;\n'
+        '  }\n\n'
+        '  _ackedLength += len;\n\n'
+        '  size_t payloadlen{0};  // amount of data to be written to tcp sockbuff during this call, used as return value of this method\n\n'
+        '  // send http headers first'
+    ),
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponses.cpp",
+        r'    if \(_writtenHeadersLength < _assembled_headers\.length\(\)\) \{',
+        '    if (pcb_written == 0 && request->client()->space() > 0) {\n'
+        '      // Vandeta: room available but nothing accepted = lwIP ERR_MEM.\n'
+        '      _state = RESPONSE_FAILED;\n'
+        '      request->client()->close();\n'
+        '      return 0;\n'
+        '    }\n'
+        '    if (_writtenHeadersLength < _assembled_headers.length()) {'
+    ),
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponses.cpp",
+        r'        if \(added_len != _send_buffer_len - _send_buffer_offset\) \{',
+        '        if (added_len == 0 && request->client()->space() > 0) {\n'
+        '          // Vandeta: see the header path - ERR_MEM with room is a dead\n'
+        '          // connection, not back-pressure.\n'
+        '          _state = RESPONSE_FAILED;\n'
+        '          request->client()->close();\n'
+        '          return payloadlen;\n'
+        '        }\n'
+        '        if (added_len != _send_buffer_len - _send_buffer_offset) {'
+    ),
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponses.cpp",
+        r'    // execute sending whatever we have in sock buffs now\n    request->client\(\)->send\(\);\n    _writtenLength \+= payloadlen;',
+        '    // execute sending whatever we have in sock buffs now\n'
+        '    request->client()->send();\n'
+        '    _writtenLength += payloadlen;\n'
+        '    if (payloadlen) _lastProgress = millis();'
+    ),
+    # --- AsyncTCP one-segment cap: TRIED AND REVERTED (row 304) ------------
+    # Capping add() to one MSS so at most one pbuf is parked was measured on
+    # the board: the first page load still truncated at 4,308 of 4,700 B and
+    # every later request plus ping failed (no route to host).  It is the same
+    # wedge as rows 270-272 - the driver pool is gone after the first response
+    # - so the cap bought nothing and is deliberately not applied.  The route
+    # that can work is the Wi-Fi core build (CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP
+    # or more static TX buffers), which needs the precompiled Arduino core to
+    # be rebuilt; the project tree cannot change those settings.
+    # The 2xMSS staging buffer is the big per-response allocation.  On the
+    # T-Embed the WebUI starts with ~22 KB internal free and every 8,600 B asset
+    # allocates/frees 2.8 KB there; measured after the mDNS fix, two responses
+    # complete and the third takes the station link down (ping 0/2).  This board
+    # has 8 MB of PSRAM that the transfer path already uses for its big buffers,
+    # so stage the response body there and keep internal DRAM for the Wi-Fi
+    # driver.  Internal remains the fallback if PSRAM is unavailable.
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponses.cpp",
+        r'        auto p = new \(std::nothrow\) std::array<uint8_t, ASYNC_RESPONCE_BUFF_SIZE>;',
+        '        // Vandeta: PSRAM first, internal as the fallback (see patch file).\n'
+        '        std::array<uint8_t, ASYNC_RESPONCE_BUFF_SIZE> *p = nullptr;\n'
+        '        void *raw = heap_caps_malloc(sizeof(*p), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);\n'
+        '        if (raw) p = new (raw) std::array<uint8_t, ASYNC_RESPONCE_BUFF_SIZE>;\n'
+        '        if (!p) p = new (std::nothrow) std::array<uint8_t, ASYNC_RESPONCE_BUFF_SIZE>;'
+    ),
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponses.cpp",
+        r'#include <algorithm>',
+        '#include <algorithm>\n#include <esp_heap_caps.h>'
+    ),
+    # Restore 2xMSS if a tree still carries the reverted 1xMSS experiment.
+    # Measured on the board: 1xMSS delivered only 2,662 of 8,600 bytes on the
+    # FIRST response and the link died, versus four full responses at 2xMSS.
+    (
+        ".pio/libdeps/*/ESPAsyncWebServer/src/WebResponseImpl.h",
+        r'#define ASYNC_RESPONCE_BUFF_SIZE CONFIG_LWIP_TCP_MSS\n',
+        '#define ASYNC_RESPONCE_BUFF_SIZE CONFIG_LWIP_TCP_MSS * 2\n'
+    ),
 ]
 
 for file_pattern, search, replace in conflicts:

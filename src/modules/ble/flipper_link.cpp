@@ -1,6 +1,7 @@
 #include "flipper_link.h"
 #include "ble_common.h"
 #include "core/dev/build_info.h"
+#include "core/sd_functions.h" // storage RPCs: md5File(), setupSdCard()
 #include "core/dev/flipper_font.h" // 5x7 glyphs for the streamed frame
 #include "core/display.h"
 #include "core/i18n.h" // menu labels in the streamed frame
@@ -73,6 +74,48 @@ static void pbString(std::vector<uint8_t> &out, uint32_t field, const String &s)
     pbBytes(out, field, (const uint8_t *)s.c_str(), s.length());
 }
 
+static bool pbReadVarint(const uint8_t *d, size_t n, size_t &i, uint64_t &v);
+
+/// Find a length-delimited field and hand back its bytes (no copy).
+static bool pbFieldBytes(const uint8_t *d, size_t n, uint32_t want, const uint8_t *&out, size_t &outLen) {
+    size_t i = 0;
+    while (i < n) {
+        uint64_t tag;
+        if (!pbReadVarint(d, n, i, tag)) return false;
+        uint32_t field = tag >> 3, wire = tag & 7;
+        if (wire == 0) {
+            uint64_t v;
+            if (!pbReadVarint(d, n, i, v)) return false;
+        } else if (wire == 2) {
+            uint64_t len;
+            if (!pbReadVarint(d, n, i, len)) return false;
+            if (i + len > n) return false;
+            if (field == want) {
+                out = d + i;
+                outLen = (size_t)len;
+                return true;
+            }
+            i += (size_t)len;
+        } else if (wire == 5) {
+            i += 4;
+        } else if (wire == 1) {
+            i += 8;
+        } else return false;
+    }
+    return false;
+}
+
+/// A UTF-8 string field, length-bounded (a wire string is not NUL-terminated).
+static String pbFieldString(const uint8_t *d, size_t n, uint32_t want) {
+    const uint8_t *b = nullptr;
+    size_t l = 0;
+    if (!pbFieldBytes(d, n, want, b, l)) return String();
+    String s;
+    s.reserve(l);
+    for (size_t k = 0; k < l; k++) s += (char)b[k];
+    return s;
+}
+
 static bool pbReadVarint(const uint8_t *d, size_t n, size_t &i, uint64_t &v) {
     v = 0;
     int shift = 0;
@@ -110,6 +153,25 @@ enum : uint32_t {
     FL_APP_BUTTON_RELEASE = 50,
     FL_APP_BUTTON_PRESS_RELEASE = 75,
     FL_STOP_SESSION = 19,
+    // Storage / property / clock. These are the kinds the app's session opens
+    // with (7, 9, 14, 28, 37, 59, 61 as measured on the 1.5 image): without
+    // them the device card reads "No SD card" and Remote Control reads "Not
+    // Found". Field ids from flipperzero-protobuf/flipper.proto.
+    FL_STORAGE_LIST_REQ = 7,
+    FL_STORAGE_LIST_RES = 8,
+    FL_STORAGE_READ_REQ = 9,
+    FL_STORAGE_READ_RES = 10,
+    FL_STORAGE_MD5_REQ = 14,
+    FL_STORAGE_MD5_RES = 15,
+    FL_STORAGE_STAT_REQ = 24,
+    FL_STORAGE_STAT_RES = 25,
+    FL_STORAGE_INFO_REQ = 28,
+    FL_STORAGE_INFO_RES = 29,
+    FL_SYS_SET_DATETIME_REQ = 37,
+    FL_STORAGE_TS_REQ = 59,
+    FL_STORAGE_TS_RES = 60,
+    FL_PROPERTY_GET_REQ = 61,
+    FL_PROPERTY_GET_RES = 62,
 };
 
 // A D-pad key that arrived while the Flipper Link page owned the screen. The
@@ -193,7 +255,16 @@ static void flHandleInputEvent(const uint8_t *d, size_t n) {
     Serial.printf("[FLIPPER] input key=%u type=%u\n", (unsigned)key, (unsigned)type);
 }
 
+// Console probe capture: `flipper rpc <hex>` runs a request through the same
+// handler the app reaches over BLE and reads the reply without a phone.
+static std::vector<uint8_t> *flCaptureOut = nullptr;
+static bool flProbeMode = false;
+
 static void flSend(const std::vector<uint8_t> &main) {
+    if (flCaptureOut) {
+        *flCaptureOut = main;
+        return;
+    }
     if (!flTx || !flConnected) return;
     // notify() on a pipe nobody subscribed to only logs "failed to send value";
     // the app subscribes to the frame pipe when its Remote screen opens.
@@ -245,13 +316,55 @@ static void flPublishStatus() {
     flLastStatusMs = millis();
 }
 
-static std::vector<uint8_t> flEnvelope(uint32_t commandId, uint32_t status, const std::vector<uint8_t> &content) {
+/// First varint value of a field (0 when absent).
+static bool pbFieldVarint(const uint8_t *d, size_t n, uint32_t want, uint64_t &out) {
+    size_t i = 0;
+    while (i < n) {
+        uint64_t tag;
+        if (!pbReadVarint(d, n, i, tag)) return false;
+        uint32_t field = tag >> 3, wire = tag & 7;
+        if (wire == 0) {
+            uint64_t v;
+            if (!pbReadVarint(d, n, i, v)) return false;
+            if (field == want) {
+                out = v;
+                return true;
+            }
+        } else if (wire == 2) {
+            uint64_t len;
+            if (!pbReadVarint(d, n, i, len)) return false;
+            i += (size_t)len;
+        } else if (wire == 5) {
+            i += 4;
+        } else if (wire == 1) {
+            i += 8;
+        } else return false;
+    }
+    return false;
+}
+
+/// Wrap a sub-message into a length-delimited field.
+static std::vector<uint8_t> pbWrap(uint32_t field, const std::vector<uint8_t> &inner) {
+    std::vector<uint8_t> body;
+    pbTag(body, field, 2);
+    pbVarint(body, inner.size());
+    body.insert(body.end(), inner.begin(), inner.end());
+    return body;
+}
+
+static std::vector<uint8_t> flEnvelope(
+    uint32_t commandId, uint32_t status, const std::vector<uint8_t> &content, bool hasNext = false
+) {
     std::vector<uint8_t> m;
     pbTag(m, 1, 0);
     pbVarint(m, commandId);
     if (status) {
         pbTag(m, 2, 0); // command_status 0 is OK and is omitted like proto3 does
         pbVarint(m, status);
+    }
+    if (hasNext) {
+        pbTag(m, 3, 0);
+        pbVarint(m, 1);
     }
     if (content.empty()) {
         pbTag(m, FL_EMPTY, 2);
@@ -372,6 +485,224 @@ static std::vector<uint8_t> flDeviceInfo() {
     return m;
 }
 
+// --- storage / property / clock RPCs ---------------------------------------
+// Flipper storage roots: /ext is the SD card, /int the internal flash. /any is
+// accepted and resolved to whichever is available. Status codes are the app's
+// own CommandStatus values (5 NOT_READY, 7 NOT_EXIST, 8 INVALID_PARAMETER).
+static FS *flFsForPath(const String &path, String &fsPath) {
+    if (path.startsWith("/ext")) {
+        fsPath = path.substring(4);
+        if (fsPath.length() == 0) fsPath = "/";
+        if (!sdcardMounted && !setupSdCard()) return nullptr;
+        return &SD;
+    }
+    if (path.startsWith("/int")) {
+        fsPath = path.substring(4);
+        if (fsPath.length() == 0) fsPath = "/";
+        return &LittleFS;
+    }
+    if (path.startsWith("/any")) {
+        fsPath = path.substring(4);
+        if (fsPath.length() == 0) fsPath = "/";
+        if (sdcardMounted || setupSdCard()) return &SD;
+        return &LittleFS;
+    }
+    return nullptr; // a path without a known root is an invalid name
+}
+
+/// One PB_Storage.File message (type=1, name=2, size=3, data=4, md5sum=5).
+static std::vector<uint8_t> pbFileMsg(
+    bool isDir, const String &name, uint32_t size, const String &md5 = String(),
+    const uint8_t *data = nullptr, size_t dataLen = 0
+) {
+    std::vector<uint8_t> f;
+    if (isDir) { // File.FILE is the proto3 default, only a directory is written
+        pbTag(f, 1, 0);
+        pbVarint(f, 1);
+    }
+    pbString(f, 2, name);
+    pbTag(f, 3, 0);
+    pbVarint(f, size);
+    if (data && dataLen) pbBytes(f, 4, data, dataLen);
+    if (md5.length()) pbString(f, 5, md5);
+    return f;
+}
+
+static void pbFileEntry(
+    std::vector<uint8_t> &out, bool isDir, const String &name, uint32_t size, const String &md5
+) {
+    std::vector<uint8_t> f = pbFileMsg(isDir, name, size, md5);
+    pbBytes(out, 1, f.data(), f.size()); // ListResponse.file is repeated
+}
+
+/// storage_list_request: answer with the entries of one directory.
+static uint32_t flStorageList(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String path = pbFieldString(d, n, 1);
+    uint64_t includeMd5 = 0;
+    pbFieldVarint(d, n, 2, includeMd5);
+    String fsPath;
+    FS *fs = flFsForPath(path, fsPath);
+    if (!fs) return 5;
+    File dir = fs->open(fsPath);
+    if (!dir) return 7;
+    if (!dir.isDirectory()) {
+        dir.close();
+        return 8;
+    }
+    std::vector<uint8_t> list;
+    int count = 0;
+    while (true) {
+        bool isDir = false;
+        String full = dir.getNextFileName(&isDir);
+        if (full.length() == 0) break;
+        String name = full.substring(full.lastIndexOf('/') + 1);
+        uint32_t size = 0;
+        String md5;
+        if (!isDir) {
+            File f = fs->open(full);
+            if (f && !f.isDirectory()) size = (uint32_t)f.size();
+            if (f) f.close();
+            if (includeMd5) md5 = md5File(*fs, full);
+        }
+        pbFileEntry(list, isDir, name, size, md5);
+        // The app asks for a directory, not the whole card: 128 entries is
+        // deeper than any browser row it draws, and bounds the reply size.
+        if (++count >= 128) break;
+    }
+    dir.close();
+    body = pbWrap(FL_STORAGE_LIST_RES, list);
+    return 0;
+}
+
+/// storage_read_request: one file's bytes. Bounded - a reply has to fit the
+/// app's read buffer and this board's internal DRAM.
+static uint32_t flStorageRead(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String path = pbFieldString(d, n, 1);
+    String fsPath;
+    FS *fs = flFsForPath(path, fsPath);
+    if (!fs) return 5;
+    File f = fs->open(fsPath, FILE_READ);
+    if (!f) return 7;
+    if (f.isDirectory()) {
+        f.close();
+        return 8;
+    }
+    size_t sz = f.size();
+    const size_t kMaxRead = 8 * 1024;
+    size_t take = sz > kMaxRead ? kMaxRead : sz;
+    std::vector<uint8_t> data(take);
+    size_t got = take ? f.read(data.data(), take) : 0;
+    f.close();
+    // ReadResponse.file is field 1, so the File message is wrapped twice.
+    std::vector<uint8_t> file = pbFileMsg(false, fsPath, (uint32_t)sz, String(), data.data(), got);
+    body = pbWrap(FL_STORAGE_READ_RES, pbWrap(1, file));
+    return 0;
+}
+
+/// storage_stat_request: type/size/name of one path.
+static uint32_t flStorageStat(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String path = pbFieldString(d, n, 1);
+    String fsPath;
+    FS *fs = flFsForPath(path, fsPath);
+    if (!fs) return 5;
+    File f = fs->open(fsPath);
+    if (!f) return 7;
+    bool isDir = f.isDirectory();
+    uint32_t size = isDir ? 0 : (uint32_t)f.size();
+    f.close();
+    std::vector<uint8_t> file = pbFileMsg(isDir, fsPath, size);
+    body = pbWrap(FL_STORAGE_STAT_RES, pbWrap(1, file));
+    return 0;
+}
+
+/// storage_md5sum_request
+static uint32_t flStorageMd5(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String path = pbFieldString(d, n, 1);
+    String fsPath;
+    FS *fs = flFsForPath(path, fsPath);
+    if (!fs) return 5;
+    String md5 = md5File(*fs, fsPath);
+    if (md5.length() == 0) return 7;
+    std::vector<uint8_t> inner;
+    pbString(inner, 1, md5);
+    body = pbWrap(FL_STORAGE_MD5_RES, inner);
+    return 0;
+}
+
+/// storage_timestamp_request
+static uint32_t flStorageTimestamp(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String path = pbFieldString(d, n, 1);
+    String fsPath;
+    FS *fs = flFsForPath(path, fsPath);
+    if (!fs) return 5;
+    File f = fs->open(fsPath);
+    if (!f) return 7;
+    time_t ts = f.getLastWrite();
+    f.close();
+    std::vector<uint8_t> inner;
+    pbTag(inner, 1, 0);
+    pbVarint(inner, (uint64_t)(ts < 0 ? 0 : ts));
+    body = pbWrap(FL_STORAGE_TS_RES, inner);
+    return 0;
+}
+
+/// storage_info_request: the free/total space the device card reads.
+static uint32_t flStorageInfo(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String path = pbFieldString(d, n, 1);
+    FS *fs = nullptr;
+    String fsPath;
+    if (path.length()) fs = flFsForPath(path, fsPath);
+    else if (sdcardMounted || setupSdCard()) fs = &SD;
+    else fs = &LittleFS;
+    if (!fs) return 5;
+    // fs::FS has no space query of its own; only the concrete drivers do. SD is
+    // a SDFS and the internal flash a LittleFSFS, so ask the one we hold.
+    uint64_t total = 0, used = 0;
+    if (fs == (FS *)&SD) {
+        total = ((SDFS *)fs)->totalBytes();
+        used = ((SDFS *)fs)->usedBytes();
+    } else {
+        total = ((fs::LittleFSFS *)fs)->totalBytes();
+        used = ((fs::LittleFSFS *)fs)->usedBytes();
+    }
+    std::vector<uint8_t> inner;
+    pbTag(inner, 1, 0);
+    pbVarint(inner, total);
+    pbTag(inner, 2, 0);
+    pbVarint(inner, total > used ? total - used : 0);
+    body = pbWrap(FL_STORAGE_INFO_RES, inner);
+    return 0;
+}
+
+/// property_get_request: the values the app reads for its status rows.
+static uint32_t flPropertyGet(const uint8_t *d, size_t n, std::vector<uint8_t> &body) {
+    String key = pbFieldString(d, n, 1);
+    String value;
+    if (key == "devinfo.battery.charge.level") value = String((int)getBattery());
+    else if (key == "devinfo.battery.charge.state") value = isCharging() ? "Charging" : "Discharging";
+    else if (key == "devinfo.firmware.version") value = String(vndVersion());
+    else if (key == "devinfo.hardware.model") value = "T-Embed CC1101";
+    else {
+        // Once per key: the next unseen key is visible on the console instead
+        // of silently answering empty.
+        static std::vector<String> logged;
+        if (logged.size() < 16) {
+            bool seen = false;
+            for (auto &k : logged)
+                if (k == key) seen = true;
+            if (!seen) {
+                logged.push_back(key);
+                Serial.printf("[FLIPPER] property_get unknown key: %s\n", key.c_str());
+            }
+        }
+    }
+    std::vector<uint8_t> inner;
+    pbString(inner, 1, key);
+    pbString(inner, 2, value);
+    body = pbWrap(FL_PROPERTY_GET_RES, inner);
+    return 0;
+}
+
 static void flHandleMain(const uint8_t *d, size_t n) {
     size_t i = 0;
     uint64_t commandId = 0;
@@ -479,18 +810,104 @@ static void flHandleMain(const uint8_t *d, size_t n) {
             reply = flEnvelope((uint32_t)commandId, 0, {});
             break;
         }
+        // --- the kinds the app's session opens with -----------------------
+        case FL_STORAGE_LIST_REQ:
+        case FL_STORAGE_READ_REQ:
+        case FL_STORAGE_STAT_REQ:
+        case FL_STORAGE_MD5_REQ:
+        case FL_STORAGE_INFO_REQ:
+        case FL_STORAGE_TS_REQ:
+        case FL_PROPERTY_GET_REQ: {
+            std::vector<uint8_t> body;
+            uint32_t status = 0;
+            switch (kind) {
+                case FL_STORAGE_LIST_REQ: status = flStorageList(content, contentLen, body); break;
+                case FL_STORAGE_READ_REQ: status = flStorageRead(content, contentLen, body); break;
+                case FL_STORAGE_STAT_REQ: status = flStorageStat(content, contentLen, body); break;
+                case FL_STORAGE_MD5_REQ: status = flStorageMd5(content, contentLen, body); break;
+                case FL_STORAGE_INFO_REQ: status = flStorageInfo(content, contentLen, body); break;
+                case FL_STORAGE_TS_REQ: status = flStorageTimestamp(content, contentLen, body); break;
+                default: status = flPropertyGet(content, contentLen, body); break;
+            }
+            // has_next stays 0: every handler above answers in one message, and
+            // a stray has_next would make the app wait for a second one.
+            reply = flEnvelope((uint32_t)commandId, status, status ? std::vector<uint8_t>() : body);
+            break;
+        }
+        case FL_SYS_SET_DATETIME_REQ: {
+            // Nothing to set (the board has no RTC of its own); accepting the
+            // request keeps the app's queue in step instead of erroring.
+            reply = flEnvelope((uint32_t)commandId, 0, {});
+            break;
+        }
         default:
             // 3 = ERROR_NOT_IMPLEMENTED. Answering with the id keeps the app's
             // request queue in step; silence would look like a dropped link.
-            Serial.printf("[FLIPPER] rpc kind=%u len=%u -> not implemented\n", (unsigned)kind, (unsigned)contentLen);
+            // Log each unknown kind ONCE, with its bytes, so the next gap is
+            // visible on the console instead of needing the app's traffic.
+            {
+                static std::vector<uint32_t> logged;
+                bool seen = false;
+                for (auto k : logged)
+                    if (k == kind) seen = true;
+                if (!seen && logged.size() < 32) {
+                    logged.push_back(kind);
+                    Serial.printf("[FLIPPER] rpc kind=%u UNKNOWN len=%u bytes=", (unsigned)kind, (unsigned)contentLen);
+                    for (size_t b = 0; b < contentLen && b < 24; b++) Serial.printf("%02X", content[b]);
+                    Serial.println();
+                }
+            }
             reply = flEnvelope((uint32_t)commandId, 3, {});
             break;
     }
     flSend(reply);
-    if (flFrameWanted) {
+    if (flFrameWanted && !flProbeMode) {
         flFrameWanted = false;
         flSendMenuFrame();
     }
+}
+
+/**********************************************************************
+**  flipperRpcProbe - run one hex-encoded PB.Main request through the same
+**  handler the app reaches over BLE, and return the reply as hex.
+**
+**  Exists so the RPC layer can be checked from the console (`flipper rpc
+**  <hex>`) without a phone in the loop: the app's own answer path is what is
+**  being tested, not a parallel implementation.
+**********************************************************************/
+String flipperRpcProbe(const String &hexIn) {
+    auto nibble = [](char c) -> int {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return -1;
+    };
+    std::vector<uint8_t> req;
+    for (size_t i = 0; i + 1 < hexIn.length(); i += 2) {
+        int hi = nibble(hexIn[i]), lo = nibble(hexIn[i + 1]);
+        if (hi < 0 || lo < 0) return String("bad hex");
+        req.push_back((uint8_t)((hi << 4) | lo));
+    }
+    if (req.empty()) return String("bad hex");
+
+    std::vector<uint8_t> out;
+    flCaptureOut = &out;
+    flProbeMode = true;
+    flFrameWanted = false;
+    flHandleMain(req.data(), req.size());
+    flFrameWanted = false;
+    flProbeMode = false;
+    flCaptureOut = nullptr;
+
+    String hex;
+    hex.reserve(out.size() * 2);
+    static const char *digits = "0123456789abcdef";
+    for (uint8_t b : out) {
+        hex += digits[b >> 4];
+        hex += digits[b & 0x0F];
+    }
+    if (hex.length() == 0) return String("no reply");
+    return hex;
 }
 
 static void flFeed(const uint8_t *d, size_t n) {

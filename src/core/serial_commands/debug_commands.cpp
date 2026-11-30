@@ -16,6 +16,7 @@
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
 #include "modules/bjs_interpreter/interpreter.h"
 #endif
+#include "modules/ble/flipper_link.h" // `flipper rpc <hex>`: drive the app's RPC handler
 
 /*********************************************************************
 **  Developer Options CLI verbs (the renamed USB Debugging page)
@@ -601,13 +602,21 @@ static void settleAndDump(uint32_t ms = 2600) {
 // pulsing made a single `ui down` scroll the menu two or three rows. The timeout
 // only exists so a UI busy inside a blocking screen cannot hang the console, and
 // the flag is cleared afterwards so no phantom press is left behind.
-static void injectKey(volatile bool *flag) {
-    *flag = true;
+// Returns true when a screen consumed the press (the flag was taken), false
+// when it timed out unread. injectMoveKey() needs that: the UI can act on the
+// step within the wait, i.e. before its "did anything change?" baseline is
+// snapped, and the retry then moved the menu a second row.
+static bool injectKey(volatile bool *flag) {
+    queueSyntheticPress(*flag);
     AnyKeyPress = true;
     SerialCmdPress = true;
     uint32_t start = millis();
     while (*flag && millis() - start < 250) vTaskDelay(pdMS_TO_TICKS(5));
-    *flag = false;
+    bool consumed = !*flag;
+    // A press no screen read is dropped together with the rotary step it queued
+    // on an encoder board; otherwise the next menu would consume the leftover.
+    retractSyntheticPress(*flag);
+    return consumed;
 }
 
 // Inject one movement key and report whether the UI actually acted on it.
@@ -619,7 +628,13 @@ static void injectKey(volatile bool *flag) {
 // move down drifts" looked like. A press that produced no change is re-sent
 // once; only a menu with nothing to move to (a single row) stays inert.
 static bool injectMoveKey(volatile bool *flag) {
-    injectKey(flag);
+    // Consumed: the key reached the screen, so never resend it - the change was
+    // already made before settleUi() took its baseline (measured as a two-row
+    // jump from one `move prev` about one run in three).
+    if (injectKey(flag)) {
+        settleUi();
+        return true;
+    }
     if (settleUi()) return true;
     injectKey(flag);
     return settleUi();
@@ -1123,6 +1138,40 @@ static uint32_t livebootCallback(cmd *c) {
     return true;
 }
 
+// --------------------------------------------------------------------------
+// flipper rpc <hex> - run one hex-encoded PB.Main request through the handler
+// the Android app reaches over BLE, and print the reply as hex. This is the
+// console half of the Flipper Link check: it exercises the app's own dispatch,
+// encoding and storage answers without a phone in the loop, so a wrong status
+// code or a missing field is visible here rather than as a silent "Not Found"
+// on the app's screen.
+// --------------------------------------------------------------------------
+static uint32_t flipperCallback(cmd *c) {
+    if (!requireDebug()) return false;
+    Command cmd(c);
+    String action = cmd.getArgument(0).getValue();
+    action.trim();
+    action.toLowerCase();
+
+    if (action == "rpc") {
+        String hex = cmd.getArgument(1).getValue();
+        hex.trim();
+        if (hex.length() == 0) {
+            serialDevice->println("usage: flipper rpc <hex-encoded PB.Main request>");
+            return false;
+        }
+        serialDevice->println("FLIPPER RPC REPLAY " + flipperRpcProbe(hex));
+        return true;
+    }
+
+    serialDevice->println(
+        "flipper rpc <hex> - replay one PB.Main request and print the reply\n"
+        "  e.g. storage_info:  \"\" -> request  e2 01 00 (field 28, empty body)\n"
+        "  the reply is the same envelope the app receives over BLE"
+    );
+    return true;
+}
+
 void createDebugCommands(SimpleCLI *cli) {
     Command usbDebug = cli->addCommand("usbdebug,usb_dbg,dbg", usbDebugCallback);
     usbDebug.addPosArg("action", "status");
@@ -1197,4 +1246,8 @@ void createDebugCommands(SimpleCLI *cli) {
     Command liveboot = cli->addCommand("liveboot,lboot", livebootCallback);
     liveboot.addPosArg("action", "status");
     liveboot.addPosArg("script", "");
+
+    Command flipper = cli->addCommand("flipper", flipperCallback);
+    flipper.addPosArg("action", "");
+    flipper.addPosArg("hex", "");
 }
