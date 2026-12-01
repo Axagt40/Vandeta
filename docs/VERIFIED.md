@@ -3,6 +3,20 @@
 Each entry was measured on the flashed image, not inferred from a build.
 Test scripts live in [`tools/tests/`](../tools/tests/).
 
+## nRF jammer pause and file viewer (2026-12-01)
+
+Image `nogit-20261201-202902`, 5,349,984 B, sha256
+`280c4270bae10082c95dcec73a6b3a7bfbc8a425adc41be3ce2930f0a2861d87`, flashed at
+`0x0` with NVS kept. **Jammer:** the screen opened `STATE : PAUSED` with no
+`[nrfjam] start`; `ui next` moved Test -> WiFi with no transmission; Select
+logged `[nrfjam] start mode=WiFi type=Sequential list=16 ch=2 tx=1`; Select
+logged `[nrfjam] pause tx=0`; Select restarted it; Esc logged
+`[nrfjam] stop tx=0`. The ring dump decoded to PAUSED / RUNNING / PAUSED. The
+jammer's hold-Select type cycle is code-only here (the console injects one
+press, not a hold). **File viewer:** the font, first-scroll and Esc fixes in
+`src/core/scrollableTextArea.cpp` were compiled and flashed, but the viewer was
+not opened on the panel this pass, so no visual check is claimed.
+
 ## WebUI and Flipper Link on the phone (2026-11-30)
 
 Image `nogit-20261130-213117`, 5,350,864 B, sha256

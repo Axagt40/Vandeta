@@ -25,6 +25,19 @@ The 1.5-pre build `nogit-20261127-221849` (5,334,240 B) is now the official
 - Still open and stated on the page: HTTPS MITM bodies above ~480 B and the
   per-session DRAM drift, IPv6 DNS, and headless BLE spam.
 
+**2026-12-01 update** - `vandeta.bin` 5,349,984 B, sha256
+`280c4270bae10082c95dcec73a6b3a7bfbc8a425adc41be3ce2930f0a2861d87`; app image
+5,284,448 B, sha256
+`2c582d52862e8bb3ef6dace4f53078dfff8263ddefc0946501a2eb97f5e6be48`; build
+`nogit-20261201-202902`.
+- **nRF jammer** - the original single-screen target list is back, with the last
+  selection remembered. It opens paused, Select starts/pauses it, scrolling
+  pauses first so a scrolled-over target is never transmitted, and holding
+  Select while paused cycles Sequential/FHSS/Enchanted.
+- **File viewer** - Back leaves View File, the first scroll no longer skips a
+  line, and closing the viewer no longer leaves later screens in the small
+  basic font (the size was restored with `setTextFont`).
+
 ## vandeta-1.5-pre - 2026-11-17 (pre-release)
 
 Assets: `vandeta.bin`, `vandeta.bin.sha256`

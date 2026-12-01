@@ -6,7 +6,7 @@
 #include <globals.h>
 
 /*
-    Jam types (Sel cycles through them):
+    Jam types (Sel starts/pauses; hold Sel while paused cycles the type):
 
       Sequential  - walk the mode's channel list in order, retune every loop
       FHSS        - same, in shuffled order
@@ -39,9 +39,21 @@
     so most of every visit was an off-frequency chirp). ENCH_DWELL_US is 15x the
     lock time, so the whole visit radiates on-frequency. A 40-channel rotation is
     ~80 ms, still inside a BLE connection event cadence.
+
+    UI: this is the original single screen - Next/Prev scrolls the target list
+    in place, the selection is remembered between visits, and nothing is
+    radiated until the user asks for it. The screen opens PAUSED, and Sel is the
+    start/pause button. Scrolling while running pauses first, so browsing the
+    list can never transmit on the rows passed over (the rows used to retarget
+    the running carrier, which radiated every intermediate target). Hold Sel
+    while paused to cycle the jam type.
 */
 
 #define ENCH_DWELL_US 2000 // 15x the ~130 us PLL lock: the whole visit is on-air
+
+// How long a Sel press has to repeat before it counts as a hold (the board
+// re-asserts SelPress about every 200 ms while the button is down).
+#define SEL_HOLD_MS 450
 
 // Enchanted's own BLE coverage, swapped in for the two BLE rows only. BLE data
 // channel k sits at 2402 + 2k MHz, i.e. nRF24 channel 2 + 2k, so the 40 data
@@ -112,9 +124,9 @@ void nrf_jammer() {
     NRF24_MODE mode = nrf_setMode();
     int NRFOnline = 1;
 
-    static const char *typeNames[] = {"Sequential", "FHSS      ", "Enchanted "};
+    static const char *typeNames[] = {"Sequential", "FHSS", "Enchanted"};
 
-    // Remembered between visits so the picker opens on the row that was used
+    // Remembered between visits so the screen opens on the row that was used
     // last instead of always at the top of the list.
     static int jamLastTarget = 0;
     static int jamLastType = 0;
@@ -189,69 +201,24 @@ void nrf_jammer() {
     };
     const int modeCount = (int)(sizeof(modes) / sizeof(modes[0]));
 
-    // --- target and type are chosen with the carrier OFF --------------------
-    // Next/Prev used to retarget a running jammer, and the carrier came up on
-    // every intermediate row as the user scrolled past it: selecting "Zigbee"
-    // meant radiating Test, WiFi, BLE, Bluetooth, USB and Video on the way. A
-    // picker that runs before any transmission (and between transmissions) makes
-    // the choice a menu, not a sweep, so a target the user only scrolled over
-    // is never radiated on.
-    auto pickTarget = [&](int current) -> int {
-        int picked = -1;
-        std::vector<Option> opts;
-        for (int i = 0; i < modeCount; i++) {
-            String label = String(modes[i].name);
-            label.trim();
-            opts.push_back({label, [&picked, i]() { picked = i; }});
-        }
-        opts.push_back({"Cancel", []() {}});
-        loopOptions(opts, MENU_TYPE_SUBMENU, "JAM TARGET", current);
-        returnToMenu = false;
-        EscPress = false; // Esc cancelled the picker, not the jammer
-        return picked;
-    };
-
-    auto pickType = [&](int current) -> int {
-        int picked = -1;
-        std::vector<Option> opts;
-        for (int i = 0; i < 3; i++) {
-            String label = String(typeNames[i]);
-            label.trim();
-            opts.push_back({label, [&picked, i]() { picked = i; }});
-        }
-        opts.push_back({"Cancel", []() {}});
-        loopOptions(opts, MENU_TYPE_SUBMENU, "JAM TYPE", current);
-        returnToMenu = false;
-        EscPress = false;
-        return picked;
-    };
-
-    int modeIndex = pickTarget(jamLastTarget);
-    if (modeIndex < 0) {
-        Serial.println("[nrfjam] cancelled at target picker, nothing transmitted");
-        return;
-    }
-    jamLastTarget = modeIndex;
-
-    int typePick = pickType(jamLastType);
-    if (typePick < 0) {
-        Serial.println("[nrfjam] cancelled at type picker, nothing transmitted");
-        return;
-    }
-    jamType = (uint8_t)typePick;
-    jamLastType = typePick;
-
     if (nrf_start(mode)) {
         jamMode = mode;
+
+        int modeIndex = jamLastTarget;
+        if (modeIndex < 0 || modeIndex >= modeCount) modeIndex = 0;
+        jamType = (uint8_t)(jamLastType % 3);
 
         int hopIndex = 0;
         bool redraw = true;
         bool need_reshuffle = true;
-        bool need_restart = true; // carrier + per-type state, at entry and after every change
         uint8_t shuffled_idx[128];
         int targetY = -1;
         uint32_t lastTargetDraw = 0;
         uint8_t parkedCh = 0;
+
+        // The screen opens paused: no carrier, nothing radiated until Sel.
+        bool paused = true;
+        bool need_restart = false;
 
         if (CHECK_NRF_SPI(mode)) {
             // PA, address, payload and rate BEFORE the carrier. setDataRate()
@@ -308,48 +275,184 @@ void nrf_jammer() {
                 view.count = sizeof(enchAdvChannels) / sizeof(enchAdvChannels[0]);
             }
 
-            // One place that puts the radio into a known state: carrier off,
-            // per-type state cleared, carrier back up on the new list's first
-            // channel. Reached at entry and after every mode/type change, so a
-            // change can never inherit the previous list's channel, a half
-            // finished rotation or a powered-down chip.
-            if (need_restart) {
-                jamCarrierOff();
-                enchRotate = 0;
+            // --- keys -------------------------------------------------------
+            bool navNext = check(NextPress);
+            bool navPrev = !navNext && check(PrevPress);
+            if (navNext || navPrev) {
+                // Scrolling is a pause-and-choose, never a live retarget: the
+                // carrier goes off first, so no row passed over radiates.
+                if (!paused) {
+                    paused = true;
+                    jamCarrierOff();
+                    if (bruceConfig.usbDebug) {
+                        Serial.printf("[nrfjam] pause tx=%d\n", jamCarrierUp ? 1 : 0);
+                    }
+                }
+                modeIndex += navNext ? 1 : -1;
+                if (modeIndex >= modeCount) modeIndex = 0;
+                if (modeIndex < 0) modeIndex = modeCount - 1;
+                jamLastTarget = modeIndex;
                 hopIndex = 0;
                 need_reshuffle = true;
-                parkedCh = view.count ? view.channels[0] : 0;
-                if (view.count) jamCarrierOn(parkedCh);
-                if (bruceConfig.usbDebug) {
-                    Serial.printf(
-                        "[nrfjam] start mode=%s type=%s list=%u ch=%u tx=%d\n",
-                        view.name,
-                        typeNames[jamType],
-                        (unsigned)view.count,
-                        (unsigned)parkedCh,
-                        jamCarrierUp ? 1 : 0
-                    );
+                enchRotate = 0;
+                parkedCh = 0;
+                redraw = true;
+                continue;
+            }
+
+            if (check(SelPress)) {
+                if (!paused) {
+                    paused = true;
+                    jamCarrierOff();
+                    if (bruceConfig.usbDebug) {
+                        Serial.printf("[nrfjam] pause tx=%d\n", jamCarrierUp ? 1 : 0);
+                    }
+                } else {
+                    // A short press starts; a held press cycles the jam type.
+                    // The board re-asserts SelPress while the button is down,
+                    // so a second assertion inside the hold window is the hold.
+                    bool hold = false;
+                    unsigned long heldAt = millis();
+                    while (millis() - heldAt < SEL_HOLD_MS) {
+                        if (SelPress) {
+                            hold = true;
+                            break;
+                        }
+                        delay(10);
+                    }
+                    if (hold) {
+                        // Drain the repeats so the release is not read as a
+                        // second click. Wait for 300 ms with no assertion
+                        // instead of only for a false flag: the repeats arrive
+                        // every ~200 ms and a gap between two of them would
+                        // otherwise end this loop while the button is still
+                        // down, and the next repeat would toggle the jammer.
+                        unsigned long lastRepeat = millis();
+                        while (millis() - lastRepeat < 300) {
+                            if (SelPress) {
+                                SelPress = false;
+                                lastRepeat = millis();
+                            }
+                            delay(10);
+                        }
+                        jamType = (uint8_t)((jamType + 1) % 3);
+                        jamLastType = jamType;
+                        hopIndex = 0;
+                        need_reshuffle = true;
+                        enchRotate = 0;
+                        parkedCh = 0;
+                        if (bruceConfig.usbDebug) {
+                            Serial.printf(
+                                "[nrfjam] type=%s paused tx=%d\n", typeNames[jamType], jamCarrierUp ? 1 : 0
+                            );
+                        }
+                    } else {
+                        paused = false;
+                        need_restart = true;
+                    }
                 }
-                need_restart = false;
                 redraw = true;
             }
 
+            if (check(EscPress)) break;
+
+            // --- engine -----------------------------------------------------
+            if (!paused) {
+                if (need_restart) {
+                    // One place that puts the radio into a known state: carrier
+                    // off, per-type state cleared, carrier back up on the new
+                    // list's first channel.
+                    jamCarrierOff();
+                    enchRotate = 0;
+                    hopIndex = 0;
+                    need_reshuffle = true;
+                    parkedCh = view.count ? view.channels[0] : 0;
+                    if (view.count) jamCarrierOn(parkedCh);
+                    if (bruceConfig.usbDebug) {
+                        Serial.printf(
+                            "[nrfjam] start mode=%s type=%s list=%u ch=%u tx=%d\n",
+                            view.name,
+                            typeNames[jamType],
+                            (unsigned)view.count,
+                            (unsigned)parkedCh,
+                            jamCarrierUp ? 1 : 0
+                        );
+                    }
+                    need_restart = false;
+                    redraw = true;
+                }
+
+                if (jamType == 2) {
+                    // Enchanted: a locked carrier on every channel of the list,
+                    // in order, with no listening and no gap. Transmitting
+                    // starts in the restart block above, so the first tick
+                    // already radiates.
+                    if (view.count) {
+                        uint8_t ch = view.channels[enchRotate % view.count];
+                        enchRotate++;
+                        NRFradio.setChannel(ch);
+                        parkedCh = ch;
+                        delayMicroseconds(ENCH_DWELL_US);
+                    }
+
+                    if (targetY >= 0 && (millis() - lastTargetDraw) >= 250) {
+                        String t = "TGT    : " + enchTargetLine(parkedCh, view.count);
+                        tft.fillRect(0, targetY, tftWidth, tft.fontHeight(FP) + 2, bruceConfig.bgColor);
+                        tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
+                        tft.setTextSize(FP);
+                        tft.setCursor(BORDER_PAD_X, targetY);
+                        tft.print(t);
+                        lastTargetDraw = millis();
+                    }
+                } else {
+                    hopIndex++;
+                    if (hopIndex >= (int)view.count) {
+                        hopIndex = 0;
+                        need_reshuffle = true;
+                    }
+                    uint8_t ch_idx;
+                    if (jamType == 1) {
+                        if (need_reshuffle) {
+                            for (size_t i = 0; i < view.count; i++) shuffled_idx[i] = i;
+                            shuffleChannels(shuffled_idx, view.count);
+                            need_reshuffle = false;
+                        }
+                        ch_idx = shuffled_idx[hopIndex];
+                    } else {
+                        ch_idx = hopIndex;
+                    }
+                    if (CHECK_NRF_SPI(mode) && view.count) {
+                        parkedCh = view.channels[ch_idx];
+                        NRFradio.setChannel(parkedCh);
+                    }
+                }
+            } else {
+                // Belt and braces: a paused screen never leaves the carrier up.
+                jamCarrierOff();
+            }
+
+            // --- screen -----------------------------------------------------
             if (redraw) {
                 drawMainBorderWithTitle("NRF JAMMER", false);
                 printSubtitle("NRF function Jammer");
                 padprintln("STATUS : " + String(NRFOnline) + " ACTIVE");
-                String _modeName = String(modes[modeIndex].name) + "            ";
-                _modeName = _modeName.substring(0, 13);
-                padprintln("MODE : " + _modeName);
-                padprintln("TYPE : " + String(typeNames[jamType]));
+                padprintln("STATE  : " + String(paused ? "PAUSED" : "RUNNING"));
+                String _modeName = String(modes[modeIndex].name);
+                _modeName.trim();
+                padprintln("MODE   : " + _modeName);
+                padprintln("TYPE   : " + String(typeNames[jamType]));
                 // Remember the y of the target line so Enchanted can refresh it
                 // in place (one line per second, not a full-page redraw).
                 targetY = tft.getCursorY();
                 tft.fillRect(0, targetY, tftWidth, tft.fontHeight(FP) + 2, bruceConfig.bgColor);
-                padprintln("TGT  : " + (jamType == 2 ? enchTargetLine(parkedCh, view.count) : String("sweep")));
+                padprintln(
+                    "TGT    : " +
+                    (paused ? String("-") : (jamType == 2 ? enchTargetLine(parkedCh, view.count) : String("sweep")))
+                );
                 padprintln("");
-                padprintln("> Target: Next/Prev");
-                padprintln("> Type: Sel");
+                padprintln(paused ? "> Start/Pause: Sel" : "> Pause: Sel");
+                padprintln("> Switch Mode: Next/Prev");
+                padprintln("> Type: hold Sel");
                 padprintln("> Exit: Esc");
 
                 tft.drawRoundRect(5, 5, tftWidth - 10, tftHeight - 10, 5, bruceConfig.priColor);
@@ -361,76 +464,6 @@ void nrf_jammer() {
                 redraw = false;
                 lastTargetDraw = millis();
             }
-
-            if (jamType == 2) {
-                // Enchanted: a locked carrier on every channel of the list, in
-                // order, with no listening and no gap. Transmitting starts in
-                // the restart block above, so the first tick already radiates.
-                if (view.count) {
-                    uint8_t ch = view.channels[enchRotate % view.count];
-                    enchRotate++;
-                    NRFradio.setChannel(ch);
-                    parkedCh = ch;
-                    delayMicroseconds(ENCH_DWELL_US);
-                }
-
-                if (targetY >= 0 && (millis() - lastTargetDraw) >= 250) {
-                    String t = "TGT  : " + enchTargetLine(parkedCh, view.count);
-                    tft.fillRect(0, targetY, tftWidth, tft.fontHeight(FP) + 2, bruceConfig.bgColor);
-                    tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-                    tft.setTextSize(FP);
-                    tft.setCursor(BORDER_PAD_X, targetY);
-                    tft.print(t);
-                    lastTargetDraw = millis();
-                }
-            } else {
-                hopIndex++;
-                if (hopIndex >= (int)view.count) {
-                    hopIndex = 0;
-                    need_reshuffle = true;
-                }
-                uint8_t ch_idx;
-                if (jamType == 1) {
-                    if (need_reshuffle) {
-                        for (size_t i = 0; i < view.count; i++) shuffled_idx[i] = i;
-                        shuffleChannels(shuffled_idx, view.count);
-                        need_reshuffle = false;
-                    }
-                    ch_idx = shuffled_idx[hopIndex];
-                } else {
-                    ch_idx = hopIndex;
-                }
-                if (CHECK_NRF_SPI(mode) && view.count) {
-                    parkedCh = view.channels[ch_idx];
-                    NRFradio.setChannel(parkedCh);
-                }
-            }
-
-            // A change is a pause-and-choose, never a live retarget: the
-            // carrier is off for the whole time the picker is on screen.
-            bool navKey = check(NextPress);
-            if (check(PrevPress)) navKey = true;
-            if (navKey) {
-                jamCarrierOff();
-                int pick = pickTarget(modeIndex);
-                if (pick >= 0) {
-                    modeIndex = pick;
-                    jamLastTarget = pick;
-                }
-                need_restart = true;
-                redraw = true;
-            }
-            if (check(SelPress)) {
-                jamCarrierOff();
-                int pick = pickType((int)jamType);
-                if (pick >= 0) {
-                    jamType = (uint8_t)pick;
-                    jamLastType = pick;
-                }
-                need_restart = true;
-                redraw = true;
-            }
-            if (check(EscPress)) break;
         }
 
         jamCarrierOff();

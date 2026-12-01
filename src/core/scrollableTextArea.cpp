@@ -47,8 +47,10 @@ void ScrollableTextArea::scrollUp() {
 }
 
 void ScrollableTextArea::scrollDown() {
-    if (firstVisibleLine + _maxVisibleLines <= linesBuffer.size()) {
-        if (firstVisibleLine == 0) firstVisibleLine++;
+    // Advance one line, not two: the old firstVisibleLine == 0 special case
+    // added an extra increment, so the first scroll skipped a line and the
+    // view jumped 0 -> 2.
+    if (firstVisibleLine + _maxVisibleLines < linesBuffer.size()) {
         firstVisibleLine++;
         _redraw = true;
     }
@@ -66,7 +68,8 @@ void ScrollableTextArea::scrollToLine(size_t lineNumber) {
 }
 
 String ScrollableTextArea::getLine(size_t lineNumber) {
-    return linesBuffer[(lineNumber >= linesBuffer.size()) ? linesBuffer.size() : lineNumber];
+    if (lineNumber >= linesBuffer.size()) return String("");
+    return linesBuffer[lineNumber];
 }
 
 size_t ScrollableTextArea::getMaxLines() { return linesBuffer.size(); }
@@ -74,11 +77,14 @@ size_t ScrollableTextArea::getMaxLines() { return linesBuffer.size(); }
 void ScrollableTextArea::show(bool force) {
     draw(force);
 
-    while (check(SelPress)) {
+    // The button that opened the viewer may still be down: wait for it to be
+    // released first, then wait for Sel or Esc. Esc used to do nothing here,
+    // which left Back dead on the View File screen.
+    while (check(SelPress) || check(EscPress)) {
         update(force);
         yield();
     }
-    while (!check(SelPress)) {
+    while (!check(SelPress) && !check(EscPress)) {
         update(force);
         yield();
     }
@@ -161,7 +167,9 @@ void ScrollableTextArea::addLine(const String &text) {
 
     // Automatically split into multiple lines
     while (start < text.length()) {
-        size_t len = _maxCharactersPerLine;
+        // A zero here would make `start += len` loop forever; a viewer that
+        // was given too small an area must still terminate.
+        size_t len = _maxCharactersPerLine ? _maxCharactersPerLine : 1;
 
         if (!firstLine && _indentWrappedLines) {
             buff = " " + text.substring(start, start + len - 1); // Reduce length for space
@@ -214,7 +222,10 @@ void ScrollableTextArea::draw(bool force) {
     }
 
     lastVisibleLine = firstVisibleLine + lines;
-    tft.setTextFont(_fSize);
+    // Restore the text SIZE (the old code restored it with setTextFont(),
+    // which loaded font #1 instead and left every later screen in the small
+    // basic font).
+    tft.setTextSize(_fSize);
 
     _redraw = false;
 }
