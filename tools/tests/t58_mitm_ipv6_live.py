@@ -24,7 +24,7 @@ DHCPv6 network sends.
 
     ~/.platformio/penv/bin/python tools/tests/t58_mitm_ipv6_live.py [/dev/ttyACM0]
 
-Run it under FREEBUFF/tools/devlock.sh (one port open only).
+Run it under tools/devlock.sh (one port open only).
 """
 import ipaddress
 import json
