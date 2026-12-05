@@ -110,6 +110,9 @@ public:
     int usbDebug = 0;        // the switch: developer console + speed profile
     int usbDebugDevMode = 0; // alias of usbDebug (speed over stability profile)
     int usbDebugBinary = 0;  // 0 = text CLI, 1 = framed binary protocol
+    // Jammer safety cutoff: 0 = the 30 s cap is enforced, 1 = a jammer runs
+    // until Esc. Developer Options only; 0 is the shipped behaviour.
+    int jamNoTimeout = 0;
 
     // Battery (Config > Battery). Plain persisted ints: a bruce.conf written
     // before these existed simply keeps the defaults below.
@@ -278,6 +281,8 @@ public:
     void validateUsbDebugDevModeValue();
     void setUsbDebugBinary(int value);
     void validateUsbDebugBinaryValue();
+    void setJamNoTimeout(int value);
+    void validateJamNoTimeoutValue();
     void setBatterySaver(int value);
     void validateBatterySaverValue();
     void setChargeLimit(int value);

@@ -156,7 +156,7 @@ async function requestGet(url, data) {
   });
 }
 
-async function requestPost(url, data) {
+  async function requestPost(url, data, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
     // Form-urlencoded, not multipart: the firmware's POST handlers read
     // urlencoded args, and a multipart body made every text POST (/cm, /edit,
@@ -172,12 +172,23 @@ async function requestPost(url, data) {
     let req = new XMLHttpRequest();
     req.open("POST", realUrl, true);
     req.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    // A request the device never answers must not stay pending: runNavigation()
+    // holds SCREEN_NAVIGATING off while it waits, so one lost /cm left the pad
+    // dead for the rest of the session (the "stops navigating after two
+    // presses" report). Time it out and let the caller decide.
+    req.timeout = timeoutMs;
+    req.ontimeout = () => reject(new Error("Timeout"));
     req.onload = () => {
       if (req.status >= 200 && req.status < 300) {
         resolve(req.responseText);
       } else if (req.status === 401) {
         handleAuthError();
         reject(new Error(`Unauthorized access (401)`));
+      } else if (req.status === 503) {
+        // The device's nav queue (depth 8) is full: this tap was not taken.
+        const busy = new Error("Busy");
+        busy.busy = true;
+        reject(busy);
       } else {
         reject(new Error(`Request failed with status ${req.status}`));
       }
@@ -538,15 +549,27 @@ async function runNavigation(direction) {
       hold: "nav hold",
     };
     const cmd = language[direction.toLowerCase()] || "nav " + direction.toLowerCase();
-    await requestPost("/cm", { cmnd: cmd });
+    // A full nav queue answers 503 without taking the key: retry it once
+    // instead of dropping the tap (and instead of a modal alert over the
+    // mirror). Any other failure keeps the last frame and logs, so the pad
+    // never becomes a dead control.
+    try {
+      await requestPost("/cm", { cmnd: cmd });
+    } catch (error) {
+      if (!error.busy) throw error;
+      await new Promise((r) => setTimeout(r, 150));
+      await requestPost("/cm", { cmnd: cmd });
+    }
     // The device queues the key, so its reply arrives before the repaint.
     // A tap paints in well under 100 ms; the long press needs the hold first.
     const settle = direction.toLowerCase() === "hold" ? 950 : 90;
     await new Promise((r) => setTimeout(r, settle));
     await reloadScreen();
   } catch (error) {
-    alert("Failed to run command: " + error.message);
-    console.error(error);
+    if (!SCREEN_RELOAD_FAILED) {
+      SCREEN_RELOAD_FAILED = true;
+      console.error("Failed to run command:", error);
+    }
   } finally {
     SCREEN_NAVIGATING = false;
   }
@@ -554,41 +577,82 @@ async function runNavigation(direction) {
 
 const btnForceReload = $("#force-reload");
 let SCREEN_RELOAD = false;
+let SCREEN_RELOAD_FAILED = false;
+let SCREEN_RELOAD_P = null;
 async function reloadScreen() {
-  if (SCREEN_RELOAD) return;
+  // Wait for a reload already in flight instead of dropping this one: the
+  // navigator reloaded after a tap while a 2 s poll was still reading, and the
+  // tap's new frame never came.
+  if (SCREEN_RELOAD_P) return SCREEN_RELOAD_P;
   SCREEN_RELOAD = true;
   btnForceReload.classList.add("reloading");
-  try {
-    let binResponse = await fetch((IS_DEV ? "/bruce" : "") + "/getscreen");
-    let arrayBuffer = await binResponse.arrayBuffer();
-    let screenData = new Uint8Array(arrayBuffer);
-    await renderTFT(screenData);
-  } catch (error) {
-    console.error("Failed to reload screen:", error);
-    alert("Failed to reload screen: " + error.message);
-  } finally {
-    btnForceReload.classList.remove("reloading");
-    SCREEN_RELOAD = false;
-  }
+  SCREEN_RELOAD_P = (async () => {
+    // A device that stops answering mid-frame (the async server is also
+    // drawing) used to leave this fetch pending forever: SCREEN_RELOAD stayed
+    // true and every later reload returned early, so the mirror froze and the
+    // pad looked dead. 5 s is well over a full frame's round trip.
+    const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const abortTimer = ac ? setTimeout(() => ac.abort(), 5000) : null;
+    try {
+      let binResponse = await fetch(
+        (IS_DEV ? "/bruce" : "") + "/getscreen",
+        ac ? { signal: ac.signal } : undefined
+      );
+      // 503 is the board saying "a frame does not fit right now", not a broken
+      // link: one short retry recovers it while the next poll is 2 s away.
+      if (binResponse.status === 503) {
+        await new Promise((r) => setTimeout(r, 250));
+        binResponse = await fetch(
+          (IS_DEV ? "/bruce" : "") + "/getscreen",
+          ac ? { signal: ac.signal } : undefined
+        );
+      }
+      if (!binResponse.ok) throw new Error(`HTTP ${binResponse.status}`);
+      let arrayBuffer = await binResponse.arrayBuffer();
+      let screenData = new Uint8Array(arrayBuffer);
+      await renderTFT(screenData);
+      SCREEN_RELOAD_FAILED = false;
+    } catch (error) {
+      // A modal alert on a phone covers the very mirror it complains about,
+      // and a poll that keeps failing used to stack one alert per retry.
+      // Report the first failure of a streak and keep the last frame.
+      if (!SCREEN_RELOAD_FAILED) {
+        SCREEN_RELOAD_FAILED = true;
+        console.error("Failed to reload screen:", error);
+      }
+    } finally {
+      if (abortTimer) clearTimeout(abortTimer);
+      btnForceReload.classList.remove("reloading");
+      SCREEN_RELOAD = false;
+      SCREEN_RELOAD_P = null;
+    }
+  })();
+  return SCREEN_RELOAD_P;
 }
 
 const eConfigAutoReload = $("#navigator-auto-reload");
 let AUTO_RELOAD_SCREEN = null;
 async function taskReloader() {
-  let timer = parseInt(eConfigAutoReload.value);
-  let navigatorOpen = $(".dialog.navigator:not(.hidden)");
-  if (timer <= 0 || !navigatorOpen) {
-    if (AUTO_RELOAD_SCREEN) {
-      clearTimeout(AUTO_RELOAD_SCREEN);
-      AUTO_RELOAD_SCREEN = null;
-    }
-
-    return;
+  // Stop the previous chain before starting another: taskReloader used to hand
+  // its timeout to nobody, so AUTO_RELOAD_SCREEN stayed null, the clearing
+  // above could never cancel it, and every change of the selector (or every
+  // open of the navigator) left a second chain relaying /getscreen on its own
+  // schedule. Two chains show two different screens in turn - the unstable
+  // mirror reported from a phone.
+  if (AUTO_RELOAD_SCREEN) {
+    clearTimeout(AUTO_RELOAD_SCREEN);
+    AUTO_RELOAD_SCREEN = null;
   }
+  const timer = parseInt(eConfigAutoReload.value);
+  const navigatorOpen = $(".dialog.navigator:not(.hidden)");
+  if (timer <= 0 || !navigatorOpen) return;
 
+  // Queue the next poll only after this one finished: on a slow link the
+  // next fetch used to start while the previous one was still reading.
   await reloadScreen();
-  setTimeout(taskReloader, timer);
-  // better use setTimeout instead of setInterval to avoid overlapping calls
+  if (parseInt(eConfigAutoReload.value) !== timer) return; // changed meanwhile
+  if (!$(".dialog.navigator:not(.hidden)")) return; // closed meanwhile
+  AUTO_RELOAD_SCREEN = setTimeout(taskReloader, timer);
 }
 async function autoReloadScreen() {
   let timer = parseInt(eConfigAutoReload.value);
@@ -642,13 +706,25 @@ async function renderTFT(data) {
 
   const loadImage = async (url) => {
     if (imageCache[url]) return imageCache[url];
-    return new Promise((resolve, reject) => {
+    // Resolve to null on failure instead of rejecting, and never wait forever:
+    // /file?action=image reads the SD card on the same async task that serves
+    // /getscreen, so it can take seconds. One image that never loads used to
+    // hang renderTFT (and therefore every later reload) for the whole session -
+    // the mirror stopped after a couple of taps, over a black area where the
+    // image should be.
+    return new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => {
-        imageCache[url] = img;
-        resolve(img);
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (ok) imageCache[url] = img;
+        resolve(ok ? img : null);
       };
-      img.onerror = (err) => reject(err);
+      const timer = setTimeout(() => finish(false), 3000);
+      img.onload = () => finish(true);
+      img.onerror = () => finish(false);
       img.src = url;
     });
   };
@@ -656,6 +732,7 @@ async function renderTFT(data) {
   const drawImageCached = async (img_url, input) => {
     if (IS_DEV) img_url = "/bruce" + img_url;
     let img = await loadImage(img_url);
+    if (!img) return; // keep the frame, skip only this image
     let drawX = input.x;
     let drawY = input.y;
 
@@ -748,8 +825,27 @@ async function renderTFT(data) {
     return r;
   };
 
+  // Validate the whole frame BEFORE the canvas is touched. A response that
+  // ends in the middle of a packet (the board's socket can be closed under
+  // load, and a slow frame can be cut by the client's abort) used to clear the
+  // canvas and then paint only the ops that arrived: the top of a menu drawn,
+  // the rest gone, navigation still working - the "after ~8 clicks parts of the
+  // GUI are missing" report. Keeping the previous frame and letting the next
+  // reload try again is always better than a half-painted screen.
+  let p = 0;
+  let frameOk = data.length >= 3;
+  while (frameOk && p < data.length) {
+    if (data[p] !== 0xaa) frameOk = false;
+    else if (p + 3 > data.length) frameOk = false;
+    else if (data[p + 1] < 3 || p + data[p + 1] > data.length) frameOk = false;
+    else p += data[p + 1];
+  }
+  if (!frameOk) return false;
+
   let offset = 0;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // No blanket clearRect: the frame paints its own background with FILLSCREEN,
+  // and a frame that only carries changed rows (the menus' incremental repaint)
+  // must leave the rest of the screen exactly as it was.
   let screenText = []; // Collect all text rendered on screen
 
   while (offset < data.length) {
@@ -883,27 +979,32 @@ async function renderTFT(data) {
         if (input.bg == input.fg) {
           input.bg = 0;
         }
-        ctx.fillStyle = color565toCSS(input.bg);
-
         input.txt = input.txt.replaceAll("\\n", ""); // remove new lines
         screenText.push(input.txt); // Collect text for WiFi detection
 
-        var fw = input.size === 3 ? 13.5 : input.size === 2 ? 9 : 4.5;
-        var o = 0;
-        if (fn === 15) o = input.txt.length * fw;
-        if (fn === 14) o = (input.txt.length * fw) / 2;
-        // draw a rectangle at the text area, to avoid overlapping texts
-        ctx.fillRect(
-          input.x - o,
-          input.y,
-          input.txt.length * fw,
-          input.size * 8,
-        );
-
-        ctx.fillStyle = color565toCSS(input.fg);
+        // Measure the rendered glyphs instead of assuming 4.5 px per
+        // character: a monospace font at this pixel size is wider than
+        // that, iOS Safari's is wider still, so the cleared rectangle
+        // stayed narrower than the text and the tail of the previous row
+        // showed under the new one (the overlapping-text artifacts).
         ctx.font = `${input.size * 8}px monospace`;
         ctx.textBaseline = "top";
         ctx.textAlign = fn === 14 ? "center" : fn === 15 ? "right" : "left";
+        const textW = ctx.measureText(input.txt).width;
+        const textX =
+          fn === 15 ? input.x - textW : fn === 14 ? input.x - textW / 2 : input.x;
+
+        // Only erase when the firmware itself drew an opaque background: the
+        // logger reports the transparent form (setTextColor(fg) only) as
+        // bg == fg, and filling that rectangle painted a black box behind
+        // every text row on the themed launcher (the black artifacts). The
+        // device leaves those pixels alone, so this client must too.
+        if (input.bg !== input.fg) {
+          ctx.fillStyle = color565toCSS(input.bg);
+          ctx.fillRect(textX, input.y, textW, input.size * 8);
+        }
+
+        ctx.fillStyle = color565toCSS(input.fg);
         ctx.fillText(input.txt, input.x, input.y);
         break;
 

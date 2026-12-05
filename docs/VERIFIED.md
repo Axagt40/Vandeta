@@ -44,7 +44,7 @@ internal 57,307 B free (largest 20,468).
 
 Image `nogit-20261125-212403`, 5,156,112 B, sha256
 `15aaec874ad31084022a260ef727b904634c57273abcdc2c0833074e7dce8bc4`, flashed at
-`0x0` with NVS kept. `FREEBUFF/tmp/netwar_check.py` passed: `WiFi > Attacks`
+`0x0` with NVS kept. `tmp/netwar_check.py` passed: `WiFi > Attacks`
 lists `Wifi Atks / Evil Portal / NetCut / Netwar / Responder / Brucegotchi /
 WiFi Pass Recovery / Back`; opening `Netwar` auto-hosts the dashboard; `netwar
 status` reads `NETWAR DASHBOARD ON ... all=8 mine=0 other=8 DISABLED`.

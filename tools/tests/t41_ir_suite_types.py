@@ -17,7 +17,7 @@ drives the real functions, so what is checked is what the device will run:
 
 Nothing stays on the card: the harness deletes every file it writes.
 
-    python3 FREEBUFF/tests/t41_ir_suite_types.py [port]
+    python3 tools/tests/t41_ir_suite_types.py [port]
 """
 import os
 import re
@@ -27,7 +27,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SUITE = os.path.join(ROOT, "src", "modules", "ir", "ir_suite_src", "Vandeta_IR_Suite.js")
-TOOL = os.path.join(ROOT, "FREEBUFF", "tools", "usb_debug.py")
+TOOL = os.path.join(ROOT, "usb_debug.py")
 PORT = sys.argv[1] if len(sys.argv) > 1 else "/dev/ttyACM0"
 
 passes = 0
@@ -97,7 +97,7 @@ for (var i = 0; i < CATS.length; i++) {
     // Grouping all 295 TV codes costs ~6.6 s on the board, which the USB runner
     // reads as a silent script; the first 60 are enough to prove the binding
     // walks the library (the full-library grouping is covered by the host
-    // harness in FREEBUFF/tmp/irsuite_host_check.js).
+    // harness in tmp/irsuite_host_check.js).
     var probe = total > 60 ? 60 : total;
     var fams = familyIndexes(cat, trig, probe);
     c4(total > 0 && fams.length > 0, cat.label + ": " + total + " " + trig + " codes, " + fams.length + " families in the first " + probe);

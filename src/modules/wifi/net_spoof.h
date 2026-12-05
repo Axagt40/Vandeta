@@ -220,6 +220,47 @@ uint32_t netspoof_svcb_suppressed();
 uint32_t netspoof_ipv6_dropped();
 
 /**
+ * @brief DNS queries that arrived over IPv6 (1.6 item 1).
+ *
+ * Counted before the layer-2 hook drops the frame; the answer path still has
+ * to be built, so a non-zero value here is what proves a client is resolving
+ * over the RA-provided IPv6 resolver instead of the IPv4 path.
+ */
+uint32_t netspoof_ipv6_dns();
+
+/**
+ * @brief DNS queries that were answered over IPv6 (1.6 item 1).
+ *
+ * `netspoof_ipv6_dns()` counts every query seen on that path; this counts the
+ * ones the engine actually answered (the pinned/TLS-endpoint A answer and the
+ * empty AAAA/SVCB/HTTPS answer that forces the IPv4 fallback). A run where the
+ * first climbs and this stays at 0 means the queries arrived but no rule or
+ * pinned address matched.
+ */
+uint32_t netspoof_ipv6_answers();
+
+/**
+ * @brief Neighbor Advertisements sent to claim the router's IPv6 address.
+ *
+ * A poisoned client only sends its IPv6 DNS here once its neighbour entry for
+ * the router points at this board; this counts the advertisements that moved
+ * it. Non-zero together with `netspoof_ipv6_answers()` is the end-to-end
+ * picture: the claim landed and the query was answered.
+ */
+uint32_t netspoof_ipv6_na();
+
+/**
+ * @brief Distinct next-hop addresses learned for the IPv6 claim.
+ *
+ * Zero means nothing has been observed yet and the claim uses the gateway's
+ * EUI-64 link-local. Non-zero names how many addresses the engine learned from
+ * the router's advertisements and from clients' own DNS destinations - the
+ * path that covers a resolver handed out by stateful DHCPv6, which never
+ * appears in an RDNSS option.
+ */
+uint32_t netspoof_ipv6_claims();
+
+/**
  * @brief Add a DNS rule.
  * @param domain name to match, or "*" for every query
  * @param ip dotted quad returned for a match

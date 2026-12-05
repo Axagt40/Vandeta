@@ -644,13 +644,41 @@ void configureWebServer() {
                 screenBinBufferSize = desiredSize;
             }
 
-            size_t binSize = 0;
-            tft.getBinLog(screenBinBuffer, binSize);
-            if (binSize > screenBinBufferSize) {
-                request->send(500, "text/plain", "Screen buffer overflow");
+            // The response copies this buffer onto the heap, and the radio's
+            // TX buffers come from the same internal pool: a snapshot served
+            // while it is nearly gone parks the socket until the phone hangs
+            // up, which is what took the whole Wi-Fi link down (ping 0/2) after
+            // a few minutes of navigator use. Answer 503 instead - the page
+            // retries once and keeps the frame it has.
+            // 4 KB, not 10: measured on the board with a phone page and the
+            // navigator open, internal free sits just under 10 KB as a matter of
+            // course (the async server and the TCP stack hold the rest), so a
+            // 10 KB gate refused every frame and the mirror went black. A frame
+            // is 1.3 KB and the response copies it once; 4 KB leaves the copy,
+            // the header and the task stacks room while still refusing when the
+            // pool is genuinely gone (that is when a send parks the socket).
+            if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < 4 * 1024) {
+                request->send(503, "text/plain", "low memory, retry");
                 return;
             }
-            request->send(200, "application/octet-stream", (const uint8_t *)screenBinBuffer, binSize);
+            // One snapshot per 150 ms at most. Auto-reload (2 s) and a manual
+            // reload can overlap, and two builds sharing this static buffer
+            // hand the first response a half-overwritten frame - exactly the
+            // missing chunks this page was reporting. Re-sending the last
+            // complete snapshot is cheap and always coherent.
+            static uint32_t snapMs = 0;
+            static size_t snapLen = 0;
+            if (snapLen == 0 || millis() - snapMs >= 150) {
+                size_t binSize = 0;
+                tft.getBinLog(screenBinBuffer, binSize);
+                if (binSize > screenBinBufferSize) {
+                    request->send(500, "text/plain", "Screen buffer overflow");
+                    return;
+                }
+                snapLen = binSize;
+                snapMs = millis();
+            }
+            request->send(200, "application/octet-stream", (const uint8_t *)screenBinBuffer, snapLen);
         }
     });
 

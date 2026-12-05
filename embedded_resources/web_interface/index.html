@@ -4,8 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vandeta</title>
-    <link rel="stylesheet" href="/index.css" />
-    <link rel="stylesheet" href="/theme.css" />
+    <!-- One asset at a time. The board answers a handful of concurrent
+         connections before its internal heap runs out (measured: 18.5 KB free,
+         9.7 KB largest block), and a request that arrives over that limit parks
+         instead of failing - the browser then waits for its stylesheet or its
+         script for ever and the WebUI looks broken (black areas where the page
+         never painted, a pad that answers no more). The old order asked for
+         index.css and theme.css together and index.js after them. Loading them
+         in sequence costs two extra round trips and keeps the server inside its
+         budget. theme.css is generated on the board from the current colours,
+         so it stays a separate file. -->
+    <script>
+      (function () {
+        function loadCss(href, next) {
+          var link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = href;
+          link.onload = next;
+          link.onerror = next; // a missing theme keeps the built-in colours
+          document.head.appendChild(link);
+        }
+        function loadJs() {
+          var script = document.createElement("script");
+          script.src = "/index.js";
+          document.body.appendChild(script);
+        }
+        window.addEventListener("DOMContentLoaded", function () {
+          loadCss("/index.css", function () {
+            loadCss("/theme.css", loadJs);
+          });
+        });
+      })();
+    </script>
   </head>
 
   <body>
@@ -695,6 +725,5 @@
       <div class="text"></div>
     </div>
     <div class="upload-area hidden"></div>
-    <script src="/index.js"></script>
   </body>
 </html>

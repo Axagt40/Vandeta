@@ -8,6 +8,10 @@
 static const uint32_t MAX_SEQUENCE = 50;
 static const uint32_t DURATION_CYCLES = 3;
 
+// Safety cutoff, same value and same place as upstream Bruce: one check at the
+// end of each mode's loop, because the four modes never share a loop.
+static const uint32_t MAX_JAMMER_RUNTIME = 30000;
+
 static const char *JAM_MODE_NAMES[] = {"FULL POWER", "INTERMITTENT", "NOISE STORM", "FREQ SWEEP"};
 
 RFJammer::RFJammer(bool full) {
@@ -111,6 +115,8 @@ void RFJammer::setup() {
         case RF_JAM_SWEEP: run_sweep_jammer(); break;
         default: break;
     }
+
+    if (timedOut) displayWarning("Safety timeout (30s) reached", true);
 }
 
 void RFJammer::display_banner() {
@@ -266,6 +272,10 @@ void RFJammer::run_full_jammer() {
             update_display(currentTime - startTime);
         }
 
+        if (!bruceConfig.jamNoTimeout && millis() - startTime > MAX_JAMMER_RUNTIME) {
+            timedOut = true;
+            break;
+        }
     }
     digitalWrite(nTransmitterPin, LOW);
 }
@@ -331,6 +341,10 @@ void RFJammer::run_itmt_jammer() {
             pulseCount += 200;
         }
 
+        if (!bruceConfig.jamNoTimeout && millis() - startTime > MAX_JAMMER_RUNTIME) {
+            timedOut = true;
+            break;
+        }
     }
     digitalWrite(nTransmitterPin, LOW);
 }
@@ -412,6 +426,10 @@ void RFJammer::run_noise_jammer() {
             break;
         }
 
+        if (!bruceConfig.jamNoTimeout && millis() - startTime > MAX_JAMMER_RUNTIME) {
+            timedOut = true;
+            break;
+        }
 
         delay(50); // Low CPU usage since hardware handles TX
     }
@@ -505,6 +523,10 @@ void RFJammer::run_sweep_jammer() {
             update_display(currentTime - startTime);
         }
 
+        if (!bruceConfig.jamNoTimeout && millis() - startTime > MAX_JAMMER_RUNTIME) {
+            timedOut = true;
+            break;
+        }
     }
 
     digitalWrite(nTransmitterPin, LOW);

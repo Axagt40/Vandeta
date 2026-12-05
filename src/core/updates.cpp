@@ -26,11 +26,15 @@ extern "C" void *__real_esp_mbedtls_mem_calloc(size_t n, size_t size);
 extern "C" void __real_esp_mbedtls_mem_free(void *ptr);
 
 extern "C" void *__wrap_esp_mbedtls_mem_calloc(size_t n, size_t size) {
-    // 512 rather than 2048: every byte mbedTLS takes out of internal DRAM is a
-    // byte the TLS record writes cannot use, and the asset transfer failed in
-    // send_ssl_data / data_to_read while ~12 KB of internal was still the
-    // largest block. Small handshake buffers are cheap in PSRAM.
-    if (n * size >= 512) {
+    // 64 rather than 2048 (and 512 before that): every byte mbedTLS takes out of
+    // internal DRAM is a byte the TLS record writes cannot use. 512 still left
+    // the Menu path short - Config > Updates reached the handshake with 23,003 B
+    // internal free and answered HTTPClient -5 in esp-aes three times in a row,
+    // while the same fetch from the console (`upd check`) started at 24,527 B and
+    // succeeded. The small allocations below 512 B (the AES contexts) are not
+    // DMA buffers, so PSRAM is a valid home for them; only the fallback runs in
+    // internal DRAM now.
+    if (n * size >= 64) {
         void *p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
         if (p != nullptr) return p;
     }
@@ -60,6 +64,11 @@ struct ReleaseInfo {
     // ~10 KB of them alive through the download starved the TLS handshake
     // (measured: internal free 25,995, largest block 7,156 -> `dl http=-2`).
     bool notesNameThisBuild = false;
+    // The build this release's image was cut from (`nogit-YYYYMMDD-HHMMSS`),
+    // read out of the same notes scan as the flag above. The prompt puts it on
+    // screen so a board that keeps offering an update says WHICH build it is
+    // offering - the tag alone cannot answer that, every rebuild keeps it.
+    String releaseBuild;
     String binUrl;
     String binDigest; // lowercase hex, no "sha256:" prefix
     size_t binSize = 0;
@@ -122,6 +131,39 @@ static int updCompareVersions(const String &a, const String &b) {
 /// made the parse fail with NoMemory on this board. `body` is the dechunked,
 /// NUL-terminated list, so this release's object runs from its tag to the next
 /// one's tag.
+/// True when p holds `nogit-YYYYMMDD-HHMMSS` whole.
+static bool updIsBuildIdAt(const char *p, size_t remaining) {
+    if (remaining < 21) return false;
+    if (memcmp(p, "nogit-", 6) != 0) return false;
+    for (int i = 6; i < 14; i++)
+        if (!isdigit((unsigned char)p[i])) return false;
+    if (p[14] != '-') return false;
+    for (int i = 15; i < 21; i++)
+        if (!isdigit((unsigned char)p[i])) return false;
+    return true;
+}
+
+/// The build id the release's notes name, i.e. the build its image came from.
+/// The notes are ~10 KB, so this is answered from the raw response inside this
+/// release's own object, exactly like the flag below. The newest update section
+/// is prepended, so the first id in the object is the one for the current image.
+static void updBuildInNotesRaw(const char *body, const String &tag, String &out) {
+    out = "";
+    if (!body || tag.length() == 0) return;
+    String needle = "\"tag_name\":\"" + tag + "\"";
+    const char *start = strstr(body, needle.c_str());
+    if (!start) return;
+    const char *next = strstr(start + needle.length(), "\"tag_name\"");
+    size_t span = next ? (size_t)(next - start) : strlen(start);
+    if (span > 65536) span = 65536;
+    for (size_t i = 0; i + 21 <= span; i++) {
+        if (updIsBuildIdAt(start + i, span - i)) {
+            out = String(start + i).substring(0, 21);
+            return;
+        }
+    }
+}
+
 static bool updNotesNameThisBuildRaw(const char *body, const String &tag) {
     if (!body || tag.length() == 0) return false;
     String id = String(vndBuildId());
@@ -527,8 +569,13 @@ static size_t updReadChunkedBody(HTTPClient &http, WiFiClient *stream, char *bod
     return got;
 }
 
-/// 1 = a release was parsed, 0 = the body was incomplete (worth one retry),
-/// -1 = fatal, with the reason already on screen.
+/// Last HTTPClient code seen by the list fetch; -1..-N means the client itself
+/// failed. Only used to pick the message once the retries are spent.
+static int updLastHttpCode = 0;
+
+/// 1 = a release was parsed, 0 = the body was incomplete (worth a retry),
+/// -2 = a transient client/TLS failure (also worth a retry), -1 = fatal, with
+/// the reason already on screen.
 static int updFetchReleaseOnce(ReleaseInfo &out) {
     // The raw list is tens of kilobytes; it lives in PSRAM, and the JSON document
     // is built from it after the TLS client is gone.
@@ -551,8 +598,10 @@ static int updFetchReleaseOnce(ReleaseInfo &out) {
         WiFiClientSecure client;
         if (!updHttpBegin(http, client, UPD_API)) {
             heap_caps_free(body);
-            displayError("Cannot reach GitHub", true);
-            return -1;
+            // No connection, no answer: the next attempt can succeed, so this
+            // is transient rather than a reason to end the check here.
+            updLastHttpCode = -1;
+            return -2;
         }
         http.addHeader("Accept", "application/vnd.github+json");
         int code = http.GET();
@@ -563,14 +612,22 @@ static int updFetchReleaseOnce(ReleaseInfo &out) {
             // A negative code is HTTPClient's own failure; on this board the
             // common one is the TLS stack: with ~16 KB internal free the AES
             // driver cannot allocate and the client reports -5, which used to be
-            // shown as if GitHub had answered. Say what is actually short.
-            const size_t freeInt = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
-            if (code < 0 && freeInt < UPD_TLS_COMFORT_INTERNAL_FREE) {
-                Serial.printf("[UPD] fetch failed with %d at internal free=%u\n", code, (unsigned)freeInt);
-                displayError(i18n("Not enough RAM to update"), true);
-            } else {
-                displayError("GitHub answered " + String(code), true);
+            // shown as if GitHub had answered - and it ended the check outright,
+            // so a board that had just rebooted from an OTA (measured: 23,623 B
+            // internal free, esp-aes "Failed to allocate memory") told its owner
+            // "Not enough RAM to update" while the same fetch answered a second
+            // later. The heap state moves, so this is retried; the message is
+            // only shown when the retries are spent.
+            if (code < 0) {
+                Serial.printf(
+                    "[UPD] fetch failed with %d at internal free=%u\n",
+                    code,
+                    (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL)
+                );
+                updLastHttpCode = code;
+                return -2;
             }
+            displayError("GitHub answered " + String(code), true);
             return -1;
         }
         got = updReadChunkedBody(http, http.getStreamPtr(), body, kMaxBody);
@@ -649,6 +706,7 @@ static int updFetchReleaseOnce(ReleaseInfo &out) {
         out.tag = rel["tag_name"].as<const char *>() ? rel["tag_name"].as<const char *>() : "";
         out.name = rel["name"].as<const char *>() ? rel["name"].as<const char *>() : out.tag;
         out.notesNameThisBuild = updNotesNameThisBuildRaw(body, out.tag);
+        updBuildInNotesRaw(body, out.tag, out.releaseBuild);
         out.version = updVersionOf(out.tag);
         out.binUrl = binAsset["browser_download_url"].as<const char *>();
         out.binDigest = updHexDigest(String(binAsset["digest"] | ""));
@@ -680,17 +738,28 @@ static int updFetchReleaseOnce(ReleaseInfo &out) {
 /// One retry on an incomplete body: a truncated list is a network event, not a
 /// reason to tell the owner the release list cannot be read.
 static bool updFetchRelease(ReleaseInfo &out) {
-    for (int attempt = 1; attempt <= 2; attempt++) {
+    // A truncated body (0) and a client/TLS failure (-2) both get another
+    // attempt: the second kind is what an OTA-rebooted board hits while its
+    // heap is still settling, and a retry is much better than telling the owner
+    // the update server is unreachable. A list that parses but carries no
+    // vandeta.bin (-1) is final - it says so and returns.
+    for (int attempt = 1; attempt <= 3; attempt++) {
         int result = updFetchReleaseOnce(out);
         if (result > 0) return true;
-        if (result < 0) return false;
-        Serial.printf("[UPD] release list attempt %d incomplete\n", attempt);
-        if (attempt < 2) {
+        if (result < 0 && result != -2) return false;
+        Serial.printf(
+            "[UPD] release list attempt %d %s\n", attempt, result == 0 ? "incomplete" : "transient failure"
+        );
+        if (attempt < 3) {
             displayTextLine(i18n("Retrying the release list..."));
             delay(1500);
         }
     }
-    displayError("Cannot read the release list", true);
+    if (updLastHttpCode < 0 && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < UPD_TLS_COMFORT_INTERNAL_FREE) {
+        displayError(i18n("Not enough RAM to update"), true);
+    } else {
+        displayError("Cannot read the release list", true);
+    }
     return false;
 }
 
@@ -1126,8 +1195,13 @@ static void updDownloadFirmware(const ReleaseInfo &rel, bool newer) {
 /// question reads as one prompt instead of a two-row menu.
 static bool updConfirmUpdate(const ReleaseInfo &rel, bool rebuild) {
     // One line the console can assert without reading the panel: the prompt's
-    // title, release and the size it shows.
-    Serial.printf("[UPD] prompt: Update found %s %u bytes\n", rel.tag.c_str(), (unsigned)rel.binSize);
+    // title, release, build and the size it shows.
+    Serial.printf(
+        "[UPD] prompt: Update found %s build=%s %u bytes\n",
+        rel.tag.c_str(),
+        rel.releaseBuild.length() ? rel.releaseBuild.c_str() : "?",
+        (unsigned)rel.binSize
+    );
     drawMainBorder(true);
     tft.setTextDatum(TC_DATUM);
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
@@ -1136,11 +1210,20 @@ static bool updConfirmUpdate(const ReleaseInfo &rel, bool rebuild) {
 
     tft.setTextSize(1);
     tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
-    tft.drawString(rel.tag + (rebuild ? String(" (rebuild)") : String()), tftWidth / 2, 56);
+    tft.drawString(rel.tag + (rebuild ? String(" (rebuild)") : String()), tftWidth / 2, 52);
+
+    // Which build the release was cut from: the line that tells a board stuck
+    // on "update found" whether it is being offered the image it already runs.
+    tft.drawString(
+        String(i18n("Build")) + ": " +
+            (rel.releaseBuild.length() ? rel.releaseBuild : String(i18n("not named"))),
+        tftWidth / 2,
+        66
+    );
 
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-    tft.drawString(i18n("Update now?"), tftWidth / 2, 78);
-    tft.drawString(String(i18n("Size")) + ": " + updHumanSize(rel.binSize), tftWidth / 2, 94);
+    tft.drawString(i18n("Update now?"), tftWidth / 2, 84);
+    tft.drawString(String(i18n("Size")) + ": " + updHumanSize(rel.binSize), tftWidth / 2, 98);
 
     tft.setTextDatum(MC_DATUM);
     tft.setTextColor(TFT_GREEN, bruceConfig.bgColor);
@@ -1258,10 +1341,11 @@ void updatesCheck() {
         return;
     }
     Serial.printf(
-        "[UPD] check: tag=%s ver=%s app=%d appSize=%u mergedSize=%u notesThisBuild=%d "
+        "[UPD] check: tag=%s ver=%s build=%s app=%d appSize=%u mergedSize=%u notesThisBuild=%d "
         "heap=%u psram=%u\n",
         rel.tag.c_str(),
         rel.version.c_str(),
+        rel.releaseBuild.length() ? rel.releaseBuild.c_str() : "?",
         (int)rel.appAvailable,
         (unsigned)rel.appSize,
         (unsigned)rel.binSize,

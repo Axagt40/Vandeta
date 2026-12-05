@@ -59,6 +59,10 @@ for t in tools/tests/t*.py; do python3 "$t" || echo "FAILED: $t"; done
 | `t32_half2_checks.py`, `t33_vandeta_suite.py` | Menu and binding regression sweeps |
 | `t37_vandeta_13_device.py` | The 1.3 feature set on device |
 | `t38_usb_eth_bridge.py`, `t39_eth_bridge_host.py` | The USB Ethernet bridge |
+| `t55_mitm_batch.py` | ARP pre-warm, retire-RA and resolver-pinning frames from `mitm selftest` |
+| `t56_mitm_live_android.py` | The same three on the wire, with the rooted phone as the victim |
+| `t57_mitm_ipv6_dns.py` | IPv6DNS/ND selftest hex: pseudo-header checksums, DNS contents, negative controls (`--log` needs no board) |
+| `t58_mitm_ipv6_live.py` | The IPv6 DNS answer end to end: ND claim moves the phone's next hop, Termux queries over IPv6, restore on stop |
 
-Companion payloads (`.js`, `.txt`, `.lay`) stay in `FREEBUFF/tests/`, where the
+Companion payloads (`.js`, `.txt`, `.lay`) stay in `tools/tests/`, where the
 development notes that use them live.

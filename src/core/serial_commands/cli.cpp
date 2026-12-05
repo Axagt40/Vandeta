@@ -1,5 +1,6 @@
 #include "cli.h"
 #include "badusb_commands.h"
+#include "ble_commands.h"
 #include "core/sd_functions.h"
 #include "crypto_commands.h"
 #include "debug_commands.h"
@@ -69,6 +70,7 @@ void SerialCli::setup() {
     createRfBitsCommands(&_cli); // bit editor + de Bruijn forcer
     createWatchCommands(&_cli); // blue-team dashboard + fingerprints
     createModemCommands(&_cli); // audio FSK modem
+    createBleCommands(&_cli);   // headless BLE spam (no mquickjs interpreter)
 
 #ifdef USB_as_HID
     createBadUsbCommands(&_cli);

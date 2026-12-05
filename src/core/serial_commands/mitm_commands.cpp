@@ -59,6 +59,9 @@ static void mitmPrintStatus(const char *verb) {
         " injected=" + String(netspoof_http_injected()) + " https=" + String(netspoof_https_requests()) +
         " quicDropped=" + String(netspoof_quic_dropped()) + " dotDropped=" + String(netspoof_dot_dropped()) +
         " svcbSuppressed=" + String(netspoof_svcb_suppressed()) + " ipv6Dropped=" + String(netspoof_ipv6_dropped()) +
+        " ipv6Dns=" + String(netspoof_ipv6_dns()) + " ipv6Answers=" +
+        String(netspoof_ipv6_answers()) + " ipv6Na=" + String(netspoof_ipv6_na()) +
+        " ipv6Claims=" + String(netspoof_ipv6_claims()) +
         " httpsRedirected=" + String(netspoof_https_redirected()) + " httpsInjected=" +
         String(netspoof_https_injected()) + " pairs=" + String(netspoof_arp_pair_count()) +
         " frames=" + String(netspoof_arp_frames()) + " hook=" + (netspoof_hook_installed() ? "1" : "0") +
@@ -454,7 +457,10 @@ uint32_t mitmCallback(cmd *c) {
             " injectRules=" + String(netspoof_http_inject_count()) +
             " redirectRules=" + String(netspoof_http_redirect_count()) +
             " quicDropped=" + String(netspoof_quic_dropped()) + " dotDropped=" + String(netspoof_dot_dropped()) +
-            " svcbSuppressed=" + String(netspoof_svcb_suppressed()) + " ipv6Dropped=" + String(netspoof_ipv6_dropped()) +
+            " svcbSuppressed=" + String(netspoof_svcb_suppressed()) + " ipv6Dropped=" +
+            String(netspoof_ipv6_dropped()) + " ipv6Dns=" + String(netspoof_ipv6_dns()) +
+            " ipv6Answers=" + String(netspoof_ipv6_answers()) + " ipv6Na=" +
+            String(netspoof_ipv6_na()) + " ipv6Claims=" + String(netspoof_ipv6_claims()) +
             " https=" + (netspoof_https_active() ? "1" : "0") + " pairs=" +
             String(netspoof_arp_pair_count()) +
             " station=" + (WiFi.isConnected() ? WiFi.localIP().toString() : String("down"))

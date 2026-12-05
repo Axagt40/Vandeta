@@ -49,7 +49,10 @@ struct AudioCueNote {
 // instead of one session per note. `level` is the settings volume curve (0..1);
 // each note's own `level` is applied on top. Blocks for the cue's length, so it
 // belongs on the cue task, and it never reads the button flags.
-void playCueSequence(const AudioCueNote *notes, int count, float level);
+// `pitch` transposes the whole cue (1.0 = as written). It shifts every note of
+// a theme by the same ratio so the intervals stay intact - the cue packs are
+// tuned as a set, not note by note.
+void playCueSequence(const AudioCueNote *notes, int count, float level, float pitch = 1.0f);
 
 void _tone(unsigned int frequency, unsigned long duration = 0UL);
 

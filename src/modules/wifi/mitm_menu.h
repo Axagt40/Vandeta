@@ -122,8 +122,14 @@
 #define MITM_LOG_DIR "/wifi/MITM"
 /// How much of one run's feed is buffered before the log says it was cut.
 #define MITM_LOG_MAX_BYTES 131072
-/// An injected page shares one ethernet frame with the IP/TCP/HTTP headers.
-#define MITM_HTML_MAX 1100
+/// How much of an injected page is kept.
+///
+/// This used to be 1100 because the plaintext interceptor can only put one
+/// ethernet frame on the wire (1450 B of payload, less the headers), and every
+/// page was cut there. The HTTPS endpoint has TCP underneath it and can carry a
+/// real page, so the cap is now 6 KB; the plaintext path still trims the body to
+/// the room it has and fixes Content-Length to match (see _buildHttpResponse).
+#define MITM_HTML_MAX 6144
 /// Shown on screen when a payload file cannot be opened.
 #define MITM_PAYLOAD_HINT "Create it from the menu (Create example)."
 

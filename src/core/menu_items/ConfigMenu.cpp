@@ -402,6 +402,8 @@ void ConfigMenu::usbDebugMenu() {
              }                                                    },
             {String("Protocol: ") + (UsbDebug::binaryMode() ? "BINARY" : "TEXT"),
              [this]() { UsbDebug::setBinaryMode(!UsbDebug::binaryMode()); }},
+            {String("Remove Jam Timeout: ") + (bruceConfig.jamNoTimeout ? "ON" : "OFF"),
+             [this]() { bruceConfig.setJamNoTimeout(bruceConfig.jamNoTimeout ? 0 : 1); }},
             {"Live Update: config",
              [this]() { displayInfo(UsbDebug::liveUpdate("config")); }},
             {"Live Update: assets",

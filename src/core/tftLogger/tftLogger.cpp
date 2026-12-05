@@ -21,6 +21,7 @@ void tft_logger::clearLog() {
     if (log) memset(log, 0, sizeof(tftLog) * MAX_LOG_ENTRIES);
     if (images) memset(images, 0, MAX_LOG_IMAGES * MAX_LOG_IMG_PATH);
     logWriteIndex = 0;
+    logStart = 0;
     logCount = 0;
     pxPending = false;
 }
@@ -185,9 +186,14 @@ void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize) {
     outSize += pos;
 
     if (!log) return;
+    // Ring order, not slot order. Once the ring is full, logWriteIndex wraps and
+    // the newest entry is written over log[0], so reading log[0..logCount-1]
+    // delivered the newest drawing FIRST and the oldest drawings last - a frame
+    // painted in the wrong order, with whole regions covered by ops that had
+    // been drawn before them. logStart is the oldest live entry.
     for (int i = 0; i < logCount; i++) {
-        if (log[i].data[0] != LOG_PACKET_HEADER) continue;
-        uint8_t *entry = log[i].data;
+        uint8_t *entry = log[(logStart + i) % MAX_LOG_ENTRIES].data;
+        if (entry[0] != LOG_PACKET_HEADER) continue;
         uint8_t fn = entry[2];
 
         if (fn == DRAWIMAGE) {
@@ -233,13 +239,16 @@ bool tft_logger::isLogEqual(const tftLog &a, const tftLog &b) {
 void tft_logger::pushLogIfUnique(const tftLog &l) {
     if (!log) return;
     for (int i = 0; i < logCount; i++) {
-        if (isLogEqual(log[i], l)) {
+        if (isLogEqual(log[(logStart + i) % MAX_LOG_ENTRIES], l)) {
             return; // Entry already exists
         }
     }
+    // Full ring: the slot about to be overwritten IS the oldest entry, so the
+    // start moves with the write cursor and getBinLog keeps emitting in order.
+    if (logCount == MAX_LOG_ENTRIES) logStart = (logStart + 1) % MAX_LOG_ENTRIES;
+    else ++logCount;
     memcpy(log[logWriteIndex].data, l.data, l.data[1]);
     logWriteIndex = (logWriteIndex + 1) % MAX_LOG_ENTRIES;
-    if (logCount < MAX_LOG_ENTRIES) ++logCount;
     if (async_serial && asyncSerialQueue) { xQueueSend(asyncSerialQueue, &l, 0); }
 }
 
@@ -611,11 +620,16 @@ void tft_logger::log_print(String s) {
     if (!log) return;
     flushPixelRun();
 
-    removeLogEntriesInsideRect(
-        getCursorX() - 1, getCursorY() - 1, s.length() * LW * currentTextSize() + 2,
-        s.length() * LH * currentTextSize() + 2
-    );
-
+    // Deliberately NOT pruning the entries this text is about to cover.
+    // removeLogEntriesInsideRect() deletes a log entry when its ANCHOR falls in
+    // the rectangle - but FILLSCREEN has no x/y at all (its two payload bytes
+    // are the colour), and any entry that legitimately shares its corner with
+    // the new text is deleted too. A header refresh that prints at (0,0) with a
+    // padded string therefore wiped the whole screen out of the log: the mirror
+    // kept the border and the clock and lost everything else, which is exactly
+    // the "after a few clicks parts of the GUI are missing, navigation still
+    // works" report. Replaying every op in order is also what the panel itself
+    // does: a later draw covers an earlier one, no deletion needed.
     uint8_t buffer[MAX_LOG_SIZE];
     uint8_t pos = 0;
     logWriteHeader(buffer, pos, PRINT);

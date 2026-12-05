@@ -16,7 +16,7 @@ Menus are read back with `ui` (the firmware's own text state), and every
 console session opens the port once - opening it resets the board, so each
 scenario runs as one `batch`.
 
-    python3 FREEBUFF/tests/t29_task1_settings.py [port]
+    python3 tools/tests/t29_task1_settings.py [port]
 
 Nothing is left on the card: the JS files are uploaded through usb_debug.py
 and deleted again, and the bindings test runs with `usb_debug.py run`, which
@@ -30,8 +30,8 @@ import tempfile
 
 PORT = sys.argv[1] if len(sys.argv) > 1 else "/dev/ttyACM0"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TOOL = os.path.join(ROOT, "FREEBUFF", "tools", "usb_debug.py")
-TESTS = os.path.join(ROOT, "FREEBUFF", "tests")
+TOOL = os.path.join(ROOT, "usb_debug.py")
+TESTS = os.path.join(ROOT, "tools", "tests")
 BAD_IR = os.path.join(ROOT, "src", "modules", "ir", "ir_suite_src", "Vandeta_IR_Suite.js")
 
 passes = 0

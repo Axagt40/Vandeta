@@ -35,17 +35,25 @@ static const AudioCueNote VANDETA_CUES[CUE_COUNT][4] = {
 // per cue now, so those 50 ms notes really are 50 ms: the old 120 ms floor
 // stretched the 200 ms success chirp to about 640 ms, which is why it sounded
 // like a different device.
+//
+// Second pass on the "sounds broken" report: the notes were right, the joins
+// were not. Four 50 ms notes with no gap are one continuous tone to this
+// speaker - the phase restarts, the envelope closes and opens again 50 times a
+// second, and the result reads as a buzz with dropped notes rather than a
+// chirp. 60 ms notes with an 8 ms gap make each note a separate, audible blip,
+// and the level is pulled back ~10 % because the small speaker distorts near
+// full scale (which is heard as "buggy", not "loud").
 static const AudioCueNote MOMENTUM_CUES[CUE_COUNT][4] = {
-    /* SELECT     */ {{523, 50, 0, 85}, {659, 50, 0, 85}, {784, 50, 0, 88}, {1047, 50, 0, 90}}, // success
-    /* BACK       */ {{262, 50, 0, 78}, {330, 50, 0, 78}, {392, 50, 0, 82}, {523, 50, 0, 85}},  // semi-success
-    /* NAV_TICK   */ {{1047, 12, 0, 70}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}},             // click
-    /* ERROR      */ {{523, 100, 100, 85}, {523, 100, 0, 90}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
-    /* REC_START  */ {{523, 50, 0, 85}, {659, 50, 0, 85}, {784, 50, 0, 88}, {1047, 50, 0, 90}}, // success
-    /* REC_STOP   */ {{1047, 50, 0, 85}, {784, 50, 0, 85}, {523, 70, 0, 85}, {0, 0, 0, 0}},     // G5 E5 C5
-    /* TRACKER    */ {{523, 50, 0, 85}, {659, 50, 0, 85}, {784, 50, 0, 88}, {1047, 50, 0, 90}}, // success
-    /* REMOTE_ID  */ {{1047, 60, 30, 82}, {784, 60, 30, 82}, {1047, 90, 0, 88}, {0, 0, 0, 0}},  // C6 G5 C6
-    /* SUSPECT    */ {{523, 100, 100, 85}, {523, 100, 0, 90}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
-    /* READ       */ {{523, 50, 0, 85}, {659, 50, 0, 88}, {0, 0, 0, 0}, {0, 0, 0, 0}},          // C5 E5
+    /* SELECT     */ {{523, 60, 8, 78}, {659, 60, 8, 78}, {784, 60, 8, 82}, {1047, 60, 0, 84}}, // success
+    /* BACK       */ {{262, 60, 8, 72}, {330, 60, 8, 72}, {392, 60, 8, 76}, {523, 60, 0, 80}},  // semi-success
+    /* NAV_TICK   */ {{1047, 14, 0, 62}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}},             // click
+    /* ERROR      */ {{523, 110, 90, 78}, {523, 110, 0, 82}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
+    /* REC_START  */ {{523, 60, 8, 78}, {659, 60, 8, 78}, {784, 60, 8, 82}, {1047, 60, 0, 84}}, // success
+    /* REC_STOP   */ {{1047, 60, 8, 78}, {784, 60, 8, 78}, {523, 80, 0, 80}, {0, 0, 0, 0}},     // G5 E5 C5
+    /* TRACKER    */ {{523, 60, 8, 78}, {659, 60, 8, 78}, {784, 60, 8, 82}, {1047, 60, 0, 84}}, // success
+    /* REMOTE_ID  */ {{1047, 65, 25, 74}, {784, 65, 25, 74}, {1047, 95, 0, 80}, {0, 0, 0, 0}},  // C6 G5 C6
+    /* SUSPECT    */ {{523, 110, 90, 78}, {523, 110, 0, 82}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
+    /* READ       */ {{523, 60, 8, 78}, {659, 60, 0, 82}, {0, 0, 0, 0}, {0, 0, 0, 0}},          // C5 E5
 };
 
 // CLASSIC is the blip this firmware made before the theme existed: a single
@@ -144,6 +152,27 @@ const char *soundThemeName(int theme) {
     }
 }
 
+// A theme-wide pitch trim, applied to every note of the cue at play time. The
+// tables above stay the written melody (their values are the Flipper notes and
+// the old 5 kHz blip), and a pack is lowered as a set so the intervals between
+// its notes do not change. CLASSIC was a 5 kHz blip: it is the top of the
+// speaker's range and reads as a hiss more than a note, so it plays an octave-
+// and-a-bit lower. VANDETA sits a little lower too - the high 2.6/3.2 kHz pips
+// were the ones that sounded thin on the T-Embed's small speaker. MOMENTUM stays
+// as it is: those are the actual Flipper notes.
+static float cuePitchTrim(int theme) {
+    switch (theme) {
+        // Measured by ear on the T-Embed speaker: 0.70 still read as a hiss
+        // rather than a note, 0.55 (5000 -> 2750 Hz) is the same blip an
+        // octave lower and sits in the band the little speaker actually
+        // reproduces. Vandeta drops a little further too (0.85 -> 0.72, ~4.5
+        // semitones): its 2.6/3.2 kHz pips were the thin ones.
+        case SOUND_THEME_CLASSIC: return 0.55f;  // 5000 -> 2750 Hz
+        case SOUND_THEME_MOMENTUM: return 0.95f;
+        default: return 0.72f;                   // Vandeta pack, ~4.5 semitones down
+    }
+}
+
 // Everything that must be true for a cue to be heard, re-checked before every
 // note: the user can mute or change the theme while a cue is running.
 static bool cueAllowed() {
@@ -173,13 +202,18 @@ static void soundTask(void *arg) {
         // One waveform for the whole cue: one I2S start and one drain, so a
         // 50 ms note is 50 ms and the next note starts on time. Blocks for the
         // cue's length, which is why it runs on this task and not in a caller.
-        if (count > 0) playCueSequence(notes, count, volumeCurve(bruceConfig.soundVolume));
+        if (count > 0) {
+            playCueSequence(
+                notes, count, volumeCurve(bruceConfig.soundVolume), cuePitchTrim(bruceConfig.soundTheme)
+            );
+        }
 #elif defined(BUZZ_PIN)
         for (int i = 0; i < count; i++) {
             if (!cueAllowed()) break; // muted or a radio started mid-cue
             // tone(BUZZ_PIN,...) has no gain, so the level is ignored on these
-            // boards. Do not fake one by shortening the note.
-            tone(BUZZ_PIN, notes[i].freq, notes[i].ms);
+            // boards. Do not fake one by shortening the note. The pitch trim is
+            // applied here too, or a buzzer board would keep the old tuning.
+            tone(BUZZ_PIN, (unsigned)(notes[i].freq * cuePitchTrim(bruceConfig.soundTheme)), notes[i].ms);
             vTaskDelay(pdMS_TO_TICKS(notes[i].ms));
             if (notes[i].gap) vTaskDelay(pdMS_TO_TICKS(notes[i].gap));
         }

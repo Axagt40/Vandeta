@@ -21,7 +21,7 @@ real MAC).
 
     ~/.platformio/penv/bin/python tmp/t56_mitm_live_android.py [/dev/ttyACM0]
 
-Run it under FREEBUFF/tools/devlock.sh (one port open only).
+Run it under tools/devlock.sh (one port open only).
 """
 import os
 import random

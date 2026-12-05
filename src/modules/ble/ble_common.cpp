@@ -6,6 +6,9 @@
 #include "core/wifi/wifi_common.h"
 #include "esp_bt.h"
 #include "esp_system.h"
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+#include <freertos/task.h>
 #include <nvs_flash.h>
 #include "esp_heap_caps.h"
 #include "esp_mac.h"
@@ -28,6 +31,45 @@ int scanTime = SCANTIME;
 // NimBLEDevice::init() leaves the BT controller initialised and enabled, and
 // NimBLEDevice::deinit() cannot clean that up (it returns immediately while
 // m_initialized is false), so the memory has to be unwound at the IDF level.
+// The BT controller is pinned to core 0. Called from the core-1 menu task,
+// esp_bt_controller_enable() hands the controller bring-up to core 0 through
+// esp_ipc_call_blocking(), i.e. it runs in the 1-2 KB IPC task. That task's
+// stack canary fired on the Flipper Link page (measured 2026-12-02: "Stack
+// canary watchpoint triggered (ipc0)", backtrace ipc_task -> btdm_intr_alloc ->
+// esp_intr_alloc -> heap_caps_malloc), the board rebooted mid-subscription and
+// the phone was left on "Not Connected". Running the same call on a task
+// pinned to core 0 keeps it inline: same core as the controller, no IPC hop and
+// a stack that is ours to size.
+namespace {
+struct BleInitJob {
+    const char *name;
+    volatile bool ok;
+    SemaphoreHandle_t done;
+};
+
+void bleInitJobTask(void *arg) {
+    BleInitJob *job = (BleInitJob *)arg;
+    job->ok = NimBLEDevice::init(job->name == nullptr ? "" : job->name);
+    xSemaphoreGive(job->done);
+    vTaskDelete(nullptr);
+}
+} // namespace
+
+/// NimBLEDevice::init() with the controller bring-up on core 0.
+static bool bleInitOnCore0(const char *name) {
+    BleInitJob job = {name, false, xSemaphoreCreateBinary()};
+    if (job.done == nullptr) return NimBLEDevice::init(name == nullptr ? "" : name);
+    if (xTaskCreatePinnedToCore(bleInitJobTask, "ble_init", 4096, &job, 5, nullptr, 0) != pdPASS) {
+        vSemaphoreDelete(job.done);
+        return NimBLEDevice::init(name == nullptr ? "" : name);
+    }
+    // The job struct lives on this stack: do not return while the task may
+    // still touch it.
+    bool finished = xSemaphoreTake(job.done, pdMS_TO_TICKS(20000)) == pdTRUE;
+    if (finished) vSemaphoreDelete(job.done);
+    return finished && job.ok;
+}
+
 bool bleInit(const char *name) {
     if (NimBLEDevice::isInitialized()) return true;
     Serial.printf("[BLE] bleInit(%s)\n", name == nullptr ? "" : name);
@@ -48,7 +90,7 @@ bool bleInit(const char *name) {
     // next one starts from a clean state; callers see one failure only when all
     // attempts are refused.
     for (int attempt = 0; attempt < 3; attempt++) {
-        if (NimBLEDevice::init(name == nullptr ? "" : name)) return true;
+        if (bleInitOnCore0(name)) return true;
         esp_bt_controller_disable();
         esp_bt_controller_deinit();
         vTaskDelay(pdMS_TO_TICKS(120));

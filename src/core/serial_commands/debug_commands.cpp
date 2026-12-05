@@ -902,6 +902,104 @@ static uint32_t fileCallback(cmd *c) {
         return true;
     }
 
+    // Append exists because `file write` replaces the whole file: a payload too
+    // long for one console line (the 4 KB HTTPS test page) has to be pushed in
+    // pieces, and SimpleCLI splits the data on spaces, so each piece has to be
+    // re-joined with the same single spaces.
+    if (action == "append" || action == "add") {
+        if (path.length() == 0) {
+            serialDevice->println("usage: file append <filename> <data>");
+            return false;
+        }
+        String data;
+        int n = cmd.countArgs();
+        for (int i = 2; i < n; i++) {
+            if (data.length()) data += " ";
+            data += cmd.getArgument(i).getValue();
+        }
+        FS *fs = nullptr;
+        if (!getFsStorage(fs)) {
+            serialDevice->println("file: no filesystem available");
+            return false;
+        }
+        path = UsbDebug::resolve(path);
+        File f = fs->open(path, FILE_APPEND, true);
+        if (!f) {
+            serialDevice->println("file: cannot open for appending: " + path);
+            return false;
+        }
+        size_t written = f.write((const uint8_t *)data.c_str(), data.length());
+        size_t total = f.size();
+        f.close();
+        serialDevice->println(
+            "file: appended " + String((uint32_t)written) + " bytes to " + path + " (size=" + String((uint32_t)total) +
+            ")"
+        );
+        return true;
+    }
+
+    // Binary-safe write for payloads: `file hwrite <path> <hex>` replaces,
+    // `file happend <path> <hex>` appends. The plain `file write` takes its data
+    // as consola arguments, and a 4 KB page is far past the five-argument limit;
+    // one hex string is a single argument and round-trips any bytes.
+    if (action == "hwrite" || action == "happend") {
+        if (path.length() == 0) {
+            serialDevice->println("usage: file " + action + " <filename> <hex>");
+            return false;
+        }
+        String hex = cmd.getArgument(2).getValue();
+        hex.trim();
+        if (hex.length() == 0 || (hex.length() % 2) != 0) {
+            serialDevice->println("file: hex data must be an even number of digits");
+            return false;
+        }
+        size_t n = hex.length() / 2;
+        uint8_t *buf = (uint8_t *)malloc(n);
+        if (buf == nullptr) {
+            serialDevice->println("file: out of memory for " + String((uint32_t)n) + " bytes");
+            return false;
+        }
+        bool ok = true;
+        for (size_t i = 0; i < n && ok; i++) {
+            auto nibble = [](char c) -> int {
+                if (c >= '0' && c <= '9') return c - '0';
+                if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+                if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+                return -1;
+            };
+            int hi = nibble(hex[i * 2]), lo = nibble(hex[i * 2 + 1]);
+            if (hi < 0 || lo < 0) ok = false;
+            else buf[i] = (uint8_t)((hi << 4) | lo);
+        }
+        if (!ok) {
+            free(buf);
+            serialDevice->println("file: bad hex digit");
+            return false;
+        }
+        FS *fs = nullptr;
+        if (!getFsStorage(fs)) {
+            free(buf);
+            serialDevice->println("file: no filesystem available");
+            return false;
+        }
+        path = UsbDebug::resolve(path);
+        File f = fs->open(path, action == "hwrite" ? FILE_WRITE : FILE_APPEND, true);
+        if (!f) {
+            free(buf);
+            serialDevice->println("file: cannot open for writing: " + path);
+            return false;
+        }
+        size_t written = f.write(buf, n);
+        size_t total = f.size();
+        f.close();
+        free(buf);
+        serialDevice->println(
+            "file: " + action + " " + String((uint32_t)written) + " bytes to " + path + " (size=" +
+            String((uint32_t)total) + ")"
+        );
+        return true;
+    }
+
     if (action == "list" || action == "ls") {
         FS *fs = nullptr;
         if (!getFsStorage(fs)) {

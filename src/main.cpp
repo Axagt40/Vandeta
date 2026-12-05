@@ -721,12 +721,15 @@ void setup() {
 #endif
  // start a task to handle serial commands while the webui is running
     startSerialCommandsHandlerTask(true);
+    RAM_LOG("after-serial-cmd");
     // Developer Options: prints the boot banner and installs the log hook when the
     // persisted setting is on. Always starts in text protocol mode (safety).
     UsbDebug::begin();
+    RAM_LOG("after-usbdebug");
  // allocate the IRAM overlay and run the journal's boot
     // check when Developer Mode is on. Idempotent (config load already did it).
     vndPatchInit();
+    RAM_LOG("after-iram-patch");
 
     wakeUpScreen();
     if (bruceConfig.startupApp != "" && !startupApp.startApp(bruceConfig.startupApp)) {

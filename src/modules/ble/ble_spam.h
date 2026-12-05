@@ -30,3 +30,29 @@ const char *headlessBleSpamModeName(int index);
  * @return number of advertisement packets sent
  */
 int headlessBleSpam(uint8_t attackIndex, uint32_t durationMs);
+
+/// Number of device/name presets selectable inside an attack type, or 0 when
+/// @p attackIndex is out of range.
+int headlessBleSpamDeviceCount(uint8_t attackIndex);
+
+/// Label of the device/preset at @p index inside @p attackIndex, or "".
+const char *headlessBleSpamDeviceName(uint8_t attackIndex, int index);
+
+/**
+ * @brief Start the same spam loop on its own task, so a console command can
+ *        return immediately and `stop` can still be typed.
+ *
+ * @param deviceIndex preset inside the attack type (0 = first, out of range -> 0)
+ * @param durationMs safety deadline (capped at 5 minutes)
+ * @return false when a run is already active or the task could not be created
+ */
+bool headlessBleSpamStart(uint8_t attackIndex, int deviceIndex, uint32_t durationMs);
+
+/// Ask the running loop to stop; returns immediately. No-op when idle.
+void headlessBleSpamStop();
+
+/// True while the task is still advertising.
+bool headlessBleSpamActive();
+
+/// Packets sent by the last finished (or running) console run.
+int headlessBleSpamLastSent();

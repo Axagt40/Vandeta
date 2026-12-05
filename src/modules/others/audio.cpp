@@ -806,7 +806,7 @@ void playTone(unsigned int frequency, unsigned long duration, short waveType) {
     );
 }
 
-void playCueSequence(const AudioCueNote *notes, int count, float level) {
+void playCueSequence(const AudioCueNote *notes, int count, float level, float pitch) {
     if (!bruceConfig.soundEnabled || notes == nullptr || count <= 0 || level <= 0.0f) return;
     if (count > 8) count = 8;
 
@@ -827,7 +827,12 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
     // of a 50 ms blip), and the 80 ms delay that used to follow the loop could
     // not help because I2S was already off by then. With the tail, EOF only
     // throws away silence.
-    static const uint32_t CUE_TAIL_MS = 100;
+    // 60 ms, not 100: the ring is 26-52 ms deep (see the buffer count below),
+    // so 60 ms still covers the last buffer twice, while a shorter tail keeps a
+    // cue from owning the speaker for the next cue's whole window - the reason
+    // fast navigation dropped most of the Momentum ticks (each dropped cue is
+    // heard as a missing click, i.e. "buggy").
+    static const uint32_t CUE_TAIL_MS = 60;
     total += CUE_TAIL_MS / 1000.0;
 
     // Same DMA preflight as before (3 x 768 B + 1 KB), NOT a larger one: with
@@ -838,10 +843,20 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
     // 22.05 kHz, which is 2x the 13 ms the 44.1 kHz change had left and 2.7x the
     // old 8 kHz's data rate removed as a source of aliasing. The tail below, not
     // the ring, is what guarantees the last samples are heard.
-    static const int CUE_DMA_BUFFERS = 3;
     static const int CUE_DMA_BYTES = 768;
-    const size_t dmaNeed = (size_t)CUE_DMA_BUFFERS * CUE_DMA_BYTES + 1024;
     size_t dmaHave = heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+    // Three buffers were chosen when the largest free DMA block on the board was
+    // 5,364 B, and 3 x 768 is only 26 ms of audio: with Wi-Fi up a delayed 1 ms
+    // poll starves the ring and the cue comes out long and choppy. Measured on
+    // the phone-era image with 31.7 KB free: ERROR took 403 ms for 360 ms,
+    // TRACKER 370 for 314, SUSPECT 509 for 420 - audible gaps in every multi-note
+    // cue, which is the "broken" Momentum report. Take the deepest ring the pool
+    // allows, and fall back on the old 3 when it does not.
+    int dmaBuffers = 3;
+    if (dmaHave >= (size_t)6 * CUE_DMA_BYTES + 1024) dmaBuffers = 6;
+    else if (dmaHave >= (size_t)5 * CUE_DMA_BYTES + 1024) dmaBuffers = 5;
+    else if (dmaHave >= (size_t)4 * CUE_DMA_BYTES + 1024) dmaBuffers = 4;
+    const size_t dmaNeed = (size_t)dmaBuffers * CUE_DMA_BYTES + 1024;
     if (dmaHave < dmaNeed) {
         Serial.printf("[AUDIO] cue skipped: DMA block %u < %u bytes\n", (unsigned)dmaHave, (unsigned)dmaNeed);
         return;
@@ -854,7 +869,7 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
         _setup_codec_speaker(false);
         return;
     }
-    out->SetBuffers(CUE_DMA_BUFFERS, CUE_DMA_BYTES);
+    out->SetBuffers(dmaBuffers, CUE_DMA_BYTES);
 
     // The generator IS the cue: it walks the note table by elapsed time, so a
     // 50 ms note is 50 ms and the next one starts on time. Starting an I2S
@@ -873,12 +888,12 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
         return;
     }
 
-    file->addAudioGenerators([notes, used, level](const float time) -> float {
+    file->addAudioGenerators([notes, used, level, pitch](const float time) -> float {
         double t = time;
         for (int i = 0; i < used; i++) {
             const double dur = notes[i].ms / 1000.0;
             if (t < dur) {
-                const double hz = notes[i].freq;
+                const double hz = notes[i].freq * (pitch > 0.0f ? pitch : 1.0f);
                 const double phase = TWO_PI * hz * t;
                 // A piezo square is the Momentum voice, but a raw sign(sin)
                 // aliases on a 44.1 kHz DAC and sounds like static. Keep the
@@ -892,18 +907,24 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
                 // a partial above 11 kHz would alias back into the band - a
                 // 2.6 kHz note's 5th harmonic would land at 2 kHz as a phantom.
                 // Everything kept here is below Nyquist at 22.05 kHz.
+                // Softer partials than a pure sawtooth: on the T-Embed's
+                // speaker the 5th and 7th at 1/5 and 1/7 are the part that is
+                // heard as grit, not pitch (the "broken Momentum" report
+                // survived the timing fix, which left the voice as the cause).
+                // The 3rd stays (it is what gives the blip an edge); the upper
+                // two are halved.
                 float norm = 1.0f;
                 if (hz * 3.0 <= 10000.0) {
-                    v += sinf(3.0 * phase) / 3.0f;
-                    norm += 1.0f / 3.0f;
+                    v += sinf(3.0 * phase) / 3.5f;
+                    norm += 1.0f / 3.5f;
                 }
                 if (hz * 5.0 <= 10000.0) {
-                    v += sinf(5.0 * phase) / 5.0f;
-                    norm += 1.0f / 5.0f;
+                    v += sinf(5.0 * phase) / 10.0f;
+                    norm += 1.0f / 10.0f;
                 }
                 if (hz * 7.0 <= 10000.0) {
-                    v += sinf(7.0 * phase) / 7.0f;
-                    norm += 1.0f / 7.0f;
+                    v += sinf(7.0 * phase) / 20.0f;
+                    norm += 1.0f / 20.0f;
                 }
                 // No makeup gain. Dividing by the partial sum already puts the
                 // worst case (all partials at their peak together) at exactly
@@ -913,12 +934,19 @@ void playCueSequence(const AudioCueNote *notes, int count, float level) {
                 v = v / norm;
                 if (v > 1.0f) v = 1.0f;
                 if (v < -1.0f) v = -1.0f;
-                // 3 ms attack, 8 ms release: gating a tone hard is the click
-                // that made the old cues sound like pops instead of beeps.
+                // Attack/release keep the speaker from clicking, but they must
+                // scale with the note: a fixed 3 ms + 8 ms envelope eats 11 of
+                // a 50 ms Momentum note (a dip between every note, so the chirp
+                // sounded chopped and "broken") and all but 1 ms of the 12 ms
+                // NAV_TICK, which turned the click into a faint pop. 20 % of
+                // the note on each side, capped, leaves the melody intact and
+                // still starts and ends every note at zero.
                 const double tms = t * 1000.0;
                 const double dms = dur * 1000.0;
-                if (tms < 3.0) v *= (float)(tms / 3.0);
-                else if (dms - tms < 8.0) v *= (float)((dms - tms) / 8.0);
+                const double att = fmin(2.5, dms * 0.2);
+                const double rel = fmin(2.5, dms * 0.2);
+                if (att > 0.0 && tms < att) v *= (float)(tms / att);
+                else if (rel > 0.0 && dms - tms < rel) v *= (float)((dms - tms) / rel);
                 return v * level * (notes[i].level / 100.0f) * AUDIO_CUE_SCALE;
             }
             t -= dur;

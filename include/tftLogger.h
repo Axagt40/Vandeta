@@ -39,7 +39,10 @@ enum tftFuncs : uint8_t { // DO NOT CHANGE THE ORDER, ADD NEW FUNCTIONS TO THE E
 // was still being painted, so parts of the GUI simply never appeared in the
 // browser. 200 entries (~26 KB in PSRAM) keep a whole screen's worth.
 #if defined(BOARD_HAS_PSRAM)
-#define MAX_LOG_ENTRIES 200
+// 400 entries = 51 KB in PSRAM on an 8 MB part. 200 was two busy screens, so a
+// static page (the WebUI info screen, a menu with a live clock) had its older
+// rows evicted while the clock kept ticking.
+#define MAX_LOG_ENTRIES 400
 #define MAX_LOG_SIZE 128
 #define MAX_LOG_IMAGES 1
 #define MAX_LOG_IMG_PATH 512
@@ -59,6 +62,9 @@ private:
     tftLog *log = nullptr;
     char (*images)[MAX_LOG_IMG_PATH] = nullptr;
     uint8_t logWriteIndex = 0;
+    // Oldest live entry; getBinLog emits from here so a wrapped ring still
+    // replays the frame in drawing order.
+    uint8_t logStart = 0;
     uint8_t logCount = 0;
     bool isSleeping = false;
     bool logging = false;

@@ -2454,3 +2454,81 @@ int headlessBleSpam(uint8_t attackIndex, uint32_t durationMs) {
     bleSpamDeinitAdvertiser();
     return sent;
 }
+
+int headlessBleSpamDeviceCount(uint8_t attackIndex) {
+    int count = bleSpamGetAttackOptionCount();
+    if (attackIndex >= (uint8_t)count) return 0;
+    return bleSpamGetDeviceCount(bleSpamGetAttackTypeByIndex((int)attackIndex));
+}
+
+const char *headlessBleSpamDeviceName(uint8_t attackIndex, int index) {
+    int count = bleSpamGetAttackOptionCount();
+    if (attackIndex >= (uint8_t)count) return "";
+    return bleSpamGetDeviceName(bleSpamGetAttackTypeByIndex((int)attackIndex), index);
+}
+
+// Console-driven run: the loop has to leave the CLI task, otherwise the command
+// blocks the console for its whole duration and the matching `stop` can never be
+// typed. The state is a handful of scalars read once by the task it starts.
+static volatile bool s_headlessRunning = false;
+static volatile bool s_headlessStopRequested = false;
+static volatile int s_headlessLastSent = 0;
+static uint8_t s_headlessAttack = 0;
+static int s_headlessDevice = 0;
+static uint32_t s_headlessDurationMs = 30000;
+
+static void headlessBleSpamTask(void *arg) {
+    (void)arg;
+    BleSpamSelection selection;
+    selection.attack_type = bleSpamGetAttackTypeByIndex((int)s_headlessAttack);
+    int devices = bleSpamGetDeviceCount(selection.attack_type);
+    selection.device_index = (s_headlessDevice >= 0 && s_headlessDevice < devices) ? s_headlessDevice : 0;
+
+    BleSpamConfig config = bleSpamLoadConfig();
+    BleSpamRunState runState;
+    uint8_t initialMac[6];
+    bool haveMac = bleSpamGetNextMac(runState, config.mac_rand_mode, initialMac);
+    bleSpamInitAdvertiser(runState, config, haveMac ? initialMac : nullptr, true);
+
+    uint32_t start = millis();
+    while (!s_headlessStopRequested && (uint32_t)(millis() - start) < s_headlessDurationMs) {
+        bleSpamSendTick(runState, config, selection);
+        bleSpamUpdateStats(runState);
+        vTaskDelay(1 / portTICK_PERIOD_MS);
+    }
+
+    s_headlessLastSent = (int)runState.sent_count;
+    bleSpamDeinitAdvertiser();
+    s_headlessRunning = false;
+    s_headlessStopRequested = false;
+    vTaskDelete(nullptr);
+}
+
+bool headlessBleSpamStart(uint8_t attackIndex, int deviceIndex, uint32_t durationMs) {
+    int count = bleSpamGetAttackOptionCount();
+    if (count <= 0 || attackIndex >= (uint8_t)count) return false;
+    if (s_headlessRunning) return false;
+    if (durationMs == 0) durationMs = 1000;
+    if (durationMs > 300000) durationMs = 300000;
+
+    s_headlessAttack = attackIndex;
+    s_headlessDevice = deviceIndex;
+    s_headlessDurationMs = durationMs;
+    s_headlessLastSent = 0;
+    s_headlessStopRequested = false;
+    s_headlessRunning = true;
+
+    if (xTaskCreate(headlessBleSpamTask, "ble_spam", 4096, nullptr, 2, nullptr) != pdPASS) {
+        s_headlessRunning = false;
+        return false;
+    }
+    return true;
+}
+
+void headlessBleSpamStop() {
+    if (s_headlessRunning) s_headlessStopRequested = true;
+}
+
+bool headlessBleSpamActive() { return s_headlessRunning; }
+
+int headlessBleSpamLastSent() { return s_headlessLastSent; }

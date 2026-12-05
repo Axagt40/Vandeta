@@ -4,39 +4,30 @@ One entry per published release, newest first. The full notes with the image
 digest stay on the release page.
 
 
+## vandeta-1.6-pre - 2026-12-05 (pre-release)
+
+`vandeta.bin` 5,374,000 B, sha256
+`8fa3480826de12a02f7f98ace0d215c9ff6dbf28a5b4111800982149e8765832`; app image
+5,308,464 B, sha256
+`e5671724479e6083fe806b2b4e07315582afc35f507f4c9322e704a9fe2d5988`; build
+`nogit-20261205-180430`. Notes on the release page.
+
+- IPv6 DNS in the MITM engine, including the Neighbor Advertisement claim that
+  makes the query reach the board and extension-header chains.
+- HTTPS MITM pages up to 6 KB, BLE spam from the console, an aimed nRF24
+  carrier and a WiFi 1/6/11 jammer list.
+- The update prompt names the release build, and build paths are kept out of
+  the image.
+
 ## vandeta-1.5 - 2026-11-30 (official)
 
-The 1.5-pre build `nogit-20261127-221849` (5,334,240 B) is now the official
-1.5 release, with its app image for the on-device updater.
+`vandeta.bin` 5,356,592 B, sha256
+`b241e45fa41aeeb0f2f7eefc46241d9040c271b70e9d7d90b5fed23c5f48a687`; app image
+5,291,056 B, sha256
+`6d3886c4291bdcf3f5b18b7926415719cf8d2c4a0fd9c3d5a01fc131f7e688d4`; build
+`nogit-20261202-204735`. Notes on the release page.
 
-**2026-11-30 update** - `vandeta.bin` 5,350,864 B, sha256
-`43f647f46ca61750632d50357b4c144f6430a673a4279101bacf0596b8062839`; app image
-5,285,328 B, sha256
-`829c71ca05ee17cdddd97054166c99cc21a2796beae5d29d6daa18d6a27bafa5`; build
-`nogit-20261130-213117`. The release page's two known problems are closed:
-- **WebUI** - the asset stall is gone after rebuilding `liblwip.a` with
-  `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`; ten back-to-back asset rounds and a
-  real phone session (login, dashboard, live navigator at 2 s, working
-  Serial Command / pad) pass. The page now POSTs urlencoded, and a WebUI started
-  from the serial console no longer blocks its command queue.
-- **Flipper Link** - the app session answers (storage/property RPCs), the device
-  card reads the card and version, and Remote Control mirrors the screen with a
-  working D-pad.
-- Still open and stated on the page: HTTPS MITM bodies above ~480 B and the
-  per-session DRAM drift, IPv6 DNS, and headless BLE spam.
-
-**2026-12-01 update** - `vandeta.bin` 5,349,984 B, sha256
-`280c4270bae10082c95dcec73a6b3a7bfbc8a425adc41be3ce2930f0a2861d87`; app image
-5,284,448 B, sha256
-`2c582d52862e8bb3ef6dace4f53078dfff8263ddefc0946501a2eb97f5e6be48`; build
-`nogit-20261201-202902`.
-- **nRF jammer** - the original single-screen target list is back, with the last
-  selection remembered. It opens paused, Select starts/pauses it, scrolling
-  pauses first so a scrolled-over target is never transmitted, and holding
-  Select while paused cycles Sequential/FHSS/Enchanted.
-- **File viewer** - Back leaves View File, the first scroll no longer skips a
-  line, and closing the viewer no longer leaves later screens in the small
-  basic font (the size was restored with `setTextFont`).
+- Jammer safety timeouts are back: the nRF and RF jammers stop after 30 s.
 
 ## vandeta-1.5-pre - 2026-11-17 (pre-release)
 

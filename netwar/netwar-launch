@@ -68,9 +68,9 @@ fi
 
 make_grant() {
     u=$(id -un)
-    sudo -n sh -c "printf '%s\n' '$u ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-freebuff-session &&
-        chmod 440 /etc/sudoers.d/90-freebuff-session &&
-        visudo -c -f /etc/sudoers.d/90-freebuff-session" >>"$LOG" 2>&1 || true
+    sudo -n sh -c "printf '%s\n' '$u ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-vandeta-session &&
+        chmod 440 /etc/sudoers.d/90-vandeta-session &&
+        visudo -c -f /etc/sudoers.d/90-vandeta-session" >>"$LOG" 2>&1 || true
 }
 
 if [ "${NETWAR_LAUNCH_DRYRUN:-0}" = "1" ]; then
@@ -87,7 +87,7 @@ if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
     for vault in \
         "$PWD/vault_grant.sh" \
         "$PWD/vault_sudo.sh" \
-        "/run/media/$(id -un)/SDCARD/Modded-Bruce-project/FREEBUFF/tools/vault_grant.sh"
+        "/run/media/$(id -un)/SDCARD/Modded-Bruce-project/tools/vault_grant.sh"
     do
         [ -f "$vault" ] || continue
         if VANDETA_VAULT_TRIES=1 sh "$vault" >>"$LOG" 2>&1 && sudo -n true 2>/dev/null; then

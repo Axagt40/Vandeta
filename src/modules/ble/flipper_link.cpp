@@ -7,9 +7,12 @@
 #include "core/i18n.h" // menu labels in the streamed frame
 #include "core/mykeyboard.h"
 #include <NimBLEDevice.h>
+#include <esp_heap_caps.h>
 #include <nvs_flash.h>
 #include <globals.h>
 #include <interface.h> // getBattery()
+#include <deque>
+#include <freertos/semphr.h>
 #include <vector>
 
 // The Flipper BLE serial service, as used by the official mobile app and by
@@ -35,6 +38,10 @@
 // the board look like a Flipper to service-UUID scanners too.
 #define FL_ADV_SVC16 0x3080
 
+// The RX window the app is told it may fill, from the official firmware
+// (serial_service.h: BLE_SVC_SERIAL_DATA_LEN_MAX). Sent big-endian on 0x2A63.
+#define FL_RX_BUFFER_SIZE 486
+
 static NimBLEServer *flServer = nullptr;
 static NimBLECharacteristic *flTx = nullptr;
 static NimBLECharacteristic *flFlow = nullptr;
@@ -46,6 +53,20 @@ static NimBLECharacteristic *flBatLevel = nullptr;
 static NimBLECharacteristic *flBatState = nullptr;
 static uint16_t flMtu = 23;
 static std::vector<uint8_t> flRxBuf;
+// Bytes the client wrote, waiting for the worker to parse them. onWrite used to
+// run the whole RPC handler itself - directory listings with md5 and 8 KB file
+// reads - inside the NimBLE host task. The host task was then busy for hundreds
+// of milliseconds, could neither answer ATT nor allocate, and the console
+// reported BLE_INIT "Malloc failed" while the app stayed at "Syncing 1%".
+// onWrite now only copies the bytes; flScreenTask drains them.
+static std::vector<uint8_t> flRxPending;
+static SemaphoreHandle_t flRxLock = nullptr;
+static uint32_t flRxWrites = 0;    // stats, printed by the worker once a second
+static uint32_t flRxBytesIn = 0;
+static uint32_t flRxDropped = 0;
+static uint32_t flRxStatsMs = 0;
+static uint32_t flLastRpcLogMs = 0;
+static uint32_t flHeapLogMs = 0;
 
  // --- protobuf wire helpers -------------------------------------------------
 // Hand-rolled on purpose: the firmware already answers CASTv2 and WLED without
@@ -197,11 +218,28 @@ static uint32_t flStreamDeadlineMs = 0;
 // and notifying a pipe nobody listens to only produces "failed to send value".
 static volatile bool flFrameWanted = false;
 static volatile bool flTxSubscribed = false;
+static volatile uint8_t flTxSubMode = 0; // CCCD bits: 0x01 notify, 0x02 indicate
 static volatile bool flFlowSubscribed = false;
 static volatile bool flRpcSubscribed = false;
+// Serial session state on 0x2A64. The client writes 0 to close a session and 1
+// to open one; a publish must not undo that write, or the periodic status would
+// tell an app that just closed the serial session that RPC is active again.
+static volatile bool flRpcSessionOpen = true;
 static TaskHandle_t flScreenTaskHandle = nullptr;
 static uint32_t flLastFrameHash = 0;
 static uint32_t flLastFrameMs = 0;
+// Send the next frame even if it is byte-identical to the last one. Set when a
+// session starts or a pipe is subscribed: iOS opens its Remote screen on the same
+// menu the previous session ended on, and the identical-frame test then swallowed
+// the first frame it was waiting for, so the screen sat on its spinner.
+static volatile bool flFrameForce = false;
+// The link a frame send can drop when it cannot be delivered whole.
+static uint16_t flConnHandle = 0xFFFF;
+// No frames until this timestamp: the stack is busy finishing a pairing, and a
+// frame started into that window loses a chunk and has to be thrown away.
+static volatile uint32_t flFrameHoldUntil = 0;
+// Console line for the small-MTU skip is printed once per session.
+static bool flSmallMtuLogged = false;
 static uint8_t flFrame[1024];
 
 // Flipper InputKey: UP=0 DOWN=1 RIGHT=2 LEFT=3 OK=4 BACK=5.
@@ -267,18 +305,60 @@ static void flHandleInputEvent(const uint8_t *d, size_t n) {
 static std::vector<uint8_t> *flCaptureOut = nullptr;
 static bool flProbeMode = false;
 
+// One message in flight at a time. A frame abandoned half-way leaves the app's
+// protobuf reader waiting for the rest of THAT message, so the next message is
+// read as its continuation - and on iOS the window is wide, because its first
+// replies (the device card) arrive before the app has subscribed its pipes.
+// Keep the message and its byte offset and resume on the next tick instead of
+// dropping it: that is what made the card and the remote screen take ages.
+static std::vector<uint8_t> flOutFrame; // framed, in flight
+// Replies produced while the client has not subscribed its TX pipe. One slot
+// is not enough on iOS: CoreBluetooth subscribes after discovery, by which
+// time the device card's storage_info + property_get replies, the GUI ack and
+// the first screen frame are all waiting. Each new message used to overwrite
+// the previous one, so everything but the last was lost.
+static std::deque<std::vector<uint8_t>> flOutQ;
+static const size_t FL_OUT_Q_MAX = 8;
+// A storage_read reply is kilobytes wide and the queue used to hold eight of
+// them whatever their size: 64 KB of internal DRAM on a board with ~20 KB free,
+// which is one more reason the stack's own allocations failed. Bound the
+// backlog by bytes as well.
+static const size_t FL_OUT_Q_MAX_BYTES = 12 * 1024;
+static size_t flOutQBytes = 0;
+static size_t flOutOffset = 0;
+static uint8_t flOutFails = 0;
+static volatile bool flOutBusy = false;
+static const uint8_t FL_OUT_MAX_FAILS = 10;
+
+static void flFlushOut();
+static void flDrainRx();
+
 static void flSend(const std::vector<uint8_t> &main) {
     if (flCaptureOut) {
         *flCaptureOut = main;
         return;
     }
-    if (!flTx || !flConnected) return;
-    // notify() on a pipe nobody subscribed to only logs "failed to send value";
-    // the app subscribes to the frame pipe when its Remote screen opens.
-    if (!flTxSubscribed) return;
     std::vector<uint8_t> frame;
     pbVarint(frame, main.size()); // every BLE frame is length-delimited
     frame.insert(frame.end(), main.begin(), main.end());
+    // Never replace a message that has already begun: it waits behind the
+    // in-flight one and goes out when that finishes. Only a full backlog drops.
+    if (flOutFrame.empty()) flOutFrame = frame;
+    else if (flOutQ.size() < FL_OUT_Q_MAX && flOutQBytes + frame.size() <= FL_OUT_Q_MAX_BYTES) {
+        flOutQBytes += frame.size();
+        flOutQ.push_back(frame);
+    }
+    // No flush here: this runs in the NimBLE host task for RPC writes and
+    // subscriptions. flScreenTask owns the TX pipe.
+}
+
+static void flFlushOut() {
+    if (flCaptureOut || flOutBusy || flOutFrame.empty()) return;
+    // No pipe, no link: keep it and send it when the app subscribes. notify()
+    // before the CCCD write is silently dropped by the stack, which is exactly
+    // the reply the app was already waiting for.
+    if (!flTx || !flConnected || !flTxSubscribed) return;
+    flOutBusy = true;
     // A notification carries at most MTU-3 bytes. device_info alone is ~300
     // bytes, so one notify() would silently truncate it and the app would keep
     // waiting for the rest of the message.
@@ -287,24 +367,92 @@ static void flSend(const std::vector<uint8_t> &main) {
     // is ~12 buffers deep: a 20 ms retry budget is shorter than one connection
     // interval, so a full pool never drains in time and the frame is abandoned
     // at 240/1035 (rc=6, BLE_HS_ENOMEM). Scale the budget to the MTU and give
-    // the pool a gap to drain between chunks.
-    uint8_t tries = flMtu < 100 ? 120 : 20;
-    for (size_t off = 0; off < frame.size(); off += chunk) {
-        size_t n = std::min(chunk, frame.size() - off);
-        if (!bleNotifyRetry(flTx, frame.data() + off, n, tries)) {
-            // A silent notify failure is indistinguishable from a request the
-            // app never made; say it on the console.
-            Serial.printf("[FLIPPER] notify failed at %u/%u (mtu=%u)\n", (unsigned)off, (unsigned)frame.size(), (unsigned)flMtu);
-            break;
+    // the pool a gap to drain between chunks. The budget is 80 tries at a large
+    // MTU too: measured on the phone, the fourth chunk of a 1035 B frame fails
+    // right after the bond completes (mtu=247, notify failed at 732/1035) with
+    // 20 tries, while the pool drains within ~40 ms.
+    uint8_t tries = flMtu < 100 ? 120 : 80;
+    while (flOutOffset < flOutFrame.size()) {
+        size_t n = std::min(chunk, flOutFrame.size() - flOutOffset);
+        // Official TX is an indicating pipe (serial_service.c:
+        // CHAR_PROP_READ | CHAR_PROP_INDICATE). Send what the client asked
+        // for in its CCCD: an indication is only queued after the previous
+        // confirm, which paces the stream; notify() into an indicate-only
+        // CCCD is not delivered. Both bits set prefers notify.
+        bool useNotify = (flTxSubMode & 0x01) != 0;
+        bool queued = false;
+        for (uint8_t t = 0; t < tries && !queued; t++) {
+            queued = useNotify ? flTx->notify(flOutFrame.data() + flOutOffset, n)
+                               : flTx->indicate(flOutFrame.data() + flOutOffset, n);
+            if (!queued) vTaskDelay(1);
         }
-        if (flMtu < 100) vTaskDelay(pdMS_TO_TICKS(6));
+        if (!queued) {
+            // A silent notify failure is indistinguishable from a request the
+            // app never made; say it on the console. The chunk was not queued,
+            // so the offset stays where it is and the next tick resumes this
+            // very message - no gap in the protobuf stream, and the app never
+            // reads the following message as this one's tail.
+            flOutFails++;
+            Serial.printf(
+                "[FLIPPER] notify failed at %u/%u (mtu=%u) try=%u\n",
+                (unsigned)flOutOffset,
+                (unsigned)flOutFrame.size(),
+                (unsigned)flMtu,
+                (unsigned)flOutFails
+            );
+            // Ten failures on the same offset means this link cannot carry the
+            // message at all. A half-written protobuf cannot be salvaged, so end
+            // the session: the app reconnects and asks for the card and a frame
+            // again instead of waiting for bytes that will never come.
+            if (flOutFails >= FL_OUT_MAX_FAILS) {
+                flOutFails = 0;
+                flOutOffset = 0;
+                flOutFrame.clear();
+                flOutQ.clear();
+                flOutQBytes = 0;
+                flOutBusy = false;
+                if (flServer) flServer->disconnect(flConnHandle);
+                return;
+            }
+            flOutBusy = false;
+            return;
+        }
+        flOutFails = 0;
+        flOutOffset += n;
+        // Give the ACL pool a gap at every MTU: at 247 the message is five
+        // notifies back to back, which is what fills it. A 23-byte MTU turns
+        // the frame into 52 notifies, so it gets a connection-interval-sized
+        // gap instead of a token one - the pool cannot drain 52 chunks at 2 ms.
+        vTaskDelay(pdMS_TO_TICKS(flMtu < 100 ? 25 : 2));
+    }
+    flOutOffset = 0;
+    flOutFrame.clear();
+    flOutBusy = false;
+    if (!flOutQ.empty()) {
+        flOutFrame = flOutQ.front();
+        flOutQBytes = flOutQBytes > flOutFrame.size() ? flOutQBytes - flOutFrame.size() : 0;
+        flOutQ.pop_front();
+        flFlushOut();
     }
 }
 
 static uint32_t flLastStatusMs = 0;
-static uint16_t flConnHandle = 0xFFFF;
 static volatile bool flBonded = false;
 static bool flSecAsked = false;
+
+/// Publish the free RX window on 0x2A63. The official device writes
+/// REVERSE_BYTES_U32(buff_size) at service start and again whenever its RX
+/// buffer drains, so a client that READS the characteristic (iOS does, during
+/// discovery) gets the real window instead of a zero-length value.
+static void flPublishFlowCredit() {
+    if (!flFlow) return;
+    uint8_t credit[4] = {
+        (uint8_t)(FL_RX_BUFFER_SIZE >> 24), (uint8_t)(FL_RX_BUFFER_SIZE >> 16),
+        (uint8_t)(FL_RX_BUFFER_SIZE >> 8), (uint8_t)FL_RX_BUFFER_SIZE
+    };
+    flFlow->setValue(credit, sizeof(credit));
+    if (flConnected && flFlowSubscribed) flFlow->notify();
+}
 
 /// Re-announce RPC_ACTIVE and a flow-control credit. The app only listens
 /// after it subscribes, so the copy sent in onConnect (before the CCCD write)
@@ -312,21 +460,23 @@ static bool flSecAsked = false;
 /// phone's 65 s supervision timeout dropped the link.
 static void flPublishStatus() {
     if (!flConnected) return;
-    uint32_t state = 1; // RPC_ACTIVE, native little-endian
-    if (flRpc && flRpcSubscribed) {
+    uint32_t state = flRpcSessionOpen ? 1 : 0; // RPC_ACTIVE / NOT_ACTIVE
+    if (flRpc) {
+        // The value has to be right for a client that READS 0x2A64 instead of
+        // subscribing to it. It was left at 0 (NOT_ACTIVE) at setup and every
+        // publish rewrote the value only when the pipe was subscribed, so a
+        // client that never subscribed read "RPC not active" and never sent an
+        // RPC at all - the card still filled from 0x180A/BAS, and the app sat
+        // at "Syncing 1%" with a blank SD row.
         flRpc->setValue((uint8_t *)&state, sizeof(state));
-        flRpc->notify();
+        if (flRpcSubscribed) flRpc->notify();
     }
     // The app reads the flow-control credit as a BIG-endian 32-bit integer:
     // a little-endian 0x0000FFFF arrives as 0xFFFF0000 (-65536), its overflow
     // throttler then marks the serial buffer as invalid and never writes an RPC
     // at all - measured in its log as "Invalidate buffer size. New size: -65536",
     // with the remote screen stuck on an empty frame and a dead D-pad.
-    uint8_t credit[4] = {0x00, 0x00, 0xFF, 0xFF};
-    if (flFlow && flFlowSubscribed) {
-        flFlow->setValue(credit, sizeof(credit));
-        flFlow->notify();
-    }
+    flPublishFlowCredit();
     flLastStatusMs = millis();
 }
 
@@ -419,9 +569,27 @@ static void flDrawText(int x, int y, const String &text) {
 /// for) that is the same information the user sees.
 static void flSendMenuFrame() {
     if (!flConnected || flTx == nullptr) return;
+    // A 23-byte MTU (what a phone that reconnects without asking for a larger
+    // one leaves behind) turns the 1024 B frame into 52 notifies. Measured:
+    // even paced at 25 ms the ACL pool cannot drain them, every attempt fails
+    // part-way, and the app is left with half a protobuf message it can never
+    // finish - so the mirror never appears and, once the failures repeat, the
+    // link churns. Leave the mirror unstreamed at that MTU instead: the link,
+    // the device card and the D-pad all keep working, and a fresh connection
+    // (247) or iOS (185) streams normally.
+    if (flMtu < 100) {
+        if (!flSmallMtuLogged) {
+            flSmallMtuLogged = true;
+            Serial.printf("[FLIPPER] screen mirror skipped at mtu=%u (needs >=100)\n", (unsigned)flMtu);
+        }
+        return;
+    }
+    flSmallMtuLogged = false;
     // The previous frame is still draining; leave the hash untouched so this
     // state is sent on the next tick instead of being marked as already sent.
     if (flFrameSending) return;
+    // A pairing just finished: let the controller settle first.
+    if ((int32_t)(millis() - flFrameHoldUntil) < 0) return;
 
     std::vector<Option> &opts = activeMenuOptions();
     memset(flFrame, 0, sizeof(flFrame));
@@ -439,7 +607,8 @@ static void flSendMenuFrame() {
     for (size_t i = 0; i < sizeof(flFrame); i++) hash = (hash ^ flFrame[i]) * 16777619u;
 
     uint32_t now = millis();
-    if (hash == flLastFrameHash && now - flLastFrameMs < 3000) return;
+    if (!flFrameForce && hash == flLastFrameHash && now - flLastFrameMs < 3000) return;
+    flFrameForce = false;
     flLastFrameHash = hash;
     flLastFrameMs = now;
 
@@ -459,6 +628,26 @@ static void flSendMenuFrame() {
 static void flScreenTask(void *arg) {
     (void)arg;
     for (;;) {
+        // Requests first: everything they answer goes out in the flush below.
+        flDrainRx();
+        // Console visibility for the one number that explains the link's own
+        // allocation failures: with the phone connected the stack has to store
+        // the bond (NVS), save the peer's CCCDs and queue every reply, and the
+        // four "BLE_INIT: Malloc failed" lines at subscription time are heap,
+        // not protocol. Printed only while a client is up, so an idle page is
+        // quiet.
+        if (flConnected && millis() - flHeapLogMs > 5000) {
+            flHeapLogMs = millis();
+            Serial.printf(
+                "[FLIPPER] heap internal=%u largest=%u dma=%u\n",
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA)
+            );
+        }
+        // Retry whatever the app is still waiting for (the device card, the
+        // first screen frame): flSend keeps the message until it is delivered.
+        flFlushOut();
         if (flConnected && millis() - flLastStatusMs > 2000) flPublishStatus();
         // Nothing in the GATT table needs encryption any more, so the phone
         // never starts SMP on its own and the app waits in TimeoutPairing.
@@ -476,7 +665,9 @@ static void flScreenTask(void *arg) {
             flStreaming = true;
         }
         if (flStreaming && flConnected) flSendMenuFrame();
-        vTaskDelay(pdMS_TO_TICKS(700));
+        // 20 ms: this is the only context that touches the TX pipe now. The
+        // 700 ms was the screen cadence; replies must not wait for it.
+        vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
 
@@ -589,9 +780,13 @@ static uint32_t flStorageList(const uint8_t *d, size_t n, std::vector<uint8_t> &
             if (includeMd5) md5 = md5File(*fs, full);
         }
         pbFileEntry(list, isDir, name, size, md5);
+        // Hashing a directory's files is seconds of work on a full SD card. It
+        // runs in the worker (never the BLE host task), and yielding keeps the
+        // watchdog and the TX path alive while it does.
+        if ((++count & 7) == 0) vTaskDelay(1);
         // The app asks for a directory, not the whole card: 128 entries is
         // deeper than any browser row it draws, and bounds the reply size.
-        if (++count >= 128) break;
+        if (count >= 128) break;
     }
     dir.close();
     body = pbWrap(FL_STORAGE_LIST_RES, list);
@@ -612,7 +807,10 @@ static uint32_t flStorageRead(const uint8_t *d, size_t n, std::vector<uint8_t> &
         return 8;
     }
     size_t sz = f.size();
-    const size_t kMaxRead = 8 * 1024;
+    // 4 KB, not 8: the reply is copied several times on its way into the TX
+    // queue (file message, wrapper, envelope, framed copy) and every copy comes
+    // out of the same internal DRAM NimBLE allocates from.
+    const size_t kMaxRead = 4 * 1024;
     size_t take = sz > kMaxRead ? kMaxRead : sz;
     std::vector<uint8_t> data(take);
     size_t got = take ? f.read(data.data(), take) : 0;
@@ -761,9 +959,17 @@ static void flHandleMain(const uint8_t *d, size_t n) {
         }
     }
 
-    Serial.printf(
-        "[FLIPPER] rpc kind=%u id=%u len=%u\n", (unsigned)kind, (unsigned)commandId, (unsigned)contentLen
-    );
+    // Once every 250 ms. A storage sync sends hundreds of requests a second and
+    // this line is ~40 chars on a 115200 console: printing each one blocked the
+    // handler for milliseconds at a time, which is the very work that has to
+    // stay short here.
+    uint32_t nowMs = millis();
+    if (nowMs - flLastRpcLogMs >= 250) {
+        flLastRpcLogMs = nowMs;
+        Serial.printf(
+            "[FLIPPER] rpc kind=%u id=%u len=%u\n", (unsigned)kind, (unsigned)commandId, (unsigned)contentLen
+        );
+    }
 
     std::vector<uint8_t> reply;
     switch (kind) {
@@ -952,16 +1158,60 @@ static void flFeed(const uint8_t *d, size_t n) {
         i += (size_t)len;
     }
     if (i) flRxBuf.erase(flRxBuf.begin(), flRxBuf.begin() + i);
+    // The RX window is free again: the official device re-notifies buff_size
+    // when its buffer drains, which is what lets a client that tracks the
+    // credit send the next RPC.
+    if (i && flRxBuf.empty()) flPublishFlowCredit();
 }
 
 class FlRxCallbacks : public NimBLECharacteristicCallbacks {
     void onWrite(NimBLECharacteristic *c, NimBLEConnInfo &connInfo) override {
         (void)connInfo;
         NimBLEAttValue v = c->getValue();
-        Serial.printf("[FLIPPER] rx %u bytes\n", (unsigned)v.size());
-        if (v.size()) flFeed(v.data(), v.size());
+        if (!v.size() || flRxLock == nullptr) return;
+        // Copy and return: the parse (and the SD card behind it) is the
+        // worker's job. No console line here either - this runs per write.
+        if (xSemaphoreTake(flRxLock, pdMS_TO_TICKS(20)) != pdTRUE) {
+            flRxDropped++;
+            return;
+        }
+        if (flRxPending.size() + v.size() <= 8192) {
+            flRxPending.insert(flRxPending.end(), v.data(), v.data() + v.size());
+            flRxWrites++;
+            flRxBytesIn += v.size();
+        } else {
+            flRxDropped++;
+        }
+        xSemaphoreGive(flRxLock);
     }
 };
+
+/// Hand the bytes the host task queued to the RPC handler. Runs in flScreenTask.
+static void flDrainRx() {
+    if (flRxLock == nullptr) return;
+    std::vector<uint8_t> taken;
+    if (xSemaphoreTake(flRxLock, pdMS_TO_TICKS(50)) == pdTRUE) {
+        if (!flRxPending.empty()) taken.swap(flRxPending);
+        xSemaphoreGive(flRxLock);
+    }
+    if (!taken.empty()) flFeed(taken.data(), taken.size());
+    uint32_t now = millis();
+    if (now - flRxStatsMs >= 1000 && (flRxWrites || flRxDropped)) {
+        flRxStatsMs = now;
+        Serial.printf(
+            "[FLIPPER] rx %u writes, %u bytes, %u dropped\n",
+            (unsigned)flRxWrites,
+            (unsigned)flRxBytesIn,
+            (unsigned)flRxDropped
+        );
+        if (xSemaphoreTake(flRxLock, pdMS_TO_TICKS(50)) == pdTRUE) {
+            flRxWrites = 0;
+            flRxBytesIn = 0;
+            flRxDropped = 0;
+            xSemaphoreGive(flRxLock);
+        }
+    }
+}
 
 /// Any pipe the app subscribes to is a good moment to (re)send the session
 /// state: notify() before the CCCD write is silently dropped by the stack.
@@ -969,7 +1219,10 @@ class FlPipeCallbacks : public NimBLECharacteristicCallbacks {
     void onSubscribe(NimBLECharacteristic *c, NimBLEConnInfo &connInfo, uint16_t subValue) override {
         (void)connInfo;
         Serial.printf("[FLIPPER] subscribed %s=%u\n", c->getUUID().toString().c_str(), (unsigned)subValue);
-        if (c == flTx) flTxSubscribed = subValue != 0;
+        if (c == flTx) {
+            flTxSubscribed = subValue != 0;
+            flTxSubMode = (uint8_t)subValue;
+        }
         if (c == flFlow) flFlowSubscribed = subValue != 0;
         if (c == flRpc) flRpcSubscribed = subValue != 0;
         if (subValue) flPublishStatus();
@@ -980,7 +1233,39 @@ class FlPipeCallbacks : public NimBLECharacteristicCallbacks {
         // the screen" signal.
         if (c == flTx) {
             flStreaming = subValue != 0;
+            // A subscription is a "show me the screen": the first frame after
+            // it must go out even if it is the one already sent. Replies that
+            // were built before this write (the device card) go out here, not
+            // at the next 700 ms tick.
+            if (subValue) {
+                flFrameForce = true;
+                // flScreenTask's tick sends it; stay out of the host task.
+            }
             Serial.printf("[FLIPPER] frame pipe %s -> streaming=%d\n", subValue ? "subscribed" : "released", (int)flStreaming);
+        }
+    }
+};
+
+/// RPC status also takes a write: the app writes 0 = "RPC not active" to end a
+/// session (serial_service.c treats that write as a BLE reset request). It
+/// derives from FlPipeCallbacks so the subscribe bookkeeping is not lost when
+/// this instance replaces the shared one on 0x2A64.
+class FlRpcCallbacks : public FlPipeCallbacks {
+    void onWrite(NimBLECharacteristic *c, NimBLEConnInfo &connInfo) override {
+        (void)connInfo;
+        NimBLEAttValue v = c->getValue();
+        if (v.size() < 1) return;
+        if (v.data()[0] == 0) {
+            flStreaming = false;
+            flRpcSessionOpen = false;
+            uint8_t st[4] = {0, 0, 0, 0};
+            if (flRpc) flRpc->setValue(st, sizeof(st));
+            Serial.println("[FLIPPER] rpc status 0 from client: session closed");
+        } else {
+            // The client opening the serial session itself: record it so the
+            // periodic publish keeps reporting the state the app asked for.
+            flRpcSessionOpen = true;
+            Serial.println("[FLIPPER] rpc status 1 from client: session open");
         }
     }
 };
@@ -993,34 +1278,98 @@ class FlServerCallbacks : public NimBLEServerCallbacks {
         flConnHandle = connInfo.getConnHandle();
         flBonded = connInfo.isBonded();
         flSecAsked = false;
+        flRpcSessionOpen = true;
+        // Nothing from the previous session may be resumed into this one.
+        flOutFrame.clear();
+        flOutQ.clear();
+        flOutQBytes = 0;
+        flOutOffset = 0;
+        flOutFails = 0;
+        if (flRxLock != nullptr) {
+            if (xSemaphoreTake(flRxLock, pdMS_TO_TICKS(50)) == pdTRUE) {
+                flRxPending.clear();
+                xSemaphoreGive(flRxLock);
+            }
+        }
         // Do not stream into a pipe nobody subscribed: the board would spin on
         // "failed to send value, rc=6" for the whole session and its menu would
         // stop reading keys. Android starts streaming on subscribe; iOS never
         // subscribes, so it gets the 1.5 s fallback in flScreenTask().
         flStreaming = false;
         flStreamDeadlineMs = millis() + 1500;
+        // A new session starts from no frame at all: the unchanged-frame test
+        // must not compare against the previous session's frame or time.
+        flFrameForce = true;
+        flLastFrameHash = 0;
+        flLastFrameMs = 0;
         // A connected peripheral must not keep advertising: the phone's system
         // stack then tries a second connection to the same address and the
         // extra link is what it reports as a failed connect.
         if (NimBLEDevice::getAdvertising() != nullptr) NimBLEDevice::getAdvertising()->stop();
         Serial.printf("[FLIPPER] client connected, mtu=%u, bonded=%d\n", (unsigned)flMtu, (int)flBonded);
         flPublishStatus();
+        // Ask for the bond here, not on the next 700 ms screen tick: the app
+        // starts its session the moment the link is up, and iOS only shows its
+        // pairing dialog when the security request arrives. Waiting for the tick
+        // put a visible delay in front of every reconnect.
+        if (!flBonded && !flSecAsked) {
+            flSecAsked = true;
+            int rc = 0;
+            bool sent = NimBLEDevice::startSecurity(flConnHandle, &rc);
+            Serial.printf("[FLIPPER] security request on connect sent=%d rc=%d\n", (int)sent, rc);
+        }
     }
     void onMTUChange(uint16_t mtu, NimBLEConnInfo &connInfo) override {
         (void)connInfo;
         flMtu = mtu;
         Serial.printf("[FLIPPER] mtu now %u\n", (unsigned)mtu);
+        // iOS starts at 23 and negotiates up during discovery: the first screen
+        // frame was built (and skipped) at 23 and, with the hash already marked
+        // as sent, nothing went out again for up to 3 s - the remote that
+        // "loads for ever". A larger MTU is a new chance to stream, now.
+        flFrameForce = true;
+        flSmallMtuLogged = false;
+        // flScreenTask's tick sends the new frame; stay out of the host task.
     }
     // Bonding is what the app waits for on connect (Nordic BleManager's
     // ensureBond()); NimBLE 2.5 keeps the security answers on the server
     // callbacks, and with an empty set Android reports "Bonding failed" after
     // 30 s. IO capability is NoInputNoOutput, so this is the Just Works path:
     // the phone pairs with its own prompt and there is no PIN to type.
-    uint32_t onPassKeyDisplay() override { return 0; }
+    // Android picked numeric comparison for this link (logcat:
+    // sspRequestCallback pairingVariant 2, i.e. PASSKEY_CONFIRMATION), so the
+    // phone puts the 6-digit value it is given on screen and waits for the user
+    // to confirm it. Returning 0 handed it no value at all: the dialog came up
+    // with ****** and the pairing ended in SMP_RSP_TIMEOUT after exactly 30 s,
+    // which is the "Bonding failed" the app reports and the reason every session
+    // went to "Syncing 1%" with no bond behind it. A real 6-digit key makes the
+    // comparison meaningful: the phone shows it, the user confirms, and Just
+    // Works IO capability stays intact (no keyboard, no typing).
+    uint32_t onPassKeyDisplay() override {
+        // Seconds since boot is a fine source here: the value only has to differ
+        // per pairing attempt, not be secret (both ends see it in the clear).
+        uint32_t key = 100000u + (uint32_t)(millis() / 1000u) % 900000u;
+        Serial.printf("[FLIPPER] passkey display %06u\n", (unsigned)key);
+        return key;
+    }
     void onPassKeyEntry(NimBLEConnInfo &connInfo) override { (void)connInfo; }
     void onAuthenticationComplete(NimBLEConnInfo &connInfo) override {
         flBonded = connInfo.isBonded();
-        Serial.printf("[FLIPPER] pairing done, bonded=%d\n", (int)flBonded);
+        // enc/auth separate a completed exchange from the phone dropping a
+        // stale bond (bonded=0 with enc=0 is the phone trying a key the board
+        // no longer has, not a protocol difference).
+        Serial.printf(
+            "[FLIPPER] pairing done, bonded=%d enc=%d auth=%d key=%u\n",
+            (int)flBonded,
+            (int)connInfo.isEncrypted(),
+            (int)connInfo.isAuthenticated(),
+            (unsigned)connInfo.getSecKeySize()
+        );
+        // The controller is still finishing the exchange here: a frame started
+        // in the next few hundred ms loses a chunk (measured at 732/1035). Hold
+        // frames briefly, then force the current screen so the app gets one.
+        flFrameHoldUntil = millis() + 500;
+        flFrameForce = true;
         // Never start pairing again from here: doing so tore down the exchange
         // Android was still finishing (bonded=0 on the first callback, then a
         // second pairing attempt, then the phone cancelled with 0x213).
@@ -1037,6 +1386,15 @@ class FlServerCallbacks : public NimBLEServerCallbacks {
         flStreamDeadlineMs = 0;
         flFrameSending = false;
         flRxBuf.clear();
+        if (flRxLock != nullptr) {
+            if (xSemaphoreTake(flRxLock, pdMS_TO_TICKS(50)) == pdTRUE) {
+                flRxPending.clear();
+                xSemaphoreGive(flRxLock);
+            }
+        }
+        flOutFrame.clear();
+        flOutQ.clear();
+        flOutQBytes = 0;
         flConnHandle = 0xFFFF;
         flBonded = false;
         flSecAsked = false;
@@ -1064,12 +1422,29 @@ void flipperLinkMenu() {
     );
     // A remote session keeps the BLE server alive after this page closes, so
     // re-entering must find that server instead of building a second one.
+    // What NimBLE init costs on this board, measured where it matters: the
+    // phone has to bond right after connect, and SMP is allocated from the
+    // internal heap the controller shares with everything else here.
+    Serial.printf(
+        "[FLIPPER] pre-ble internal=%u largest=%u dma=%u\n",
+        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA)
+    );
     if (flServer != nullptr) {
         Serial.println("[FLIPPER] link already up; showing page");
     } else if (!bleInit(FL_ADV_NAME)) {
         displayError("BLE init failed", true);
         return;
     }
+    Serial.printf(
+        "[FLIPPER] post-ble internal=%u largest=%u dma=%u\n",
+        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA)
+    );
+    // Created before the server so onWrite has somewhere to put its bytes.
+    if (flRxLock == nullptr) flRxLock = xSemaphoreCreateMutex();
     Serial.printf("[FLIPPER] stack up, bonds stored=%u\n", (unsigned)NimBLEDevice::getNumBonds());
 
     if (flServer == nullptr) {
@@ -1112,12 +1487,24 @@ void flipperLinkMenu() {
     // only the encrypted RX write should start pairing. With READ_ENC here the
     // CCCD write itself needed encryption, the phone never subscribed, and the
     // app sat on "connecting" forever without sending an RPC.
-    flTx = svc->createCharacteristic(FL_TX, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::READ);
+    flTx = svc->createCharacteristic(
+        FL_TX, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::INDICATE | NIMBLE_PROPERTY::READ
+    );
+    // No ENC on the RX pipe. iOS writes this pipe WITHOUT response (the property
+    // is advertised, so CoreBluetooth picks it) and a write without response
+    // cannot start SMP - the write is simply refused with insufficient
+    // authentication and the app waits for a reply that cannot come until the
+    // pairing request below completes. That is why the device card took ages on
+    // iOS while Android (whose stack encrypts the link itself) was fine. The
+    // pipe answers immediately now; the bond still happens, on the security
+    // request this side sends on connect.
     NimBLECharacteristic *rx = svc->createCharacteristic(
-        FL_RX, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_NR | NIMBLE_PROPERTY::WRITE_ENC
+        FL_RX, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_NR
     );
     flFlow = svc->createCharacteristic(FL_FLOW, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::READ);
-    flRpc = svc->createCharacteristic(FL_RPC, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::READ);
+    flRpc = svc->createCharacteristic(
+        FL_RPC, NIMBLE_PROPERTY::NOTIFY | NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE
+    );
     if (!flTx || !rx || !flFlow || !flRpc) {
         displayError("Cannot create Flipper pipes", true);
         return;
@@ -1126,8 +1513,21 @@ void flipperLinkMenu() {
     FlPipeCallbacks *pipeCb = new FlPipeCallbacks();
     flTx->setCallbacks(pipeCb);
     flFlow->setCallbacks(pipeCb);
-    flRpc->setCallbacks(pipeCb);
+    flRpc->setCallbacks(new FlRpcCallbacks());
     svc->start();
+    // 0x2A63/0x2A64 must carry a value before any client can read them. The
+    // official firmware publishes both at service start; here they were only
+    // written on the first publish after a subscribe, so a client that reads
+    // them during discovery got 0 bytes and rejected the buffer size.
+    flPublishFlowCredit();
+    {
+        // RPC_ACTIVE from the start. NOT_ACTIVE is only right for a device that
+        // refuses a session; here a read of 0x2A64 has to tell the client the
+        // serial session is usable, or the app waits for an RPC status that
+        // only follows a subscription it may never make.
+        uint32_t rpcActive = 1; // SerialServiceRpcStatusActive
+        flRpc->setValue((uint8_t *)&rpcActive, sizeof(rpcActive));
+    }
     if (flScreenTaskHandle == nullptr) {
         xTaskCreate(flScreenTask, "fl_screen", 4096, nullptr, 1, &flScreenTaskHandle);
     }
@@ -1174,26 +1574,23 @@ void flipperLinkMenu() {
         batSvc->start();
     }
 
-    // Two packets, because 31 bytes cannot hold everything the clients want,
-    // and the split matters on iOS: CoreBluetooth's scanForPeripherals(withServices:)
-    // only returns a peripheral whose requested service UUID is in the primary
-    // advertisement packet (scan-response services are not searched). That is
-    // why the phone kept not seeing the board while the Android app - which
-    // filters on the name - did: the 128-bit serial UUID used to live only in
-    // the scan response. The primary packet now carries the 128-bit serial UUID
-    // and the 16-bit Flipper id, and the name (with the "Flipper" prefix both
-    // apps look for) rides in the scan response, which every scanner merges
-    // into the advertisement it reports.
+    // Two packets, and the split is the official one: serial_profile.c puts
+    // exactly one service UUID (16-bit 0x3080 | hw colour) and the name in the
+    // primary ADV_IND - flags 3 + uuid 4 + name 16 = 23 of 31 bytes. The app
+    // scans by the "Flipper" name prefix, so the name must be in the
+    // advertisement itself, not only in the scan response that a short scan
+    // may not merge. The 128-bit serial UUID is a discovery hint and rides in
+    // the scan response, where it still leaves room for the appearance.
     NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
     BLEAdvertisementData advData;
     advData.setFlags(0x06);
-    advData.addServiceUUID(NimBLEUUID(FL_SVC));
     advData.addServiceUUID(NimBLEUUID((uint16_t)FL_ADV_SVC16));
+    advData.setName(FL_ADV_NAME);
     adv->setAdvertisementData(advData);
 
     BLEAdvertisementData scanData;
     scanData.setAppearance(0x8600);
-    scanData.setName(FL_ADV_NAME);
+    scanData.addServiceUUID(NimBLEUUID(FL_SVC));
     adv->setScanResponseData(scanData);
     adv->enableScanResponse(true);
     adv->setMinInterval(32);
@@ -1274,6 +1671,15 @@ void flipperLinkMenu() {
     NimBLEDevice::getAdvertising()->stop();
     flConnected = false;
     flRxBuf.clear();
+    if (flRxLock != nullptr) {
+        if (xSemaphoreTake(flRxLock, pdMS_TO_TICKS(50)) == pdTRUE) {
+            flRxPending.clear();
+            xSemaphoreGive(flRxLock);
+        }
+    }
+    flOutFrame.clear();
+    flOutQ.clear();
+    flOutQBytes = 0;
     flTx = nullptr;
     flFlow = nullptr;
     flRpc = nullptr;
@@ -1287,5 +1693,7 @@ void flipperLinkMenu() {
         flScreenTaskHandle = nullptr;
     }
     stopBLEStack();
+    // The mutex is kept, not deleted: deleting one the host task might be
+    // pending on is how a teardown crashes. It is reused by the next session.
     returnToMenu = true;
 }

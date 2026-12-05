@@ -26,6 +26,7 @@ private:
     RFJamMode jamMode = RF_JAM_FULL;
     uint32_t pulseCount = 0;
     uint32_t sweepCount = 0;
+    bool timedOut = false;
 
     RFJamMode showModeMenu(bool defaultFull);
     void display_banner();

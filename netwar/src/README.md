@@ -131,7 +131,7 @@ and fewer than 20 hosts is refused. Entry `i` goes to worker `i mod N`, the
 cycle is capped at 120 fps, and a hard timeout or SIGINT restores every host
 before exiting 0.
 
-Details, including what each test covers: `FREEBUFF/docs/netwar-arp.md`.
+Details, including what each test covers: `docs/netwar-arp.md`.
 
 ## While Netwar runs (Android)
 

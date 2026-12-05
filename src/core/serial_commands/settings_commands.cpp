@@ -1,4 +1,5 @@
 #include "settings_commands.h"
+#include "core/led_control.h"
 #include <globals.h>
 
 uint32_t settingsCallback(cmd *c) {
@@ -110,11 +111,44 @@ uint32_t settingsCallback(cmd *c) {
     if (setting_name == "usbDebug") bruceConfig.setUsbDebug(setting_value.toInt());
     if (setting_name == "usbDebugDevMode") bruceConfig.setUsbDebugDevMode(setting_value.toInt());
     if (setting_name == "usbDebugBinary") bruceConfig.setUsbDebugBinary(setting_value.toInt());
+    if (setting_name == "jamNoTimeout") bruceConfig.setJamNoTimeout(setting_value.toInt());
     if (setting_name == "batterySaver") bruceConfig.setBatterySaver(setting_value.toInt());
     if (setting_name == "chargeLimit") bruceConfig.setChargeLimit(setting_value.toInt());
     if (setting_name == "chargeOptimize") bruceConfig.setChargeOptimize(setting_value.toInt());
     if (setting_name == "disabledMenus") bruceConfig.addDisabledMenu(setting_value);
 
+    return true;
+}
+
+/// `led off` / `led on [bright]` / `led <0-100>`
+///
+/// The LED settings live behind the Config menu and had no console verb, which
+/// makes an unattended run (or a bring-up on the bench) turn the front LED on at
+/// every boot with no way to switch it off over serial. This persists the value,
+/// so the next boot comes up with the same brightness.
+uint32_t ledCallback(cmd *c) {
+    Command cmd(c);
+    String state = cmd.getArgument(0).getValue();
+    String value = cmd.getArgument(1).getValue();
+    state.trim();
+    state.toLowerCase();
+    value.trim();
+
+    int bright = bruceConfig.ledBright;
+    if (state == "off") {
+        bright = 0;
+    } else if (state == "on") {
+        bright = value.length() ? value.toInt() : (bruceConfig.ledBright > 0 ? bruceConfig.ledBright : 50);
+    } else if (state.length() && isDigit(state[0])) {
+        bright = state.toInt();
+    }
+    bright = constrain(bright, 0, 100);
+
+    bruceConfig.setLedBright(bright);
+    bruceConfig.saveFile();
+    beginLed();
+    setLedBrightness(bright);
+    serialDevice->println(String("led bright=") + String(bruceConfig.ledBright));
     return true;
 }
 
@@ -130,4 +164,8 @@ void createSettingsCommands(SimpleCLI *cli) {
     Command cmd = cli->addCommand("set/tings", settingsCallback);
     cmd.addPosArg("setting_name", "");
     cmd.addPosArg("setting_value", "");
+
+    Command led = cli->addCommand("led", ledCallback);
+    led.addPosArg("state", "");
+    led.addPosArg("value", "");
 }

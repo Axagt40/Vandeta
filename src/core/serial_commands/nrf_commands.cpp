@@ -114,6 +114,43 @@ uint32_t nrfCapCallback(cmd *c) {
     b.trim();
     d.trim();
 
+    // nrf carrier <0..125|off> [power 0..3]
+    //
+    // Hold an unmodulated carrier on ONE channel and keep it there. Every
+    // jammer type on the NRF24 page retunes between loop passes, so a receiver
+    // parked on a single frequency only ever catches a slice of the sweep - it
+    // cannot answer "does this module radiate at all?". This verb is the fixed
+    // transmitter that measurement needs: a receiver on 2437 MHz sees either a
+    // noise floor or a carrier, nothing in between.
+    if (mode == "carrier") {
+        if (a.equalsIgnoreCase("off")) {
+            NRFradio.stopConstCarrier(); // also powers the chip down
+            serialDevice->println("carrier=off");
+            return true;
+        }
+        int ch = a.toInt();
+        if (a.length() == 0 || ch < 0 || ch > 125) {
+            serialDevice->println("ERR usage: nrf carrier <0..125|off> [power 0..3]");
+            return false;
+        }
+        if (!nrfEnsure((uint8_t)ch)) {
+            serialDevice->println("ERR NRF24 not connected");
+            return false;
+        }
+        int pwr = b.length() ? b.toInt() : 3;
+        if (pwr < 0 || pwr > 3) pwr = 3;
+        // startConstCarrier() never powers the chip up, and the capture engine
+        // may have left it in power-down - the same asymmetry that made the
+        // BLE jammer silent after a stop.
+        NRFradio.powerUp();
+        NRFradio.startConstCarrier((rf24_pa_dbm_e)pwr, (uint8_t)ch);
+        serialDevice->println(
+            String("carrier=on ch=") + String(ch) + " freq=" + String(2400 + ch) +
+            " power=" + String(pwr) + " chip=" + (NRFradio.isChipConnected() ? "ok" : "absent")
+        );
+        return true;
+    }
+
     if (mode == "info") {
         if (!nrfEnsure(76)) {
             serialDevice->println("ERR NRF24 not connected");
@@ -507,7 +544,7 @@ uint32_t nrfCapCallback(cmd *c) {
         return true;
     }
     serialDevice->println(
-        "modes: info init promisc channel rate power freqrange scan capture capch lock hunt rgb multifreq "
+        "modes: info carrier init promisc channel rate power freqrange scan capture capch lock hunt rgb multifreq "
         "profile profiles repeat list replay save load analyze"
     );
     return false;
