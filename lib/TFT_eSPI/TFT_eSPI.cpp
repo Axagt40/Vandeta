@@ -71,6 +71,16 @@
 
 SemaphoreHandle_t tftMutex;
 
+// Task that OPENED the current SPI transaction (set only where spi.beginTransaction
+// is called). Multi-call sequences such as fillRoundRect() keep `locked` false across
+// inner calls while the mutex is released, so a second task - the console command
+// task next to the UI task - can enter with the transaction already open, never open
+// one itself, and then reach spi.endTransaction() while the owner still holds the SPI
+// lock: assert in xTaskPriorityDisinherit (row 341/342). Only the opener may close it.
+#if defined(ESP32) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+static TaskHandle_t tftTxnOwner = NULL;
+#endif
+
 /***************************************************************************************
 ** Function name:           begin_tft_write (was called spi_begin)
 ** Description:             Start SPI transaction for writes and select TFT
@@ -79,6 +89,9 @@ inline void TFT_eSPI::begin_tft_write(void){
   xSemaphoreTakeRecursive(tftMutex, portMAX_DELAY);
   if (locked) {
     locked = false; // Flag to show SPI access now unlocked
+#if defined(ESP32) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+    tftTxnOwner = xTaskGetCurrentTaskHandle(); // this task opened the transaction
+#endif
 #if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
     spi.beginTransaction(SPISettings(SPI_FREQUENCY, MSBFIRST, TFT_SPI_MODE));
 #endif
@@ -106,12 +119,20 @@ void TFT_eSPI::begin_nin_write(void){
 inline void TFT_eSPI::end_tft_write(void){
   if(!inTransaction) {      // Flag to stop ending transaction during multiple graphics calls
     if (!locked) {          // Locked when beginTransaction has been called
+#if defined(ESP32) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+      // Leave the transaction to the task that opened it if this is not that task:
+      // closing a foreign transaction releases a SPI lock this task never took.
+      if (tftTxnOwner == xTaskGetCurrentTaskHandle()) {
+#endif
       locked = true;        // Flag to show SPI access now locked
       SPI_BUSY_CHECK;       // Check send complete and clean out unused rx data
       CS_H;
       SET_BUS_READ_MODE;    // In case bus has been configured for tx only
 #if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
       spi.endTransaction();
+#endif
+#if defined(ESP32) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+      }
 #endif
     }
   }

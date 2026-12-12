@@ -58,12 +58,38 @@ uint32_t webuiCallback(cmd *c) {
     Argument arg = cmd.getArgument("noAp");
     bool noAp = arg.isSet();
 
+    if (cmd.getArgument("stop").isSet()) {
+        if (!server) {
+            serialDevice->println("Web UI is not running");
+            return false;
+        }
+        stopWebUi();
+        serialDevice->println("Web UI stopped");
+        return true;
+    }
+
     // Parentheses matter: the old expression concatenated `!noAp` into the
     // string and then tested the (always non-empty) String, so every start
     // printed "AP" even in station mode.
-    serialDevice->println(String("Starting Web UI ") + (noAp ? "STA" : "AP"));
-    serialDevice->println("Press ESC to quit");
-    startWebUi(!noAp); // MEMO: will quit when check(EscPress)
+    //
+    // The server no longer takes the panel over: the board keeps drawing its own
+    // menus while the WebUI is up, which is exactly what the browser's navigator
+    // mirrors. `-fg` brings back the old full-screen info page (address, user,
+    // password) and its press-Esc-to-stop loop.
+    if (cmd.getArgument("fg").isSet()) {
+        serialDevice->println(String("Starting Web UI ") + (noAp ? "STA" : "AP"));
+        serialDevice->println("Press ESC to quit");
+        startWebUi(!noAp);
+        return true;
+    }
+
+    startWebUi(!noAp, true);
+    // Printed after the start, so the address is the one that actually came up.
+    String url = WiFi.isConnected() ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
+    serialDevice->println("Web UI running in the background, the panel stays live");
+    serialDevice->println("  http://" + url + "/   user: " + String(bruceConfig.webUI.user));
+    // Flags take a dash (SimpleCLI), like -noAp above: `webui -stop`.
+    serialDevice->println("  webui -stop -> stop it   webui -fg -> info page on the panel");
 
     return true;
 }
@@ -113,6 +139,8 @@ uint32_t responderCallback(cmd *c) {
 void createWifiCommands(SimpleCLI *cli) {
     Command webuiCmd = cli->addCommand("webui", webuiCallback);
     webuiCmd.addFlagArg("noAp");
+    webuiCmd.addFlagArg("fg");   // draw the WebUI info page on the panel (old behaviour)
+    webuiCmd.addFlagArg("stop"); // stop a server running in the background
 
     Command wifiCmd = cli->addCommand("wifi", wifiCallback);
     wifiCmd.addPosArg("status");

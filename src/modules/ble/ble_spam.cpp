@@ -1655,6 +1655,17 @@ static void bleSpamInitAdvertiser(
 }
 
 static void bleSpamDeinitAdvertiser() {
+    // Nothing to unwind when the bring-up never happened. setOwnAddrType()
+    // reaches into the NimBLE host (ble_hs_id_copy_addr -> ble_npl_mutex_pend)
+    // and BLEDevice::deinit() tears down a host that does not exist, so after a
+    // refused bleInit() (no memory for the controller) the stop path used to
+    // end in `assert failed: npl_freertos_mutex_pend npl_os_freertos.c:265
+    // (mu->handle)` - i.e. a reboot instead of "Low RAM". Measured 2026-12-08
+    // twice in a row on the `wifi off` (driver kept) -> `ble spam start` path.
+    if (!NimBLEDevice::isInitialized()) {
+        pAdvertising = nullptr;
+        return;
+    }
     if (pAdvertising) {
         pAdvertising->stop();
         vTaskDelay(5 / portTICK_PERIOD_MS);

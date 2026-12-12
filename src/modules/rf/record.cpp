@@ -72,9 +72,11 @@ void rf_raw_record_draw(RawRecordingStatus status) {
         tft.setTextColor(getColorVariation(bruceConfig.priColor), bruceConfig.bgColor);
         tft.println("   Press [OK] to stop ");
         tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-        // Calculate bar dimensions
-        int centerY = (TFT_WIDTH / 2) + 20;      // Center axis for the bars
-        int maxBarHeight = (TFT_WIDTH / 2) - 50; // Maximum height of the bars
+        // Calculate bar dimensions. The panel is 170x320 and rotated, so the
+        // vertical centre is tftHeight/2 - TFT_WIDTH here drew the whole trace
+        // as a 35 px strip near the top instead of the middle of the screen.
+        int centerY = (tftHeight / 2) + 20;      // Center axis for the bars
+        int maxBarHeight = (tftHeight / 2) - 50; // Maximum height of the bars
 
         // Draw the latest bar
         int rssi = status.latestRssi;
@@ -173,7 +175,13 @@ float rf_freq_scan() {
     float frequency = 0;
     int idx = range_limits[bruceConfigPins.rfScanRange][0];
     uint8_t attempt = 0;
-    int rssi = -80, rssiThreshold = -65;
+    // A hand-held OOK remote a couple of metres away lands around -82..-90 dBm
+    // on this antenna (the Frequency Analyzer's own comment records the same
+    // measurement), so the old -65 dBm cut-off meant the record screen sat on
+    // "Looking for frequency..." and never captured anything. -88 still leaves
+    // the noise floor (also about -85..-90) below the bar often enough that a
+    // real press wins, and the 5-hit vote below filters the rest.
+    int rssi = -80, rssiThreshold = -88;
 
     FreqFound best_frequencies[FREQUENCY_SCAN_MAX_TRIES];
     for (int i = 0; i < FREQUENCY_SCAN_MAX_TRIES; i++) {
@@ -316,7 +324,10 @@ void rf_raw_record_create(RawRecording &recorded, bool &returnToMenu) {
     }
 
     rmt_channel_handle_t rx_ch = NULL;
-    rx_ch = setup_rf_rx();
+    // 128 symbols = 256 pulses per read. The old 64 symbols held 128 pulses,
+    // which is exactly one KeeLoq press (header + 64 PWM bits) - it lost the
+    // tail of the frame on the very signals a recorder is bought for.
+    rx_ch = setup_rf_rx(RMT_MAX_BLOCK_SYMBOLS);
     if (rx_ch == NULL) return;
     ESP_LOGI("RMT_SPECTRUM", "register RX done callback");
     QueueHandle_t receive_queue = xQueueCreate(1, sizeof(rmt_rx_done_event_data_t));
@@ -330,7 +341,10 @@ void rf_raw_record_create(RawRecording &recorded, bool &returnToMenu) {
         .signal_range_min_ns = 3000,     // 10us minimum signal duration
         .signal_range_max_ns = 12000000, // 24ms maximum signal duration
     };
-    rmt_symbol_word_t item[64];
+    // Must not be larger than the hardware block count asked for above: the
+    // driver fills this buffer and stops at the idle threshold, so a smaller
+    // array would cap every burst.
+    static rmt_symbol_word_t item[RMT_MAX_BLOCK_SYMBOLS];
     rmt_rx_done_event_data_t rx_data;
     ESP_ERROR_CHECK(rmt_receive(rx_ch, item, sizeof(item), &receive_config));
     Serial.println("RMT Initialized");

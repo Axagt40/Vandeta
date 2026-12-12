@@ -520,6 +520,9 @@ function isModified(target) {
 
 async function openNavigator() {
   Dialog.show("navigator");
+  // The canvas may still hold a screen from an earlier session (or from
+  // before the board restarted), so start from the whole log.
+  resyncScreen();
   await reloadScreen();
   autoReloadScreen();
 }
@@ -529,6 +532,9 @@ async function runNavigation(direction) {
   if (SCREEN_NAVIGATING) return;
   SCREEN_NAVIGATING = true;
   try {
+    // The loading screen overwrites the canvas, so a delta would only patch it
+    // and leave the spinner on top of the new page.
+    resyncScreen();
     drawCanvasLoading();
     // Each arrow sends its own key. Collapsing Up/Down onto Prev/Next made the
     // pad move the highlight left/right when the arrow pointed up/down, which
@@ -576,6 +582,47 @@ async function runNavigation(direction) {
 }
 
 const btnForceReload = $("#force-reload");
+
+// Mirror rate under the canvas: frames per second, bytes per frame and KB/s,
+// updated at most twice a second so the footer cannot become traffic itself.
+// A frame is only counted once it arrived and rendered - a failed poll or a
+// 503 is not a frame.
+const navigatorStats = $("#navigator-stats");
+const STATS = { frames: 0, bytes: 0, windowStart: 0 };
+function resetFrameStats() {
+  STATS.frames = 0;
+  STATS.bytes = 0;
+  STATS.windowStart = 0;
+  if (navigatorStats) navigatorStats.textContent = "—";
+}
+function noteFrame(bytes) {
+  if (!navigatorStats) return;
+  const now = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+  if (!STATS.windowStart) STATS.windowStart = now;
+  STATS.frames += 1;
+  STATS.bytes += bytes;
+  const elapsed = now - STATS.windowStart;
+  if (elapsed < 500) return;
+  const fps = (STATS.frames * 1000) / elapsed;
+  const perFrame = STATS.bytes / STATS.frames;
+  const kbPerSec = (STATS.bytes * 1000) / elapsed / 1024;
+  navigatorStats.textContent =
+    fps.toFixed(2) + " fps \u00b7 " + Math.round(perFrame) + " B/frame \u00b7 " + kbPerSec.toFixed(1) + " KB/s";
+  STATS.frames = 0;
+  STATS.bytes = 0;
+  STATS.windowStart = now;
+}
+
+// The mirror endpoint: the whole draw log, not a delta. The delta form
+// (since/epoch) can be answered with a frame that starts after the screen was
+// cleared, and the canvas then keeps the previous frame's thin border and
+// separator lines missing - the "little lines missing from the T-Embed menu"
+// report from the phone. A full log is ~3.5 KB and the navigator polls every
+// 2 s, so replaying all of it is worth never patching a stale canvas.
+function screenUrl() {
+  return (IS_DEV ? "/bruce" : "") + "/getscreen";
+}
+
 let SCREEN_RELOAD = false;
 let SCREEN_RELOAD_FAILED = false;
 let SCREEN_RELOAD_P = null;
@@ -594,23 +641,18 @@ async function reloadScreen() {
     const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
     const abortTimer = ac ? setTimeout(() => ac.abort(), 5000) : null;
     try {
-      let binResponse = await fetch(
-        (IS_DEV ? "/bruce" : "") + "/getscreen",
-        ac ? { signal: ac.signal } : undefined
-      );
+      let binResponse = await fetch(screenUrl(), ac ? { signal: ac.signal } : undefined);
       // 503 is the board saying "a frame does not fit right now", not a broken
       // link: one short retry recovers it while the next poll is 2 s away.
       if (binResponse.status === 503) {
         await new Promise((r) => setTimeout(r, 250));
-        binResponse = await fetch(
-          (IS_DEV ? "/bruce" : "") + "/getscreen",
-          ac ? { signal: ac.signal } : undefined
-        );
+        binResponse = await fetch(screenUrl(), ac ? { signal: ac.signal } : undefined);
       }
       if (!binResponse.ok) throw new Error(`HTTP ${binResponse.status}`);
       let arrayBuffer = await binResponse.arrayBuffer();
       let screenData = new Uint8Array(arrayBuffer);
       await renderTFT(screenData);
+      noteFrame(arrayBuffer.byteLength);
       SCREEN_RELOAD_FAILED = false;
     } catch (error) {
       // A modal alert on a phone covers the very mirror it complains about,
@@ -694,8 +736,20 @@ const keysMap = {
   19: ["x", "y", "fg"], // DRAWPIXEL - IR Suite and every hand-drawn page use it
   20: ["x", "y", "h", "fg"], // DRAWFASTVLINE
   21: ["x", "y", "w", "fg"], // DRAWFASTHLINE
+  22: ["epoch", "seqHi", "seqLo", "mode"], // FRAME_STATE - delta bookkeeping
   99: ["w", "h", "rotation"], // SCREEN_INFO
 };
+
+// Where this canvas stands in the board's draw log: which run of the log (the
+// epoch moves when the board throws the log away) and the last sequence it has
+// painted. Sent back with every poll so the board can replay only what is new.
+// epoch -1 means "I have nothing", which asks for the whole log.
+const FRAME_SYNC = { epoch: -1, seq: 0, delta: false };
+function resyncScreen() {
+  FRAME_SYNC.epoch = -1;
+  FRAME_SYNC.seq = 0;
+  FRAME_SYNC.delta = false;
+}
 
 let loadingDrawn = false;
 const imageCache = {}; // global
@@ -703,6 +757,9 @@ async function renderTFT(data) {
   loadingDrawn = false;
   const canvas = $("#navigator-screen");
   const ctx = canvas.getContext("2d");
+  // Reset per frame: only a FRAME_STATE packet may claim this response is a
+  // delta, so a response without one is always treated as a full frame.
+  FRAME_SYNC.delta = false;
 
   const loadImage = async (url) => {
     if (imageCache[url]) return imageCache[url];
@@ -803,6 +860,7 @@ async function renderTFT(data) {
       19: ["x", "y", "fg"], // DRAWPIXEL - IR Suite and every hand-drawn page use it
       20: ["x", "y", "h", "fg"], // DRAWFASTVLINE
       21: ["x", "y", "w", "fg"], // DRAWFASTHLINE
+      22: ["epoch", "seqHi", "seqLo", "mode"], // FRAME_STATE
       99: ["w", "h", "rotation"], // SCREEN_INFO
     };
 
@@ -872,7 +930,20 @@ async function renderTFT(data) {
     ctx.fillStyle = "black";
     ctx.strokeStyle = "black";
     switch (fn) {
+      case 22: // FRAME_STATE
+        // Sent ahead of SCREEN_INFO: where this canvas now stands, and whether
+        // this response carries the whole log (mode 1) or only the entries
+        // after the sequence that was sent with the request (mode 0).
+        FRAME_SYNC.epoch = input.epoch;
+        FRAME_SYNC.seq = input.seqHi * 65536 + input.seqLo;
+        FRAME_SYNC.delta = input.mode === 0;
+        break;
+
       case 99: // SCREEN_INFO
+        // A delta extends the canvas exactly as it is. Resizing it (which also
+        // clears it) or the black fill of the fall-through below would wipe the
+        // state this frame is only patching.
+        if (FRAME_SYNC.delta) break;
         canvas.width = input.w;
         canvas.height = input.h;
       case 0: // FILLSCREEN
@@ -1072,17 +1143,43 @@ function drawCanvasLoading() {
 // selected>`). Falling back to "0" ("Reload After Navigate") left the mirror
 // frozen on the first frame until a pad button was pressed, which reads as a
 // dead screen on a phone that has just opened the navigator.
-let oldTimerSession = sessionStorage.getItem("autoReload") || "2000";
-eConfigAutoReload.querySelector(`option[value="${oldTimerSession}"]`).selected =
-  true;
+// The reload cadence is a per-browser preference, not a per-tab one: it lived
+// in sessionStorage, so every new tab (and every browser restart) dropped back
+// to 2 s even after the owner chose 5 s for a slow phone link. The old key is
+// still read once, so an already-open tab keeps the choice it made.
+const RELOAD_KEY = "autoReload";
+let storedReload = null;
+try {
+  storedReload = localStorage.getItem(RELOAD_KEY);
+  if (!storedReload) {
+    storedReload = sessionStorage.getItem(RELOAD_KEY);
+    if (storedReload) localStorage.setItem(RELOAD_KEY, storedReload);
+  }
+} catch (error) {
+  storedReload = null; // storage disabled: the shipped 2 s default stands
+}
+const storedOption = storedReload
+  ? eConfigAutoReload.querySelector(`option[value="${storedReload}"]`)
+  : null;
+// A stored value this build no longer offers must not throw - the null
+// dereference would abort the rest of the module and leave the navigator dead.
+if (storedOption) storedOption.selected = true;
 eConfigAutoReload.addEventListener("change", async (e) => {
   e.preventDefault();
   autoReloadScreen();
-  sessionStorage.setItem("autoReload", eConfigAutoReload.value);
+  try {
+    localStorage.setItem(RELOAD_KEY, eConfigAutoReload.value);
+  } catch (error) {
+    /* storage disabled: the choice lasts for this page */
+  }
+  resetFrameStats(); // a different cadence starts a fresh rate window
 });
 
 btnForceReload.addEventListener("click", async (e) => {
   e.preventDefault();
+  // Same reason as a pad tap: the loading overlay covers the canvas, so the
+  // next frame has to be the whole log, not a patch over it.
+  resyncScreen();
   drawCanvasLoading();
   await reloadScreen();
 });

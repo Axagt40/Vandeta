@@ -70,6 +70,14 @@ static inline bool radioHasMemForWifi() {
     return radioLargestDmaBlock() >= RADIO_WIFI_MIN_DMA_BLOCK;
 }
 
+// Is the Wi-Fi driver already initialised? RADIO_WIFI_MIN_DMA_BLOCK answers
+// "can a NEW bring-up fit?" - once the driver is up it already owns that
+// memory, so the question no longer applies. Measured on the T-Embed with Wi-Fi
+// associated: internal free 21,199 B, largest DMA block 9,204 B, i.e. always
+// below the 15,360 B gate. updates.cpp reached the same conclusion for OTA and
+// worked around it there; this is the shared answer.
+static inline bool radioWifiDriverUp() { return WiFi.getMode() != WIFI_MODE_NULL; }
+
 // Pure: can this board hold a BLE bring-up right now? It reads the heap and
 // decides - nothing is torn down, nothing is logged, so it is safe to call from
 // a path that must not drop an association (a render callback, a JS binding).
@@ -108,6 +116,17 @@ static inline bool radioEnsureMemForBle() {
     // WIFI_DEINIT_ON_DISCONNECT, which no build defines, so it never ran.
     if (WiFi.getMode() != WIFI_MODE_NULL || wifiConnected) {
         wifiDisconnect();
+        delay(200);
+        // disconnect(true, ...) is the Arduino path that STOPS and DEINITIALISES
+        // the driver through the object's own bookkeeping, so a later
+        // WiFi.mode(WIFI_MODE_STA) re-initialises cleanly. mode(WIFI_OFF) alone
+        // was measured to free ~200 B instead of the driver's ~32 KB once the
+        // station had been disconnected first (2026-12-08, `wifi off` with the
+        // driver kept -> `ble spam`: the BLE bring-up was then refused while the
+        // memory sat in the driver), and a raw esp_wifi_deinit() from here is
+        // worse: it leaves the Arduino object believing it is still up, and every
+        // later mode() answers ESP_ERR_WIFI_NOT_INIT until the next boot.
+        WiFi.disconnect(true, true);
         delay(200);
         WiFi.mode(WIFI_OFF);
         delay(300);

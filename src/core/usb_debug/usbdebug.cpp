@@ -82,7 +82,7 @@ enum : uint8_t {
 };
 
 const char *UsbDebug_verbs = "cd pwd usbdebug batch queue history complete hotreload liveupdate errors log proc sys "
-                            "mem proto pcap ui move press file livepatch liveboot";
+                            "mem proto pcap ui move press file livepatch liveboot selftest";
 
  // --------------------------------------------------------------------------
 // State

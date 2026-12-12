@@ -92,30 +92,39 @@ def load_checksum_file(input_file):
         return f.readline().strip()
 
 
+# The minifier is a THIRD-PARTY WEB SERVICE, and a build must not depend on one.
+# Measured 2026-12-08: one build died with requests.ReadTimeout after the whole
+# SCons pass had been set up, leaving include/webFiles.h with login/index html
+# and css but no index.js and a 29-byte leftover .gz - i.e. the failed build had
+# already overwritten the header. The same POST answered 200 in 0.40 s one
+# minute later, so the service is not down, it is just outside the build's
+# control. Every minifier call now falls back to the original bytes (and says
+# so) instead of raising: an unminified asset is a few KB larger in flash, a
+# half-written header is a broken build.
+def _minify(src, url, label):
+    raw = src.read()
+    try:
+        minify_req = requests.post(url, {'input': raw.decode('utf-8')}, timeout=30)
+        if minify_req.status_code != 200 or not minify_req.text.strip():
+            print(f"[GZIP] {label} minifier answered {minify_req.status_code} "
+                  f"({len(minify_req.text)} B) - embedding it unminified")
+            return raw
+        return minify_req.text.encode('utf-8')
+    except Exception as e:  # noqa: BLE001 - any failure means "build anyway"
+        print(f"[GZIP] {label} minifier unavailable ({type(e).__name__}) - embedding it unminified")
+        return raw
+
+
 def minify_css(c):
-    minify_req = requests.post(
-        "https://www.toptal.com/developers/cssminifier/api/raw",
-        {"input": c.read().decode('utf-8')},
-    )
-    return c if minify_req is False else minify_req.text.encode('utf-8')
+    return _minify(c, "https://www.toptal.com/developers/cssminifier/api/raw", "css")
 
 
 def minify_js(js):
-    minify_req = requests.post(
-        'https://www.toptal.com/developers/javascript-minifier/api/raw',
-        {'input': js.read().decode('utf-8')},
-        timeout=10
-    )
-    return js if minify_req is False else minify_req.text.encode('utf-8')
+    return _minify(js, 'https://www.toptal.com/developers/javascript-minifier/api/raw', 'js')
 
 
 def minify_html(html):
-    minify_req = requests.post(
-        'https://www.toptal.com/developers/html-minifier/api/raw',
-        {'input': html.read().decode('utf-8')},
-        timeout=10
-    )
-    return html if minify_req is False else minify_req.text.encode('utf-8')
+    return _minify(html, 'https://www.toptal.com/developers/html-minifier/api/raw', 'html')
 
 
 # gzip web files
@@ -133,9 +142,13 @@ def prepare_www_files():
     if exists(checksum_file):
         checksum = load_checksum_file(checksum_file)
 
+    # Sorted, because the checksum below hashes the files in list order: glob()
+    # returns directory order, so an rsync that recreated the directory could
+    # change the recorded value without a single byte of content changing (and
+    # the next build would re-minify for no reason).
     files_to_gzip = []
     for extension in filetypes_to_gzip:
-        files_to_gzip.extend(glob.glob(join(data_src_dir, "*." + extension)))
+        files_to_gzip.extend(sorted(glob.glob(join(data_src_dir, "*." + extension))))
 
     files_checksum = hash_files(files_to_gzip)
     if files_checksum == checksum:

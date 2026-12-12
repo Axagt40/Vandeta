@@ -22,6 +22,10 @@ void serveWebUIFile(
     const uint8_t *originaFile, uint32_t originalFileSize
 );
 void configureWebServer();
-void startWebUi(bool mode_ap = false);
+// `background` leaves the panel alone: the server starts, nothing is drawn over
+// the page that is already on screen and there is no press-Esc-to-stop loop, so
+// the board keeps drawing its own menus - which is what the browser's navigator
+// mirrors. Without it the old full-screen WebUI info page is shown.
+void startWebUi(bool mode_ap = false, bool background = false);
 void stopWebUi();
 void cleanlyStopWebUiForWiFiFeature();

@@ -152,7 +152,12 @@ bool RfRxSession::begin(bool radioReady, size_t captureSymbols) {
         _buf = (rmt_symbol_word_t *)malloc(_bufSymbols * sizeof(rmt_symbol_word_t));
         if (_buf == nullptr) return false;
     }
-    _ch = setup_rf_rx(radioReady);
+    // The hardware block count comes from captureSymbols, NOT from radioReady:
+    // passing the bool here made every session ask for 0/1 blocks, which the RMT
+    // driver refuses - so begin() returned false and Scan/copy, `subghz rx` and
+    // the JS subghzRead() silently captured nothing. setup_rf_rx() clamps the
+    // value now as well, so a wrong argument can no longer kill the receiver.
+    _ch = setup_rf_rx((int)captureSymbols);
     if (_ch == nullptr) return false;
     _queue = xQueueCreate(1, sizeof(rmt_rx_done_event_data_t));
     if (_queue == nullptr) {

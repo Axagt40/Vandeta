@@ -52,7 +52,11 @@ static const char *UPD_REPO = "Axagt40/Vandeta";
 // /releases/latest, includes pre-releases - which is what 1.5-pre is.
 // Each entry is ~20 KB of GitHub metadata, so more than this overflows the PSRAM
 // body buffer before the JSON is complete.
-static const char *UPD_API = "https://api.github.com/repos/Axagt40/Vandeta/releases?per_page=2";
+// Four, not one: the list is not in publication order (measured 2026-12-05:
+// vandeta-1.5 came back ahead of the newer vandeta-1.6-pre), so the newest has
+// to be chosen from the entries rather than taken from the top. Four keeps the
+// body (~44 KB with the release notes) well inside the 96 KB buffer.
+static const char *UPD_API = "https://api.github.com/repos/Axagt40/Vandeta/releases?per_page=4";
 static const char *UPD_DIR = "/updates";
 
 struct ReleaseInfo {
@@ -674,6 +678,7 @@ static int updFetchReleaseOnce(ReleaseInfo &out) {
     filterRelease["tag_name"] = true;
     filterRelease["name"] = true;
     filterRelease["draft"] = true;
+    filterRelease["published_at"] = true; // newest-wins selection, not list order
     JsonObject filterAsset = filterRelease["assets"].to<JsonArray>().add<JsonObject>();
     filterAsset["name"] = true;
     filterAsset["size"] = true;
@@ -694,14 +699,36 @@ static int updFetchReleaseOnce(ReleaseInfo &out) {
         (int)doc.is<JsonArray>(),
         (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL)
     );
+    // Pick the newest release that actually carries an image, by publication
+    // time. Taking the first entry used to work while the list happened to be
+    // newest-first; it is not (vandeta-1.5 sorts above the newer vandeta-1.6-pre
+    // in this repository), and a board would then sit on an older release while
+    // a newer one was never offered. ISO-8601 timestamps compare as strings.
+    JsonObject newest;
+    const char *newestPublished = "";
     for (JsonObject rel : list) {
         if (rel["draft"] | false) continue;
+        bool hasBin = false;
+        for (JsonObject asset : rel["assets"].as<JsonArray>()) {
+            if (String(asset["name"].as<const char *>()) == "vandeta.bin") {
+                hasBin = true;
+                break;
+            }
+        }
+        if (!hasBin) continue;
+        const char *published = rel["published_at"] | "";
+        if (newest.isNull() || strcmp(published, newestPublished) > 0) {
+            newest = rel;
+            newestPublished = published;
+        }
+    }
+
+    if (!newest.isNull()) {
+        JsonObject rel = newest;
         JsonObject binAsset;
         for (JsonObject asset : rel["assets"].as<JsonArray>()) {
             if (String(asset["name"].as<const char *>()) == "vandeta.bin") binAsset = asset;
         }
-        if (binAsset.isNull()) continue;
-
         out.valid = true;
         out.tag = rel["tag_name"].as<const char *>() ? rel["tag_name"].as<const char *>() : "";
         out.name = rel["name"].as<const char *>() ? rel["name"].as<const char *>() : out.tag;

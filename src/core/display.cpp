@@ -305,11 +305,23 @@ std::vector<String> wrapText(const String &text, int maxCharsPerLine) {
     return lines;
 }
 
+// The console command task and the UI task both draw through this file. The driver
+// keeps the SPI transaction state (locked / inTransaction) in members shared by the
+// whole bus, so two tasks inside a multi-call sequence interleave and one of them
+// ends a transaction the other still owns: spiTransactionEnd() then asserts in
+// xTaskPriorityDisinherit (row 341). Hold the driver bus mutex for the whole
+// sequence instead; it is recursive, so nested draw helpers stay fine.
+struct DisplayBusGuard {
+    DisplayBusGuard() { TFT_eSPI::busLock(); }
+    ~DisplayBusGuard() { TFT_eSPI::busUnlock(); }
+};
+
 /***************************************************************************************
 ** Function name: displayRedStripe
 ** Description:   Display Red Stripe with information (supports multi-line text wrapping)
 ***************************************************************************************/
 void displayRedStripe(const String &text, uint16_t fgcolor, uint16_t bgcolor) {
+    DisplayBusGuard busGuard;
     // detect if not running in interactive mode -> show nothing onscreen and return immediately
     // if (server || isSleeping || isScreenOff) return; // webui is running
 
@@ -589,6 +601,7 @@ void padprint(double n, int digits, int16_t padx) {
 }
 
 void padprintln(const String &s, int16_t padx) {
+    DisplayBusGuard busGuard;
     if (s.isEmpty()) {
         tft.setCursor(padx * BORDER_PAD_X, tft.getCursorY());
         tft.println(s);
@@ -607,6 +620,7 @@ void padprintln(const String &s, int16_t padx) {
     }
 }
 void padprintln(const char str[], int16_t padx) {
+    DisplayBusGuard busGuard;
     if (strcmp(str, "") == 0) {
         tft.setCursor(padx * BORDER_PAD_X, tft.getCursorY());
         tft.println(str);
@@ -721,6 +735,17 @@ int loopOptionsImpl(
     while (1) {
         // Check for shutdown before drawing menu to avoid drawing a black bar on the screen
         if (exit) break;
+        // The WebUI started in the background while this page was already on
+        // screen, so its draw log began empty. Repaint the page once, in full,
+        // here: this is the task that owns the panel, and a browser that
+        // connects must find a whole frame in the log rather than waiting for
+        // the next change.
+        if (webUiRepaintRequest) {
+            webUiRepaintRequest = false;
+            drawMainBorder();
+            firstRender = true;
+            redraw = true;
+        }
         if (menuType == MENU_TYPE_MAIN) {
             checkReboot();
             if (devModeCounter >= 5 && !bruceConfig.usbDebug) {
@@ -731,7 +756,11 @@ int loopOptionsImpl(
             }
             if (millis() - _clock_bat_timer > 30000) {
                 _clock_bat_timer = millis();
-                drawStatusBar(); // update clock and battery status each 30s
+                // While the panel is off it has been filled black and nobody can
+                // see the bar, but the draw still went into the WebUI log - the
+                // navigator showed a live clock and battery on a screen the board
+                // was showing as blank. Nothing to update while it is dark.
+                if (!isScreenOff) drawStatusBar(); // update clock and battery each 30s
             }
         }
 

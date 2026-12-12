@@ -167,6 +167,15 @@ void wifiScanStreamSortByRssi() {
 // instead of failing on RAM until the next reboot. stopBLEStack() is a no-op
 // when BLE is not up, so it is safe to call unconditionally here.
 bool wifiEnsureRadioMem() {
+    // A running driver already spent the contiguous block this gate is about.
+    // Measured on the T-Embed (row 341): associated -> internal 21,199 B /
+    // largest DMA 9,204 B, below RADIO_WIFI_MIN_DMA_BLOCK (15,360 B), so
+    // opening a Wi-Fi page while connected was refused with "Low RAM: free
+    // BLE/SD first" even though the driver the page needs was already up and
+    // had 8 MB of PSRAM free. Reproduced as: MITM -> connect -> off -> Wi-Fi
+    // page. updates.cpp had the same defect for OTA and worked around it
+    // locally; the question belongs here, not there.
+    if (radioWifiDriverUp()) return true;
     if (radioHasMemForWifi()) return true;
     Serial.printf(
         "[RAM] Low memory for WiFi (free internal %u, DMA block %u), releasing BLE...\n",
@@ -488,9 +497,30 @@ void wifiDisconnect() {
         WiFi.disconnect(false, true);
         vTaskDelay(10 / portTICK_PERIOD_MS);
     }
+    // Keep the driver initialised on a station-only teardown unless the tunable
+    // `wifi.deinit_on_off` asks for the old behaviour. WiFi.mode(WIFI_OFF) is
+    // stop + esp_wifi_deinit(): it returns the driver's internal DRAM, but it
+    // leaves a heap whose largest contiguous DMA block sits right on the
+    // 15,360 B re-init gate, so the next Wi-Fi page failed intermittently
+    // (measured on the T-Embed in one MITM -> connect -> off -> Wi-Fi page run:
+    // 15,860 B and 17,396 B opened the page, 9,204 B answered "Low RAM: free
+    // BLE/SD first"). A driver that was never deinitialised already owns that
+    // memory, so radioWifiDriverUp() skips the gate and the page opens - and a
+    // BLE bring-up still gets the memory back, because radioEnsureMemForBle()
+    // deinitialises Wi-Fi itself before it starts. AP (and AP+STA) still tears
+    // down completely: a kept-up AP would go on beaconing after the page closed.
     if (mode != WIFI_MODE_NULL) {
-        WiFi.mode(WIFI_OFF);
-        vTaskDelay(10 / portTICK_PERIOD_MS);
+        const bool keepDriver = mode == WIFI_MODE_STA && tuneGetByName("wifi.deinit_on_off", nullptr) == 0;
+        if (keepDriver) {
+            Serial.printf(
+                "[WIFI] off, driver kept: internal %u dma %u\n",
+                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA)
+            );
+        } else {
+            WiFi.mode(WIFI_OFF);
+            vTaskDelay(10 / portTICK_PERIOD_MS);
+        }
     }
 
     // Clear the address too: `info` used to report "Wifi: connected" with an
@@ -652,7 +682,11 @@ bool wifiConnecttoKnownNet(void) {
     int nets;
     // WiFi.mode(WIFI_MODE_STA);
     displayTextLine("Scanning Networks..");
-    WiFi.disconnect(true, true);
+    // Station only, NOT mode(WIFI_OFF): disconnect(true, ...) deinitialises the
+    // driver immediately after wifiEnsureRadioMem() accepted a driver that was
+    // already up, and the scan below would then re-init it on exactly the heap
+    // the 15 KB gate exists for. Erasing the stored config stays (second arg).
+    WiFi.disconnect(false, true);
     vTaskDelay(10 / portTICK_PERIOD_MS);
     nets = wifiScanNets();
     for (int i = 0; i < nets; i++) {

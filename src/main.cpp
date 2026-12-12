@@ -133,6 +133,7 @@ bool gpsConnected = false;
 // TODO put in a namespace
 bool wifiConnected = false;
 bool isWebUIActive = false;
+volatile bool webUiRepaintRequest = false;
 String wifiIP;
 
 bool BLEConnected = false;

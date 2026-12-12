@@ -210,12 +210,6 @@ void InputHandler(void) {
     }
 }
 
-void powerOff() {
-#ifdef T_EMBED_1101
-    PPM.shutdown();
-#endif
-}
-
 void powerDownNFC() {
     Adafruit_PN532 nfc = Adafruit_PN532(17, 45);
     bool i2c_check = check_i2c_address(PN532_I2C_ADDRESS);
@@ -233,6 +227,61 @@ void powerDownCC1101() {
     if (!initRfModule("rx", bruceConfigPins.rfFreq)) { Serial.println("Can't init CC1101"); }
 
     ELECHOUSE_cc1101.goSleep();
+}
+
+/*********************************************************************
+** Function name: powerOff
+** Description:   The one power-off: the Config > Power & Battery row,
+**                the `poweroff` console verb and the BACK hold all end
+**                up here.
+**
+** Two measured facts decide its shape:
+**  * The power button on the back of this board is the charger's QON
+**    input, not an ESP32 pin. The only state it can bring the board
+**    back from is the BQ25896's ship mode (BATFET_DIS), and the chip
+**    needs that input held for tSHIPMODE, about one second.
+**  * Ship mode cannot cut SYS while VBUS is present, but BATFET_DIS
+**    still latches - and QON does nothing while VBUS is in. Entering
+**    ship mode on USB and then deep-sleeping (which is what this used
+**    to do) left a board that looked dead and that no button on it
+**    could wake: even with the rail cut refused, the ESP goes to deep
+**    sleep, its USB device disappears, and the power button is wired to
+**    the charger, not to a pin the sleeping chip listens to.
+** So a power-off while USB is attached is refused with the reason on
+** screen, and on battery the board cuts the rail and stays in ship mode
+** until the power button is held (or USB is plugged in). The deep sleep
+** below only runs if the charger refused the write.
+**********************************************************************/
+void powerOff() {
+#ifdef T_EMBED_1101
+    if (chargerReady && PPM.isVbusIn()) {
+        Serial.println("[PWR] power off refused: VBUS present, unplug USB to power off");
+        displayWarning("Unplug USB to power off", true);
+        return;
+    }
+#endif
+
+    powerDownNFC();
+    powerDownCC1101();
+
+#ifdef T_EMBED_1101
+    Serial.println("[PWR] power off: ship mode, hold the power button (or plug USB) to start");
+    if (chargerReady) PPM.shutdown();
+    const int wakePin = BK_BTN;
+#else
+    const int wakePin = DEEPSLEEP_WAKEUP_PIN;
+#endif
+
+    tft.sleep(true);
+    delay(300);
+    digitalWrite(PIN_POWER_ON, LOW);
+
+    // Fallback, and the whole story on USB: a deep sleep the key wakes. Wait
+    // for the finger to come off first, or the wake happens instantly. Bounded
+    // (3 s) so a pin that reads low cannot hang the shutdown.
+    for (int i = 0; i < 300 && digitalRead(wakePin) == LOW; i++) delay(10);
+    esp_sleep_enable_ext0_wakeup((gpio_num_t)wakePin, LOW);
+    esp_deep_sleep_start();
 }
 
 /*********************************************************************
@@ -350,6 +399,16 @@ void checkReboot() {
                         tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
                         tft.drawCentreString("POWERING OFF...", tftWidth / 2, tftHeight / 2, 2);
                     }
+                    if (powerOffHold) {
+                        // One power-off, shared with the Config row and the
+                        // console verb. It returns only when it refused (USB
+                        // attached); nothing below may sleep then, or the
+                        // warning would be swallowed by the state it warns
+                        // about.
+                        powerOff();
+                        drawStatusBar();
+                        return;
+                    }
                     while (digitalRead(BK_BTN) == BTN_ACT);
                     delay(200);
                     powerDownNFC();
@@ -357,12 +416,6 @@ void checkReboot() {
                     tft.sleep(true);
                     delay(1000); // Delay for debouncing;)
                     digitalWrite(PIN_POWER_ON, LOW);
-                    if (powerOffHold) {
-                        // BQ25896 shutdown: on a healthy PMU the rail is cut and
-                        // nothing below runs. The deep sleep after it is the
-                        // fallback for a charger that refused the write.
-                        powerOff();
-                    }
                     esp_sleep_enable_ext0_wakeup(GPIO_NUM_6, LOW);
                     esp_deep_sleep_start();
                 }

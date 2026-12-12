@@ -4,13 +4,13 @@ One entry per published release, newest first. The full notes with the image
 digest stay on the release page.
 
 
-## vandeta-1.6-pre - 2026-12-05 (pre-release)
+## vandeta-1.6-pre - 2026-12-05 (pre-release, updated 2026-12-08)
 
-`vandeta.bin` 5,374,000 B, sha256
-`8fa3480826de12a02f7f98ace0d215c9ff6dbf28a5b4111800982149e8765832`; app image
-5,308,464 B, sha256
-`e5671724479e6083fe806b2b4e07315582afc35f507f4c9322e704a9fe2d5988`; build
-`nogit-20261205-180430`. Notes on the release page.
+`vandeta.bin` 5,383,680 B, sha256
+`6d2506b978de36c06962c8d62cd17abab2490478642ad5846f7e131e60b407b7`; app image
+5,318,144 B, sha256
+`4022d4d2cf29bcd3959f94dc48fa9876581704b4b8ca740959f4a17f6d08845f`; build
+`nogit-20261208-172630`. Notes on the release page.
 
 - IPv6 DNS in the MITM engine, including the Neighbor Advertisement claim that
   makes the query reach the board and extension-header chains.
@@ -18,6 +18,10 @@ digest stay on the release page.
   carrier and a WiFi 1/6/11 jammer list.
 - The update prompt names the release build, and build paths are kept out of
   the image.
+- A console command that draws on the panel no longer reboots the board (SPI
+  transaction ownership).
+- `wifi off` no longer deinitialises a station-only driver, so the Wi-Fi page
+  opens without the `Low RAM` gate.
 
 ## vandeta-1.5 - 2026-11-30 (official)
 

@@ -82,6 +82,27 @@ bool bleInit(const char *name) {
     esp_err_t nvs = nvs_flash_init();
     Serial.printf("[BLE] nvs init rc=%d (%s)\n", (int)nvs, esp_err_to_name(nvs));
 
+    // Memory BEFORE the controller: asked here, not only by the callers, because
+    // every BLE page and the headless `ble spam` loop come through this function
+    // and a bring-up on a heap that cannot hold it is not a cheap failure. Since
+    // `wifi off` keeps its driver initialised (wifi.deinit_on_off=0, row 341) the
+    // normal heap after a Wi-Fi page is ~20 KB internal / ~9 KB contiguous DMA,
+    // and on 2026-12-08 that state produced, in one run: BLE_INIT: Malloc failed
+    // -> esp_bt_controller_init -2, three times over, and then `assert failed:
+    // npl_freertos_mutex_pend npl_os_freertos.c:265 (mu->handle)` with a reboot -
+    // while the Wi-Fi scan the next command had started was running on top of it.
+    // radioEnsureMemForBle() is the documented answer: it deinitialises Wi-Fi and
+    // the web UI and re-checks, and when it still says no nothing has been
+    // touched yet, so this refusal is free.
+    if (!radioEnsureMemForBle()) {
+        Serial.printf(
+            "[BLE] no memory for a bring-up (internal %u, dma %u); controller not touched\n",
+            (unsigned)radioFreeInternal(),
+            (unsigned)radioLargestDmaBlock()
+        );
+        return false;
+    }
+
     // A cold controller refuses the first bring-up transiently - either HCI
     // MEM_CAPACITY ("519" plus "BLE_INIT: Malloc failed") or
     // ESP_ERR_INVALID_STATE - while the heap still holds ~17 KB of contiguous
@@ -93,6 +114,23 @@ bool bleInit(const char *name) {
         if (bleInitOnCore0(name)) return true;
         esp_bt_controller_disable();
         esp_bt_controller_deinit();
+        // The retry above is for the transient cold-start refusal, and it is
+        // only cheap at plenty of memory. Below the guard's "worth attempting"
+        // floor every further attempt is a guaranteed refusal plus another
+        // controller teardown - measured 2026-12-08 (internal 15,267 / dma 7,603):
+        // the third teardown tripped `npl_freertos_mutex_pend` and rebooted the
+        // board. One unwind, then report. The floor is the TRY threshold, not the
+        // comfortable one: at 45-55 KB the first attempt can still be the
+        // transient one, and row 308 is the evidence that retrying there works.
+        if (radioFreeInternal() < RADIO_BLE_MIN_INTERNAL_TRY ||
+            radioLargestDmaBlock() < RADIO_BLE_MIN_DMA_BLOCK) {
+            Serial.printf(
+                "[BLE] bring-up refused for lack of memory (internal %u, dma %u); not retrying\n",
+                (unsigned)radioFreeInternal(),
+                (unsigned)radioLargestDmaBlock()
+            );
+            break;
+        }
         vTaskDelay(pdMS_TO_TICKS(120));
     }
 

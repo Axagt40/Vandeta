@@ -30,6 +30,7 @@ enum tftFuncs : uint8_t { // DO NOT CHANGE THE ORDER, ADD NEW FUNCTIONS TO THE E
     DRAWPIXEL,            // 19
     DRAWFASTVLINE,        // 20
     DRAWFASTHLINE,        // 21
+    FRAME_STATE,          // 22  epoch + next sequence + full/delta, for deltas
     // Add new ones here
 
     SCREEN_INFO = 99 // 99
@@ -61,11 +62,25 @@ class tft_logger : public BRUCE_TFT_DRIVER {
 private:
     tftLog *log = nullptr;
     char (*images)[MAX_LOG_IMG_PATH] = nullptr;
-    uint8_t logWriteIndex = 0;
+    // 16-bit, not 8: MAX_LOG_ENTRIES is 400 on a PSRAM board, and an 8-bit
+    // counter wraps at 256 - the ring then overwrote itself from slot 0 and
+    // reported only part of what it held, so a full replay drew the tail of a
+    // page (the navigator showed the bottom of the menu on an empty top half).
+    uint16_t logWriteIndex = 0;
     // Oldest live entry; getBinLog emits from here so a wrapped ring still
     // replays the frame in drawing order.
-    uint8_t logStart = 0;
-    uint8_t logCount = 0;
+    uint16_t logStart = 0;
+    uint16_t logCount = 0;
+    // Frame-delta bookkeeping for the WebUI navigator. The ring is FIFO, so a
+    // position in it doubles as a sequence number: the oldest live entry has
+    // logStartSeq and the next append gets logStartSeq + logCount. That is all
+    // a client needs to ask for "everything after frame N", with no per-entry
+    // field and no extra memory.
+    uint32_t logStartSeq = 1;
+    // Bumped when the log is dropped wholesale (logging restarted, which also
+    // frees the ring): a client holding a sequence from the old run would
+    // otherwise be told "nothing new" and keep a stale screen forever.
+    uint16_t logEpoch = 0;
     bool isSleeping = false;
     bool logging = false;
     bool _logging = false;
@@ -117,6 +132,14 @@ public:
     void inline setSleepMode(bool mode) { isSleeping = mode; }
 
     void getBinLog(uint8_t *outBuffer, size_t &outSize);
+    // Delta form. Emits a FRAME_STATE packet (epoch, next sequence, full/delta)
+    // and then only the entries newer than `since`. A request the ring can no
+    // longer answer - a different epoch, or `since` older than the oldest live
+    // entry - is answered with the whole log and mode=full, so the client never
+    // has to guess whether it is up to date.
+    void getBinLog(uint8_t *outBuffer, size_t &outSize, uint32_t since, uint16_t epoch);
+    void getBinLogCore(uint8_t *outBuffer, size_t &outSize, bool withState, uint32_t since, uint16_t epoch);
+    uint32_t logSeqNow() const { return logStartSeq + logCount; }
     bool removeLogEntriesInsideRect(int rx, int ry, int rw, int rh);
     void removeOverlappedImages(int x, int y, int center, int ms);
 

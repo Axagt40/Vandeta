@@ -126,15 +126,17 @@ void loopOptionsWebUi() {
         bool opt = WiFi.getMode() - 1;
         options = {
             {"Stop WebUI", stopWebUi},
-            {"WebUi screen", lambdaHelper(startWebUi, opt)}
+            // Foreground on purpose: this entry exists to put the address and
+            // credentials on the panel, which is what the info page is for.
+            {"WebUi screen", lambdaHelper(startWebUi, opt, false)}
         };
         addOptionToMainMenu();
         loopOptions(options);
         return;
     }
     options = {
-        {"my Network", lambdaHelper(startWebUi, false)},
-        {"AP mode",    lambdaHelper(startWebUi, true) },
+        {"my Network", lambdaHelper(startWebUi, false, false)},
+        {"AP mode",    lambdaHelper(startWebUi, true, false) },
     };
 
     loopOptions(options);
@@ -634,7 +636,9 @@ void configureWebServer() {
             static size_t screenBinBufferSize = 0;
 
             if (!screenBinBuffer) {
-                size_t desiredSize = MAX_LOG_ENTRIES * MAX_LOG_SIZE;
+                // +32 for the SCREEN_INFO / FRAME_STATE headers, which are
+                // written on top of the entries rather than inside the cap.
+                size_t desiredSize = MAX_LOG_ENTRIES * MAX_LOG_SIZE + 32;
                 if (psramFound()) screenBinBuffer = static_cast<uint8_t *>(ps_malloc(desiredSize));
                 if (!screenBinBuffer) screenBinBuffer = static_cast<uint8_t *>(malloc(desiredSize));
                 if (!screenBinBuffer) {
@@ -659,6 +663,46 @@ void configureWebServer() {
             // pool is genuinely gone (that is when a send parks the socket).
             if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < 4 * 1024) {
                 request->send(503, "text/plain", "low memory, retry");
+                return;
+            }
+
+            // v=2: the client keeps its canvas and asks for "everything after
+            // frame N" (since=<sequence>&epoch=<log run>), so this answer
+            // depends on the request and cannot come from the 150 ms snapshot
+            // below. The board replays only the entries newer than `since` and
+            // prefixes a FRAME_STATE packet saying where the client now stands;
+            // an idle screen costs a few dozen bytes instead of a full frame.
+            if (request->hasArg("v") && request->arg("v") == "2") {
+                static uint8_t *deltaBuffer = nullptr;
+                static bool deltaBusy = false;
+                if (!deltaBuffer) {
+                    size_t want = MAX_LOG_ENTRIES * MAX_LOG_SIZE + 32;
+                    if (psramFound()) deltaBuffer = static_cast<uint8_t *>(ps_malloc(want));
+                    if (!deltaBuffer) deltaBuffer = static_cast<uint8_t *>(malloc(want));
+                    if (!deltaBuffer) {
+                        request->send(503, "text/plain", "Insufficient memory for screen buffer");
+                        return;
+                    }
+                }
+                // Two builds sharing this static buffer would hand the first
+                // response a half-overwritten frame - the same tearing the
+                // snapshot cache exists to avoid - and a delta is small enough
+                // that a retry is free. Refuse instead of tearing.
+                if (deltaBusy) {
+                    request->send(503, "text/plain", "frames busy, retry");
+                    return;
+                }
+                deltaBusy = true;
+                uint32_t since = 0;
+                uint16_t epoch = 0xFFFF; // no client state -> whole log
+                if (request->hasArg("since"))
+                    since = strtoul(request->arg("since").c_str(), nullptr, 10);
+                if (request->hasArg("epoch"))
+                    epoch = (uint16_t)strtoul(request->arg("epoch").c_str(), nullptr, 10);
+                size_t deltaSize = 0;
+                tft.getBinLog(deltaBuffer, deltaSize, since, epoch);
+                request->send(200, "application/octet-stream", (const uint8_t *)deltaBuffer, deltaSize);
+                deltaBusy = false;
                 return;
             }
             // One snapshot per 150 ms at most. Auto-reload (2 s) and a manual
@@ -934,11 +978,24 @@ void configureWebServer() {
 **  Function: startWebUi
 **  Start the WebUI
 **********************************************************************/
-void startWebUi(bool mode_ap) {
+void startWebUi(bool mode_ap, bool background) {
     bool keepWifiConnected = false;
     if (!WiFi.isConnected()) {
-        if (mode_ap) wifiConnectMenu(WIFI_AP);
-        else wifiConnectMenu(WIFI_STA);
+        if (mode_ap) {
+            wifiConnectMenu(WIFI_AP);
+        } else {
+            // A station start must not park in the scan picker: `webui -noAp`
+            // with no link used to call wifiConnectMenu(WIFI_STA), which waits
+            // for a menu key press that the serial command task can never
+            // deliver - the whole CLI froze with no server up. Connect to a
+            // stored network instead and say so when there is none.
+            if (!wifiConnecttoKnownNet()) {
+                Serial.println(
+                    "WebUI: no known Wi-Fi network - use `wifi add <ssid> <pwd>`, `wifi on`, or start without -noAp for AP mode"
+                );
+                return;
+            }
+        }
     } else {
         keepWifiConnected = true;
     }
@@ -954,11 +1011,24 @@ void startWebUi(bool mode_ap) {
         }
     }
 
+    // Already serving in the background: there is nothing to start, and
+    // re-arming the log would bump its epoch and make every open browser send
+    // its whole frame again. A foreground start below still refreshes the info
+    // page, which is what that path is for.
+    if (background && server) {
+        Serial.println("WebUI: already running in the background");
+        return;
+    }
+
     // configure web server
 
     if (!server) {
-        // Clear this vector to free stack memory
-        options.clear();
+        // Clear this vector to free stack memory - but only when this page owns
+        // the panel. In the background the menu stack is still using `options`,
+        // and emptying it under loopOptions() left the grid with nothing to
+        // draw: the panel kept its last frame, the navigator mirrored a bare
+        // status bar, and no key moved anything (measured on the T-Embed).
+        if (!background) options.clear();
 
         Serial.println("Configuring Webserver ...");
         if (psramFound()) server = (AsyncWebServer *)ps_malloc(sizeof(AsyncWebServer));
@@ -972,6 +1042,19 @@ void startWebUi(bool mode_ap) {
 
     }
     tft.setLogging();
+
+    if (background) {
+        // The panel keeps the page it is showing (a menu, normally) and the
+        // navigator mirrors it, instead of mirroring a static "WebUI" card.
+        // The log has just been reset to empty, so a browser connecting now
+        // would replay a ring with no frame in it - ask the UI task for one
+        // full repaint of the page it owns. webUiRepaintRequest is honoured in
+        // loopOptions(), which is where every menu page is drawn and polled.
+        webUiRepaintRequest = true;
+        Serial.println("WebUI: running in the background, the panel stays live");
+        return;
+    }
+
     drawWebUiScreen(mode_ap);
 #ifdef HAS_SCREEN // Headless always run in the background!
     while (!check(EscPress)) {

@@ -187,11 +187,14 @@ function channelFromRelease(data) {
     published: data.published_at,
     prerelease: pre,
     sources: [
+      // The bundled copy is the official image, so it is only a source for the
+      // official channel, and it is tried first there: it is served from this
+      // origin and is the copy kept in step with the release. A release newer
+      // than the bundle falls through to the tag and main below. A pre-release
+      // has to come from its own tag or main.
+      ...(pre ? [] : [{ url: LOCAL_BIN, label: "bundled with this site" }]),
       { url: raw(tag, "vandeta.bin"), label: "release tag " + tag },
       { url: raw("main", "vandeta.bin") + "?t=" + Date.now(), label: "repository main" },
-      // The bundled copy is the official image, so it is only a source for the
-      // official channel. A pre-release has to come from its own tag or main.
-      ...(pre ? [] : [{ url: LOCAL_BIN, label: "bundled with this site" }]),
     ],
     local: false,
   };
@@ -218,6 +221,10 @@ async function selectChannel(name, quiet) {
   } else {
     try {
       expectedSha = await findSidecarSha(release.tag, localSha);
+      log(
+        "warning: GitHub reported no asset digest for " + release.tag +
+          "; the .sha256 beside the tag is only as current as that commit, so it may name an older build of the tag"
+      );
     } catch (error) {
       log("checksum: " + (error.message || error));
     }
@@ -322,10 +329,31 @@ function renderChannels() {
   }
 }
 
+// A candidate that is not even the right length cannot be the release, so it is
+// dropped on a HEAD instead of after a full download. Unknown length (no CORS
+// header, HEAD refused) just means the bytes are fetched and hashed instead.
+async function sourceLength(url) {
+  try {
+    const response = await fetch(url, { method: "HEAD", cache: "no-store" });
+    if (!response.ok) return null;
+    const length = Number(response.headers.get("content-length"));
+    return Number.isFinite(length) && length > 0 ? length : null;
+  } catch (error) {
+    return null;
+  }
+}
+
 async function downloadAndVerify() {
   if (!release) throw new Error("no release loaded");
   for (const source of release.sources) {
     try {
+      if (release.size) {
+        const length = await sourceLength(source.url);
+        if (length && length !== release.size) {
+          log("skipped " + source.label + ": " + length + " bytes, release says " + release.size);
+          continue;
+        }
+      }
       setStatus("Downloading " + release.name + " from " + source.label + "…", "");
       progressNote.textContent = "downloading";
       const response = await fetch(source.url, { cache: "no-store" });
@@ -353,7 +381,11 @@ async function downloadAndVerify() {
     }
   }
   shaEl.className = "meta-bad";
-  throw new Error("no published copy matched the release hash " + expectedSha);
+  const wanted = expectedSha ? expectedSha.slice(0, 12) + "…" : "unknown";
+  throw new Error(
+    "no copy of " + release.tag + " matched its published hash " + wanted +
+      " — the mirrored copies (bundled, release tag, main) are a different build, so the site's image needs refreshing"
+  );
 }
 
 async function loadEsptool() {

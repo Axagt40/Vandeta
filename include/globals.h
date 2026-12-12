@@ -231,6 +231,12 @@ extern volatile bool SerialCmdPress;
 
 extern volatile int forceMenuOption;
 
+// One-shot: the WebUI was started in the background while a page was already on
+// screen. Its draw log began empty, so the page has to be repainted once (on the
+// task that owns the panel) before a browser can replay it. loopOptions() takes
+// and clears this.
+extern volatile bool webUiRepaintRequest;
+
 extern volatile uint8_t menuOptionType; // updates when drawing loopoptions, to send to remote controller
 
 extern String menuOptionLabel;

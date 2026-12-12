@@ -4,7 +4,12 @@
 
 uint32_t poweroffCallback(cmd *c) {
     powerOff();
-    esp_deep_sleep_start(); // only wake up via hardware reset
+    // A board that can really switch itself off does it inside powerOff(). This
+    // sleep is the fallback for the boards that cannot - and it must not run
+    // when the board refused because USB is powering it: that is exactly the
+    // state in which nothing on the device can wake it, so the refusal would be
+    // pointless.
+    if (!chargerVbusPresent()) esp_deep_sleep_start();
     return true;
 }
 

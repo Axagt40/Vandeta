@@ -22,6 +22,15 @@ void tft_logger::clearLog() {
     if (images) memset(images, 0, MAX_LOG_IMAGES * MAX_LOG_IMG_PATH);
     logWriteIndex = 0;
     logStart = 0;
+    // A wholesale drop invalidates everything a client holds. The ring restarts
+    // its sequence at logStartSeq, so a client that had caught up asks with a
+    // sequence the new frame will reach again: it is told "nothing new" while
+    // the board repaints, and a client one entry behind is served a frame that
+    // starts after the clear. Both leave the mirror with the previous frame's
+    // thin border and separator lines missing. Move the sequence past what was
+    // dropped and bump the epoch, so the next request is answered in full.
+    logStartSeq += logCount;
+    ++logEpoch;
     logCount = 0;
     pxPending = false;
 }
@@ -30,7 +39,14 @@ void tft_logger::addLogEntry(const uint8_t *buffer, uint8_t size) {
     if (!log) return;
     memcpy(log[logWriteIndex].data, buffer, size);
     logWriteIndex = (logWriteIndex + 1) % MAX_LOG_ENTRIES;
-    if (logCount < MAX_LOG_ENTRIES) ++logCount;
+    if (logCount < MAX_LOG_ENTRIES)
+        ++logCount;
+    else {
+        // Full: the slot just overwritten was the oldest, so the oldest live
+        // sequence moves up with it (see logStartSeq).
+        ++logStartSeq;
+        logStart = logWriteIndex;
+    }
 }
 
 void tft_logger::logWriteHeader(uint8_t *buffer, uint8_t &pos, tftFuncs fn) {
@@ -80,6 +96,10 @@ void tft_logger::setLogging(bool _log) {
     pxPending = false;
     if (log) memset(log, 0, sizeof(tftLog) * MAX_LOG_ENTRIES);
     logCount = 0;
+    // A fresh ring starts empty: every sequence a client holds refers to
+    // entries that no longer exist, so the epoch moves and the next request is
+    // answered with the whole log instead of an empty delta.
+    ++logEpoch;
 };
 void tft_logger::asyncSerialTaskFunc(void *pv) {
     tft_logger *logger = static_cast<tft_logger *>(pv);
@@ -168,7 +188,46 @@ void tft_logger::getTftInfo() {
     pushLogIfUnique(l);
 }
 void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize) {
+    getBinLogCore(outBuffer, outSize, false, 0, 0);
+}
+
+void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize, uint32_t since, uint16_t epoch) {
+    getBinLogCore(outBuffer, outSize, true, since, epoch);
+}
+
+void tft_logger::getBinLogCore(
+    uint8_t *outBuffer, size_t &outSize, bool withState, uint32_t since, uint16_t epoch
+) {
     outSize = 0;
+    const uint32_t nextSeq = logSeqNow();
+    // Can this request be answered as a delta? Only when the client's sequence
+    // is still inside what the ring holds: the entries it is missing must all
+    // still be here. Anything else (a restarted log, an evicted tail) is
+    // answered with the whole log, which replays correctly on a canvas that
+    // already has content because a full frame is applied the way it always
+    // was.
+    bool delta = false;
+    int startIdx = 0;
+    if (withState && log && epoch == logEpoch && since <= nextSeq && since + 1 >= logStartSeq) {
+        delta = true;
+        startIdx = (since >= nextSeq) ? logCount : (int)(since + 1 - logStartSeq);
+    }
+
+    if (withState) {
+        // Ahead of SCREEN_INFO on purpose: the client decides there whether it
+        // may resize its canvas, and a resize clears it - which would wipe the
+        // frame a delta is only patching.
+        uint8_t state[16];
+        uint8_t sp = 0;
+        logWriteHeader(state, sp, FRAME_STATE);
+        writeUint16(state, sp, logEpoch);
+        writeUint16(state, sp, (uint16_t)(nextSeq >> 16));
+        writeUint16(state, sp, (uint16_t)(nextSeq & 0xFFFF));
+        writeUint16(state, sp, delta ? 0 : 1);
+        state[1] = sp;
+        memcpy(outBuffer + outSize, state, sp);
+        outSize += sp;
+    }
     // add Screen Info at the beginning of the Bin packet
     uint8_t buffer[16];
     uint8_t pos = 0;
@@ -191,7 +250,7 @@ void tft_logger::getBinLog(uint8_t *outBuffer, size_t &outSize) {
     // delivered the newest drawing FIRST and the oldest drawings last - a frame
     // painted in the wrong order, with whole regions covered by ops that had
     // been drawn before them. logStart is the oldest live entry.
-    for (int i = 0; i < logCount; i++) {
+    for (int i = startIdx; i < logCount; i++) {
         uint8_t *entry = log[(logStart + i) % MAX_LOG_ENTRIES].data;
         if (entry[0] != LOG_PACKET_HEADER) continue;
         uint8_t fn = entry[2];
@@ -245,8 +304,13 @@ void tft_logger::pushLogIfUnique(const tftLog &l) {
     }
     // Full ring: the slot about to be overwritten IS the oldest entry, so the
     // start moves with the write cursor and getBinLog keeps emitting in order.
-    if (logCount == MAX_LOG_ENTRIES) logStart = (logStart + 1) % MAX_LOG_ENTRIES;
-    else ++logCount;
+    // The sequence of the oldest live entry moves with it, which keeps the
+    // "position == sequence" mapping the delta protocol relies on.
+    if (logCount == MAX_LOG_ENTRIES) {
+        logStart = (logStart + 1) % MAX_LOG_ENTRIES;
+        ++logStartSeq;
+    } else
+        ++logCount;
     memcpy(log[logWriteIndex].data, l.data, l.data[1]);
     logWriteIndex = (logWriteIndex + 1) % MAX_LOG_ENTRIES;
     if (async_serial && asyncSerialQueue) { xQueueSend(asyncSerialQueue, &l, 0); }

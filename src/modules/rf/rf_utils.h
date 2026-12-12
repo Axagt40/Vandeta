@@ -9,7 +9,17 @@
 // `memSymbols` is the RX buffer size in RMT symbols (2 durations each). The
 // default matches the driver's smallest block; callers that must not lose a
 // pulse mid-burst can ask for more, and get NULL if the hardware cannot give it.
+// Hardware block sizes the RMT RX driver accepts (48 is its documented minimum
+// and 3 blocks is the most this board's pool gives one channel).
+#define RMT_MIN_BLOCK_SYMBOLS 48
+#define RMT_DEFAULT_BLOCK_SYMBOLS 64
+#define RMT_MAX_BLOCK_SYMBOLS 128
 rmt_channel_handle_t setup_rf_rx(int memSymbols = 64);
+
+// Console diagnostic: CC1101 state (MARCSTATE / PKTCTRL0 / IOCFG0 / CS / RSSI)
+// plus a 2 s GDO0 pulse count. Splits a silent receiver into "radio not in RX",
+// "GDO0 dead" and "RMT/pin" without a second instrument.
+String rfDiagReport(float frequency);
 
 #define RMT_MAX_PULSES 10000 // Maximum number of pulses to record
 #define RMT_CLK_DIV 80       /*!< RMT counter clock divider */

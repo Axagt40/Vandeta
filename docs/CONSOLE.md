@@ -24,6 +24,7 @@ modes when asked, so a mistyped command cannot leave the board unusable.
 | `ui` | Prints the menu on screen: title, every row, the highlighted row. |
 | `ui down`, `ui up`, `ui select` | Moves the highlight or opens the row, then prints the screen you land on. |
 | `ui watch on\|off` | Streams every screen change as it happens. |
+| `selftest [quick]` | Walks every root page by itself: one `[ST]` line per page with title, row count, kind, internal/DMA heap and `back=ok`, then a `RESULT: PASS\|FAIL` summary. `quick` shortens the settle between pages. |
 | `move up\|down\|left\|right\|nextpage` | Key injection with the same readback. |
 | `press ok\|back` | Presses the encoder or Back and reports the new screen. |
 | `display ring on\|off`, `display dump` | Inspects what a screen actually drew. |
@@ -47,7 +48,7 @@ modes when asked, so a mistyped command cannot leave the board unusable.
 | `livepatch apply <module> <code>` | Reloads the JavaScript layer without a reflash. |
 | `liveboot enable\|disable\|status` | Runs a script at boot through the Startup App mechanism. |
 | `js run <file>`, `js stop` | Starts or stops the interpreter headlessly. |
-| `tune list\|get\|set\|reset\|save\|load` | The 15 persisted, range-checked tuning values (see the Tunables page). |
+| `tune list\|get\|set\|reset\|save\|load` | The persisted, range-checked tuning values (see the Tunables page; `tune list` prints the current set). |
 | `patch list`, `patch <name> <index>` | Selects a variant table (`rf_scan`, `ir_repeat`, `nrf_capture`). |
 | `devflash` | Pushes an app-only image over USB. |
 

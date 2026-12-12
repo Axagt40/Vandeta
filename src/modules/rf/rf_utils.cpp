@@ -106,6 +106,45 @@ void cc1101WaitForIdle() {
     }
 }
 
+// ---------------------------------------------------------------------------
+// CC1101 state hygiene. The CC1101 obeys a strobe only while it is IDLE, and
+// MARCSTATE reports where the synthesizer actually is (0x01 IDLE, 0x08
+// STARTCAL, 0x0D RX, 0x11 TX).
+//
+// Measured on this board (row 343): after a precise-calibration retune the chip
+// sat in STARTCAL (0x08) forever, so the `SRX` that followed was ignored - the
+// radio never received, RSSI read -138 (an invalid value), CS never asserted
+// and GDO0 stayed flat. Every capture path (Record, Scan/copy, wardriver,
+// `subghz rx`) therefore heard nothing while the Frequency Analyzer still moved,
+// because that page only reads RSSI. A manual SIDLE + SRX reached RX
+// (MARCSTATE 0x0D, RSSI -96) immediately, which is the proof.
+//
+// All callers below already hold rf_spi_lock(), so these helpers do not lock.
+// ---------------------------------------------------------------------------
+static uint8_t cc1101Marc() { return ELECHOUSE_cc1101.SpiReadStatus(CC1101_MARCSTATE) & 0x1F; }
+
+static bool cc1101WaitMarc(uint8_t want, int ms) {
+    const uint32_t start = millis();
+    while (millis() - start < (uint32_t)ms) {
+        if (cc1101Marc() == want) return true;
+        delay(1);
+    }
+    return false;
+}
+
+// True when the chip reached `want`. Otherwise the calibration overrides are
+// undone (the datasheet/SmartRF values every other CC1101 driver uses) and the
+// chip is left IDLE, so the caller can strobe again and keep the driver's own
+// trxstate in sync.
+static bool cc1101RecoverIfStuck(uint8_t want, int ms) {
+    if (cc1101WaitMarc(want, ms)) return true;
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_FSCTRL0, 0x00);
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_TEST0, 0x0B); // VCO HIGH
+    ELECHOUSE_cc1101.SpiStrobe(CC1101_SIDLE);
+    cc1101WaitMarc(0x01, 20);
+    return false;
+}
+
 void cc1101ApplyPreciseCalibration(float frequency, bool isTx) {
     uint8_t fsctrl0 = 0x00;
     uint8_t test0 = 0x09;
@@ -127,7 +166,14 @@ void cc1101ApplyPreciseCalibration(float frequency, bool isTx) {
         return;
     }
 
-    test0 = highVco ? 0x09 : 0x0B;
+    // TEST0.VCO_SEL: 0 = LOW bank, 1 = HIGH bank. This used to be inverted
+    // (0x09 on the high branch), and a wrong bank does not merely detune the
+    // receiver: the calibration never completes, MARCSTATE stays at STARTCAL
+    // and every later strobe is ignored (see cc1101RecoverIfStuck above).
+    // 0x0B is the value Flipper's Ook270/Ook650 async presets use for
+    // 387-464 MHz and the value this board was measured to calibrate with at
+    // 433.92 MHz; 315 MHz takes the LOW bank.
+    test0 = highVco ? 0x0B : 0x09;
 
     ELECHOUSE_cc1101.SpiWriteReg(CC1101_FSCTRL0, fsctrl0);
     ELECHOUSE_cc1101.SpiWriteReg(CC1101_TEST0, test0);
@@ -138,7 +184,21 @@ void cc1101ApplyPreciseCalibration(float frequency, bool isTx) {
         ELECHOUSE_cc1101.SpiWriteReg(CC1101_FREND1, 0xB6);
     }
     ELECHOUSE_cc1101.SpiStrobe(CC1101_SCAL);
-    cc1101WaitForIdle();
+    if (!cc1101WaitMarc(0x01, 20)) {
+        // Never leave the radio calibrating: try the other VCO bank, then the
+        // plain datasheet values. Whichever one lands keeps the radio usable, so
+        // a wrong guess costs a retry instead of a deaf receiver.
+        ELECHOUSE_cc1101.SpiWriteReg(CC1101_TEST0, highVco ? 0x09 : 0x0B);
+        ELECHOUSE_cc1101.SpiStrobe(CC1101_SIDLE);
+        ELECHOUSE_cc1101.SpiStrobe(CC1101_SCAL);
+        if (!cc1101WaitMarc(0x01, 20)) {
+            ELECHOUSE_cc1101.SpiWriteReg(CC1101_FSCTRL0, 0x00);
+            ELECHOUSE_cc1101.SpiWriteReg(CC1101_TEST0, 0x0B);
+            ELECHOUSE_cc1101.SpiStrobe(CC1101_SIDLE);
+            ELECHOUSE_cc1101.SpiStrobe(CC1101_SCAL);
+            cc1101WaitMarc(0x01, 20);
+        }
+    }
 
     if (highVco) {
         const uint8_t fscal2 = ELECHOUSE_cc1101.SpiReadReg(CC1101_FSCAL2);
@@ -400,6 +460,11 @@ bool initRfModule(String mode, float frequency) {
             Serial.println("cc1101 setPA();");
 #endif
             ELECHOUSE_cc1101.SetTx();
+            if (!cc1101RecoverIfStuck(0x11, 30)) {
+                ELECHOUSE_cc1101.SetTx();
+                if (!cc1101WaitMarc(0x11, 30))
+                    Serial.println("[RF] CC1101 refused the TX strobe (marcstate != TX)");
+            }
 #if RF_DEBUG
             Serial.println("cc1101 SetTx();");
 #endif
@@ -408,6 +473,14 @@ bool initRfModule(String mode, float frequency) {
             ioExpander.turnPinOnOff(IO_EXP_CC_TX, LOW);
             pinMode(bruceConfigPins.CC1101_bus.io0, INPUT);
             ELECHOUSE_cc1101.SetRx();
+            // Same check as in setMHZ(): the RX strobe is only obeyed in IDLE.
+            // Without this, a refused strobe left the whole receive side dead
+            // while initRfModule() still reported success.
+            if (!cc1101RecoverIfStuck(0x0D, 30)) {
+                ELECHOUSE_cc1101.SetRx();
+                if (!cc1101WaitMarc(0x0D, 30))
+                    Serial.println("[RF] CC1101 refused the RX strobe (marcstate != RX)");
+            }
 #if RF_DEBUG
             Serial.println("cc1101 SetRx();");
 #endif
@@ -543,8 +616,18 @@ __attribute__((noinline, used)) void setMHZ_body(float frequency) {
         if (preciseCalibration) {
             cc1101ApplyPreciseCalibration(frequency, isTxProfile);
 
+            // Re-entering RX/TX after the calibration is the step that used to
+            // be assumed rather than checked: a synthesizer left in STARTCAL
+            // ignores the strobe and the radio goes deaf (row 343). Verify, and
+            // retry once from a clean calibration.
+            const uint8_t want = (previousMode == 1) ? 0x11 : 0x0D;
             if (previousMode == 1) ELECHOUSE_cc1101.SetTx();
             else if (previousMode == 2) ELECHOUSE_cc1101.SetRx();
+            if (previousMode != 0 && !cc1101RecoverIfStuck(want, 30)) {
+                if (previousMode == 1) ELECHOUSE_cc1101.SetTx();
+                else ELECHOUSE_cc1101.SetRx();
+                cc1101WaitMarc(want, 30);
+            }
         }
         rf_spi_unlock();
     }
@@ -629,7 +712,27 @@ struct RfCodes selectRecentRfMenu() {
 
     return selected_code;
 }
+// RX callback for rfDiagReport(): hands the done event to a queue, nothing else.
+static bool rf_diag_rx_cb(rmt_channel_handle_t, const rmt_rx_done_event_data_t *edata, void *user) {
+    BaseType_t wake = pdFALSE;
+    xQueueSendFromISR((QueueHandle_t)user, edata, &wake);
+    return wake == pdTRUE;
+}
+
 rmt_channel_handle_t setup_rf_rx(int memSymbols) {
+    // The RMT driver only accepts a block count that is even and at least 48
+    // ("mem_block_symbols must be even and at least 48"). A caller that handed
+    // over anything else used to get NULL here, and NULL is the same answer as
+    // "CC1101 missing" - so the capture path reported a dead radio while the
+    // chip was perfectly fine. RfRxSession::begin() passed its `radioReady`
+    // bool straight into this parameter, i.e. 0 or 1, which is exactly how
+    // Scan/copy, `subghz rx` and the JS subghzRead() came to hear nothing at
+    // all. Clamp instead of refusing: the block count only sizes the hardware
+    // buffer, callers keep their own (larger) user buffer.
+    if (memSymbols < RMT_MIN_BLOCK_SYMBOLS || (memSymbols % 2) != 0) memSymbols = RMT_DEFAULT_BLOCK_SYMBOLS;
+    // 128 (3 hardware blocks) is the most this board's RMT pool gives a single
+    // channel; a bigger request is clamped rather than refused.
+    if (memSymbols > RMT_MAX_BLOCK_SYMBOLS) memSymbols = RMT_MAX_BLOCK_SYMBOLS;
     if (!initRfModule("rx", bruceConfigPins.rfFreq)) return NULL;
     setMHZ(bruceConfigPins.rfFreq);
     rmt_rx_channel_config_t rx_channel_cfg = {};
@@ -655,6 +758,182 @@ rmt_channel_handle_t setup_rf_rx(int memSymbols) {
         return NULL;
     }
     return rx_channel;
+}
+
+// One-line answer to "why does nothing get captured": what the CC1101 thinks it
+// is doing, and whether GDO0 is actually delivering pulses into the RMT. Every
+// receive feature in this firmware sits on exactly those two things, so this
+// splits a silent receiver into "radio not in RX" / "GDO0 silent" / "RMT/pin"
+// without needing a second instrument.
+String rfDiagReport(float frequency) {
+    if (bruceConfigPins.rfModule != CC1101_SPI_MODULE) return "diag: this board has no CC1101";
+    if (frequency <= 0) frequency = bruceConfigPins.rfFreq;
+    if (!initRfModule("rx", frequency)) return "diag: CC1101 not found";
+    setMHZ(frequency);
+
+    rf_spi_lock();
+    const uint8_t marc = ELECHOUSE_cc1101.SpiReadStatus(CC1101_MARCSTATE) & 0x1F;
+    const uint8_t pktctrl0 = ELECHOUSE_cc1101.SpiReadReg(CC1101_PKTCTRL0);
+    const uint8_t iocfg0 = ELECHOUSE_cc1101.SpiReadReg(CC1101_IOCFG0);
+    const uint8_t pktstatus = ELECHOUSE_cc1101.SpiReadStatus(CC1101_PKTSTATUS);
+    const uint8_t partnum = ELECHOUSE_cc1101.SpiReadStatus(CC1101_PARTNUM);
+    const uint8_t version = ELECHOUSE_cc1101.SpiReadStatus(CC1101_VERSION);
+    const int rssi = ELECHOUSE_cc1101.getRssi();
+    rf_spi_unlock();
+
+    String out = "diag freq=" + String(frequency, 2) + " partnum=0x";
+    out += String(partnum, HEX);
+    out += " version=0x" + String(version, HEX);
+    out += " marcstate=0x";
+    if (marc < 0x10) out += "0";
+    out += String(marc, HEX);
+    out += (marc == 0x0D) ? "(RX)" : ((marc == 0x01) ? "(IDLE)" : "(NOT-RX)");
+    out += " pktctrl0=0x";
+    if (pktctrl0 < 0x10) out += "0";
+    out += String(pktctrl0, HEX);
+    out += (pktctrl0 == 0x32) ? "(async)" : "(NOT-async)";
+    out += " iocfg0=0x";
+    if (iocfg0 < 0x10) out += "0";
+    out += String(iocfg0, HEX);
+    out += (iocfg0 == 0x0D) ? "(gdo0=data)" : "(gdo0!=data)";
+    out += " cs=";
+    out += String((pktstatus & 0x40) ? 1 : 0);
+    out += " rssi=" + String(rssi);
+
+    // State trace: which step leaves the synthesizer calibrating instead of in
+    // RX. MARCSTATE 0x08 = STARTCAL, 0x0D = RX, 0x01 = IDLE. A chip that never
+    // reaches 0x0D receives nothing at all, whatever the RMT does.
+    rf_spi_lock();
+    ELECHOUSE_cc1101.SpiStrobe(CC1101_SIDLE);
+    vTaskDelay(pdMS_TO_TICKS(2));
+    const uint8_t traceIdle = ELECHOUSE_cc1101.SpiReadStatus(CC1101_MARCSTATE) & 0x1F;
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_FSCTRL0, 0x00); // no synthesizer offset
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_TEST0, 0x0B);   // VCO HIGH, per the datasheet
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_MCSM0, 0x08);   // no FS_AUTOCAL
+    ELECHOUSE_cc1101.SpiStrobe(CC1101_SCAL);
+    vTaskDelay(pdMS_TO_TICKS(5));
+    const uint8_t traceCal = ELECHOUSE_cc1101.SpiReadStatus(CC1101_MARCSTATE) & 0x1F;
+    ELECHOUSE_cc1101.SpiStrobe(CC1101_SIDLE);
+    ELECHOUSE_cc1101.SpiStrobe(CC1101_SRX);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    const uint8_t traceRx = ELECHOUSE_cc1101.SpiReadStatus(CC1101_MARCSTATE) & 0x1F;
+    const int traceRssi = ELECHOUSE_cc1101.getRssi();
+    rf_spi_unlock();
+    out += "\ndiag trace: sidle=0x" + String(traceIdle, HEX) + " after-cal=0x" + String(traceCal, HEX) +
+           " after-srx=0x" + String(traceRx, HEX) + " rssi=" + String(traceRssi);
+
+    // Now the other half: does the pin produce pulses at all? A live OOK
+    // receiver always shows slicer chatter in a normal band, so "0 bursts" is
+    // the witness that GDO0 (or its pin) is dead rather than "no remote here".
+    rmt_channel_handle_t ch = setup_rf_rx(RMT_MAX_BLOCK_SYMBOLS);
+    if (ch == nullptr) {
+        deinitRfModule();
+        return out + "\ndiag gdo0: RMT channel refused";
+    }
+    QueueHandle_t q = xQueueCreate(2, sizeof(rmt_rx_done_event_data_t));
+    if (q == nullptr) {
+        rmt_del_channel(ch);
+        deinitRfModule();
+        return out + "\ndiag gdo0: no RAM for the queue";
+    }
+    rmt_rx_event_callbacks_t cbs = {};
+    cbs.on_recv_done = rf_diag_rx_cb;
+    rmt_rx_register_event_callbacks(ch, &cbs, q);
+    rmt_enable(ch);
+    rmt_receive_config_t cfg = {};
+    cfg.signal_range_min_ns = 1000;
+    cfg.signal_range_max_ns = 4000000; // 4 ms of silence ends a burst
+    static rmt_symbol_word_t buf[RMT_MAX_BLOCK_SYMBOLS];
+    rmt_receive(ch, buf, sizeof(buf), &cfg);
+
+    uint32_t bursts = 0, symbols = 0;
+    int firstDurations[4] = {0, 0, 0, 0};
+    rmt_rx_done_event_data_t rx;
+    const uint32_t t0 = millis();
+    while (millis() - t0 < 2000 && bursts < 4) {
+        if (xQueueReceive(q, &rx, pdMS_TO_TICKS(50)) == pdPASS) {
+            if (bursts == 0 && rx.num_symbols > 0) {
+                firstDurations[0] = rx.received_symbols[0].duration0;
+                firstDurations[1] = rx.received_symbols[0].duration1;
+            }
+            bursts++;
+            symbols += rx.num_symbols;
+            rmt_receive(ch, buf, sizeof(buf), &cfg);
+        }
+    }
+    rmt_disable(ch);
+    rmt_del_channel(ch);
+    vQueueDelete(q);
+    deinitRfModule();
+
+    out += "\ndiag gdo0: bursts=" + String(bursts) + " symbols=" + String(symbols) + " (2s window)";
+    if (bursts > 0)
+        out += " first=" + String(firstDurations[0]) + "us/" + String(firstDurations[1]) + "us";
+
+    // Electrical self-test of the GDO0 line that needs no transmitter at all:
+    // IOCFG0 can drive a divided crystal clock (0x30..0x3B = CLK_XOSC/1../1024)
+    // instead of demodulated data. A wired-up GDO0 must show raw edges on a
+    // silent band, so this separates "pin/wire fault" from "nothing on air" —
+    // the one question an empty band could never answer.
+    const int gdo = (int)bruceConfigPins.CC1101_bus.io0;
+    rf_spi_lock();
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_IOCFG0, 0x39); // CLK_XOSC/256 ~= 101 kHz
+    rf_spi_unlock();
+    int clkEdges = 0;
+    {
+        int last = digitalRead(gdo);
+        const uint32_t cstart = millis();
+        while (millis() - cstart < 50) {
+            const int v = digitalRead(gdo);
+            if (v != last) {
+                clkEdges++;
+                last = v;
+            }
+        }
+    }
+    rf_spi_lock();
+    ELECHOUSE_cc1101.SpiWriteReg(CC1101_IOCFG0, 0x0D); // back to async data
+    rf_spi_unlock();
+    out += "\ndiag gdo0-clock: edges=" + String(clkEdges) + "/50ms ";
+    out += (clkEdges > 0) ? "(line alive)" : "(LINE DEAD: pin/wire fault)";
+
+    // Second witness, with no RMT in the path: poll the pin itself. If the pin
+    // toggles but the RMT saw nothing, the fault is the RMT/GPIO-matrix setup;
+    // if neither sees anything while carrier sense asserts, the chip is hearing
+    // the band but GDO0 is not driving its pin at all.
+    int edges = 0;
+    int csSeen = 0;
+    {
+        rf_spi_lock();
+        int last = digitalRead(gdo);
+        const uint32_t pstart = millis();
+        uint32_t lastCs = 0;
+        while (millis() - pstart < 400) {
+            const int v = digitalRead(gdo);
+            if (v != last) {
+                edges++;
+                last = v;
+            }
+            if (millis() - lastCs >= 20) {
+                lastCs = millis();
+                if (ELECHOUSE_cc1101.SpiReadStatus(CC1101_PKTSTATUS) & 0x40) csSeen++;
+            }
+        }
+        rf_spi_unlock();
+    }
+    out += "\ndiag pin" + String(gdo) + " raw-edges=" + String(edges) + "/400ms level=" + String(digitalRead(gdo)) +
+           " cs-samples=" + String(csSeen);
+    out += " | ";
+    if (clkEdges == 0)
+        out += "GDO0 dead even with clock output -> wrong pin or broken wire";
+    else if (edges > 0)
+        out += "GDO0 toggles";
+    else if (csSeen > 0)
+        out += "carrier seen but GDO0 flat -> GDO0 output/pin fault";
+    else
+        out += "no carrier and no edges -> band quiet (press a remote) or RX path dead";
+    Serial.println(out);
+    return out;
 }
 
 bool setMHZMenu() {

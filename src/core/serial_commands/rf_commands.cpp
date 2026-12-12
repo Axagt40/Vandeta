@@ -378,6 +378,19 @@ uint32_t rfSendCallback(cmd *c) {
     return true;
 }
 
+// `subghz diag [Hz]` - is the radio receiving, and is GDO0 delivering pulses?
+uint32_t rfDiagCallback(cmd *c) {
+    Command cmd(c);
+    Argument arg = cmd.getArgument("frequency");
+    float frequency = bruceConfigPins.rfFreq;
+    String v = arg.getValue();
+    v.trim();
+    long hz = v.toInt();
+    if (hz >= 1000000L) frequency = hz / 1000000.0f;
+    serialDevice->println(rfDiagReport(frequency));
+    return true;
+}
+
 void createRfRxCommand(Command *rfCmd) {
     Command cmd = rfCmd->addCommand("rx", rfRxCallback);
     // Optional: seconds (documented) or Hz (legacy). Defaults to the configured
@@ -565,6 +578,10 @@ void createRfCommands(SimpleCLI *cli) {
     createRfTxBufferCommand(&cmd);
     createRfMfcodesCommand(&cmd);
     createRfKeeloqTxCommand(&cmd);
+    {
+        Command d = cmd.addCommand("diag", rfDiagCallback);
+        d.addPosArg("frequency", "");
+    }
     {
         Command wr = cmd.addCommand("wardriver", rfWardriverCallback);
         wr.addPosArg("action", "status");

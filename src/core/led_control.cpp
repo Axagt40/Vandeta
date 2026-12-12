@@ -292,11 +292,19 @@ void ledEffectTask(void *pvParameters) {
 }
 
 void beginLed() {
+    // addLeds() registers a controller on the strip's pin. beginLed() is called
+    // again by `led on`, by every blink and from the LED menus, and a second
+    // registration put two controllers on the same pin - the strip could be
+    // left showing whatever the other one last sent. Register once.
+    static bool ledStripRegistered = false;
+    if (!ledStripRegistered) {
 #ifdef RGB_LED_CLK
-    FastLED.addLeds<LED_TYPE, RGB_LED, RGB_LED_CLK, LED_ORDER>(leds, LED_COUNT);
+        FastLED.addLeds<LED_TYPE, RGB_LED, RGB_LED_CLK, LED_ORDER>(leds, LED_COUNT);
 #else
-    FastLED.addLeds<LED_TYPE, RGB_LED, LED_ORDER>(leds, LED_COUNT);
+        FastLED.addLeds<LED_TYPE, RGB_LED, LED_ORDER>(leds, LED_COUNT);
 #endif
+        ledStripRegistered = true;
+    }
 
     /* The default FastLED driver takes over control of the RMT interrupt
      * handler, making it hard to use the RMT device for other
@@ -379,6 +387,16 @@ void setLedBrightness(int value) {
     int bright = 255 * value / 100;
     FastLED.setBrightness(bright);
     FastLED.show();
+}
+
+/// LED Colour has an "OFF" entry that stores black, and no brightness can light
+/// a black strip. The LED therefore had two independent switches and could be
+/// left in a state where every "turn it on" did nothing (measured on the board:
+/// ledBright=0 and ledColor=0 together). Anything that raises the brightness
+/// calls this first, so the LED can always be switched back on.
+#define LED_DEFAULT_COLOR 0x960064u // Bruce purple
+void ledEnsureColor() {
+    if ((bruceConfig.ledColor & 0xFFFFFF) == 0) { bruceConfig.setLedColor(LED_DEFAULT_COLOR); }
 }
 
 #define BrucePurple 9830500 // Custom purple color for Bruce
@@ -813,6 +831,13 @@ void setLedBrightnessConfig() {
     addOptionToMainMenu();
 
     loopOptions(options, idx);
+    // A brightness above zero means "LED on": restore a colour first if the
+    // stored one is the OFF entry, otherwise the strip stays black.
+    if (bruceConfig.ledBright > 0) {
+        ledEnsureColor();
+        ledSetup();
+    }
     setLedBrightness(bruceConfig.ledBright);
+    FastLED.show();
 }
 #endif

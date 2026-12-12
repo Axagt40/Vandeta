@@ -144,11 +144,19 @@ uint32_t ledCallback(cmd *c) {
     }
     bright = constrain(bright, 0, 100);
 
+#ifdef HAS_RGB_LED
+    // The LED Colour "OFF" entry stores black, and brightness cannot light a
+    // black strip: `led on` restored the brightness but the LED stayed dark
+    // (ledBright=0 and ledColor=0 were both stored on the board).
+    if (bright > 0) ledEnsureColor();
+#endif
     bruceConfig.setLedBright(bright);
     bruceConfig.saveFile();
     beginLed();
     setLedBrightness(bright);
-    serialDevice->println(String("led bright=") + String(bruceConfig.ledBright));
+    serialDevice->println(
+        String("led bright=") + String(bruceConfig.ledBright) + " color=0x" + String(bruceConfig.ledColor, 16)
+    );
     return true;
 }
 

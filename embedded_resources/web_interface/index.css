@@ -283,6 +283,9 @@ svg > path {
 }
 .dialog.navigator .dialog-head select {
   background-color: var(--background);
+  /* Without this the option text inherited the page colour, which is black: the
+     "Reload After Navigate" box was black text on a black background. */
+  color: var(--color);
   padding: 1px;
   border: 1px solid var(--color);
 }
@@ -586,13 +589,19 @@ svg > path {
   align-items: center;
   border: 0;
 }
+/* These two glyphs are stroke-only: their paths are open, so a fill closes them
+   implicitly and paints wedges across the arrow - on the phone that showed as a
+   black band through the refresh icon (the fill was var(--background)). Keep the
+   fill off and let the stroke follow the theme, including on hover, where the
+   button itself becomes the gradient. */
 #force-reload svg path,
 #refresh-folder svg path {
-  fill: var(--background);
+  fill: none;
+  stroke: var(--color);
 }
 #force-reload:hover svg path,
 #refresh-folder:hover svg path {
-  fill: var(--color);
+  fill: none;
   stroke: var(--background);
 }
 #force-reload.reloading svg path,

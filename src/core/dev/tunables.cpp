@@ -20,6 +20,7 @@ static int32_t g_mitm_arp_restore_on_stop = 1;
 static int32_t g_mitm_dns_ttl = 5;
 static int32_t g_portal_hold_ms = 600000;
 static int32_t g_scan_chan_dwell_ms = 250;
+static int32_t g_wifi_deinit_on_off = 0;
 static int32_t g_ward_hop_ms_slow = WR_HOP_MS_SLOW;
 static int32_t g_ward_hop_ms_fast = WR_HOP_MS_FAST;
 static int32_t g_ward_wide_cap_ms = WR_WIDE_HARD_CAP_MS;
@@ -108,6 +109,18 @@ static tune_entry g_tunes[] = {
     // WIFI_SCAN_STREAM_MS). The one blocking full-sweep MAX is a different knob
     // and keeps its own constant. Default is the value that constant had.
     {"scan.chan_dwell_ms", TUNE_I32, &g_scan_chan_dwell_ms, 10, 5000, 130, TUNE_LIVE},
+
+    // Wi-Fi teardown. `wifi off` used to call WiFi.mode(WIFI_OFF), i.e. stop +
+    // esp_wifi_deinit(), which gives the driver's internal DRAM back - but what
+    // it leaves behind is a heap whose largest contiguous DMA block sits on the
+    // 15,360 B re-init gate, so the next Wi-Fi page failed intermittently
+    // (measured on the T-Embed: 15,860 B and 17,396 B passed, 9,204 B refused
+    // in the same MITM -> connect -> off -> Wi-Fi page sequence). Default 0 keeps
+    // the driver initialised, so radioWifiDriverUp() bypasses the gate; the
+    // memory is still released when a BLE bring-up needs it, because
+    // radioEnsureMemForBle() calls WiFi.mode(WIFI_OFF) itself. Set to 1 for the
+    // old release-the-memory-on-off behaviour.
+    {"wifi.deinit_on_off", TUNE_BOOL, &g_wifi_deinit_on_off, 0, 1, 0, TUNE_LIVE},
 
     // Variant tables (phase 2). A selection is a normal TUNE_LIVE entry, which
     // is the point: one value, one conf key, one reader path (`tune` and `patch`

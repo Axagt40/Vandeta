@@ -1270,6 +1270,126 @@ static uint32_t flipperCallback(cmd *c) {
     return true;
 }
 
+// -- selftest: walk every root page and report what each one costs ------------
+// Task 4 item 4. The 2026-11-30 menu sweep (15/15 root pages, 8 APs, no crash)
+// was a host script driving `ui`; this is the same walk inside the firmware, so
+// a regression is one command and one log instead of a harness.
+//
+// For every root row: remember its label, select it by index, wait for the page
+// to settle, record the title, row count, screen type and the internal/DMA free
+// heap, then press BACK until the root menu is back. A page that does not return
+// is one `back=FAIL` and the walk goes on; a row that runs an action without
+// changing the screen (a prompt that was cancelled, a refused radio init) is
+// `no-change`, not a failure. A crash is visible as the log simply stopping,
+// which is why the summary line is printed even when rows had to be skipped.
+static uint32_t selftestCallback(cmd *c) {
+    if (!requireDebug()) return false;
+    Command cmd(c);
+    String mode = cmd.getArgument(0).getValue();
+    mode.trim();
+    mode.toLowerCase();
+    const bool quick = (mode == "quick"); // shorter settle, for a repeated run
+    const uint32_t settleMs = quick ? 1500 : 3000;
+    const uint32_t closeMs = quick ? 2000 : 3000;
+
+    // Start from the root menu: the walk is indexed by root row, so a page left
+    // open by an earlier command would otherwise be walked instead.
+    int guard = 0;
+    while (menuOptionType != 0 && guard++ < 8) {
+        injectKey(&EscPress);
+        settleUi(closeMs);
+    }
+    if (menuOptionType != 0) {
+        serialDevice->println(
+            "[ST] ABORT: no root menu (screen=\"" + menuOptionLabel + "\" type=" + String(menuOptionType) + ")"
+        );
+        return false;
+    }
+
+    // Root is identified by label *and* type: some pages (Clock) draw
+    // themselves and never touch the menu variables, so a type-only test would
+    // report "still on the root menu" while the clock owns the screen.
+    const String rootLabel = menuOptionLabel;
+    auto atRoot = [&rootLabel]() { return menuOptionType == 0 && menuOptionLabel == rootLabel; };
+
+    std::vector<String> labels;
+    for (auto &opt : activeMenuOptions()) labels.push_back(opt.label);
+    const size_t rows = labels.size();
+    const size_t internalStart = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    const size_t dmaStart = heap_caps_get_free_size(MALLOC_CAP_DMA);
+    serialDevice->println(
+        "[ST] start root=\"" + rootLabel + "\" rows=" + String((uint32_t)rows) +
+        " internal=" + String((uint32_t)internalStart) + " dma=" + String((uint32_t)dmaStart) +
+        (quick ? " mode=quick" : "")
+    );
+
+    size_t opened = 0, nochange = 0, fails = 0;
+    for (size_t i = 0; i < rows; i++) {
+        const String rowLabel = labels[i];
+        forceMenuOption = (int)i;
+        const bool moved = settleUi(settleMs + 3000);
+        vTaskDelay(pdMS_TO_TICKS(120)); // let the first repaint and any init log land
+        const String title = menuOptionLabel;
+        const size_t count = activeMenuOptions().size();
+        const uint8_t type = menuOptionType;
+        const bool published = !(type == 0 && title == rootLabel);
+        const size_t internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+        const size_t dma = heap_caps_get_free_size(MALLOC_CAP_DMA);
+
+        // Always press BACK, even when the menu variables did not move. A page
+        // that publishes nothing (Clock) is indistinguishable from an action
+        // row by those variables alone, and leaving it open made the next two
+        // rows measure the clock instead of themselves - a false PASS, seen on
+        // this board. BACK at the root menu is a no-op (measured), so doing it
+        // unconditionally is safe.
+        injectKey(&EscPress);
+        settleUi(closeMs);
+        bool backOk = atRoot();
+        int backs = 0;
+        while (!backOk && backs++ < 4) { // a submenu with a dialog on top needs two
+            injectKey(&EscPress);
+            settleUi(closeMs);
+            backOk = atRoot();
+        }
+        if (!backOk) fails++;
+        else if (moved) opened++;
+        else nochange++;
+        const int delta = (int)internal - (int)internalStart;
+        serialDevice->println(
+            "[ST] " + String((uint32_t)i) + " \"" + rowLabel + "\" -> \"" + title + "\" kind=" +
+            String(!published ? "silent" : (type == 1 ? "sub" : "page")) + " rows=" + String((uint32_t)count) +
+            " internal=" + String((uint32_t)internal) + " dma=" + String((uint32_t)dma) +
+            " dmem=" + String(delta) + " back=" + (backOk ? "ok" : "FAIL")
+        );
+        if (!backOk) {
+            // Not at the root any more, so the remaining indexes mean nothing:
+            // try harder to get out, and stop the walk rather than measure the
+            // wrong page over and over.
+            int escape = 0;
+            while (!atRoot() && escape++ < 8) {
+                injectKey(&EscPress);
+                settleUi(closeMs);
+            }
+            if (!atRoot()) {
+                serialDevice->println("[ST] ABORT: stuck on \"" + menuOptionLabel + "\" - BACK does not return");
+                break;
+            }
+        }
+    }
+
+    const size_t internalEnd = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    const size_t dmaEnd = heap_caps_get_free_size(MALLOC_CAP_DMA);
+    const bool pass = (fails == 0 && atRoot());
+    serialDevice->println(
+        "[ST] done rows=" + String((uint32_t)rows) + " opened=" + String((uint32_t)opened) +
+        " nochange=" + String((uint32_t)nochange) + " fails=" + String((uint32_t)fails) +
+        " internal=" + String((uint32_t)internalStart) + "->" + String((uint32_t)internalEnd) +
+        " dma=" + String((uint32_t)dmaStart) + "->" + String((uint32_t)dmaEnd) +
+        " RESULT: " + (pass ? "PASS" : "FAIL")
+    );
+    return pass;
+}
+
 void createDebugCommands(SimpleCLI *cli) {
     Command usbDebug = cli->addCommand("usbdebug,usb_dbg,dbg", usbDebugCallback);
     usbDebug.addPosArg("action", "status");
@@ -1348,4 +1468,7 @@ void createDebugCommands(SimpleCLI *cli) {
     Command flipper = cli->addCommand("flipper", flipperCallback);
     flipper.addPosArg("action", "");
     flipper.addPosArg("hex", "");
+
+    Command selftest = cli->addCommand("selftest,st", selftestCallback);
+    selftest.addPosArg("mode", ""); // "quick" for a shorter settle between pages
 }
