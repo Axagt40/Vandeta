@@ -45,6 +45,6 @@ the release.
 `vandeta-1.6-pre` was re-cut that way on 2026-12-12: its tree is the source
 published on `main` plus the 1.6-pre image, so
 `raw/vandeta-1.6-pre/vandeta.bin` is byte-identical to the asset (5,387,216 B,
-sha256 `4a66153a...11cc1e`) and the Pre-release channel verifies again.
+sha256 `d3301bb5...cc4a814`) and the Pre-release channel verifies again.
 `main`'s root image stays the official 1.5 build, because that is the copy the
 official channel reads first.

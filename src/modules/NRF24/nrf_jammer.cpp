@@ -343,12 +343,6 @@ void nrf_jammer() {
 
             if (check(EscPress)) break;
 
-            if (!bruceConfig.jamNoTimeout && (millis() - jamStartMs) >= NRF_SAFETY_TIMEOUT_MS) {
-                jamCarrierOff();
-                safetyTimeoutReached = true;
-                break;
-            }
-
             // --- engine -----------------------------------------------------
             if (need_restart) {
                 // One place that puts the radio into a known state: carrier
@@ -373,6 +367,20 @@ void nrf_jammer() {
                 }
                 need_restart = false;
                 redraw = true;
+            }
+
+            // The cutoff is checked *after* the block above, because that block
+            // is the only place the clock is started. It used to sit before it,
+            // so on the first pass jamStartMs was still 0 and `millis() - 0` is
+            // the uptime: with the timeout enabled (jamNoTimeout = 0) the page
+            // hit "Safety timeout (30s) reached" the instant it opened and the
+            // carrier never came up, while turning the setting off skipped the
+            // check and worked. Checking after the restart also makes the
+            // documented behaviour true - the cap restarts on every retarget.
+            if (!bruceConfig.jamNoTimeout && (millis() - jamStartMs) >= NRF_SAFETY_TIMEOUT_MS) {
+                jamCarrierOff();
+                safetyTimeoutReached = true;
+                break;
             }
 
             if (jamType == 2) {
