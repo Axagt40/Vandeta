@@ -521,6 +521,14 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
         against the SHA-256 published with it.
       </p>
 
+      <p>
+        The 1.6 pre-release image is built from the source published on
+        <code>main</code> today, and the <code>vandeta-1.6-pre</code> tag
+        carries that same source tree together with the image it built: the
+        tag's <code>vandeta.bin</code> is byte-identical to the release asset,
+        so the flasher's Pre-release channel verifies against it.
+      </p>
+
       <div class="callout">
         Builds use PlatformIO Core 6.1.19,
         <code>pioarduino/platform-espressif32 @ 55.03.39</code>,
