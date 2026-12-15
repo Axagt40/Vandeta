@@ -12,6 +12,7 @@
 #include "modules/others/tururururu.h"
 #include "modules/others/u2f.h"
 #include "modules/wifi/countersurv.h"
+#include "modules/wifihid/wifihid.h"
 #include "modules/wire/wire_i2c.h"
 // Removed: #include "modules/others/timer.h"
 
@@ -47,6 +48,12 @@ void OthersMenu::optionsMenu() {
         {"Counter-Surv", [this]() { CounterSurv::dashboard(); }},
 #endif
 
+        // Sends keystrokes to a PS4 over USB HID, driven from the PC over WiFi
+        // (the board's single USB port is in the console, so the console cable
+        //  cannot also carry the command channel).
+#ifndef LITE_VERSION
+#endif
+
         // Timer removed - moved to another "Clock"
     };
 
@@ -60,6 +67,9 @@ void OthersMenu::badUsbHidMenu() {
         {"HID Settings",   [=]() { setBadUSBBLEMenu(); }           },
         {"BadUSB",        [=]() { ducky_setup(hid_usb, false); }    },
         {"USB Keyboard",  [=]() { ducky_keyboard(hid_usb, false); } },
+        // Keyboard or DualShock over USB, commanded over WiFi: the board's one
+        // USB port is in the console, so the command channel has to be network.
+        {"Wifi HID",      wifihid_setup                            },
 #endif
 
 #ifdef USB_as_HID

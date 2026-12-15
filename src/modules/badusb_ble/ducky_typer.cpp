@@ -11,7 +11,7 @@
 #if defined(USB_as_HID)
 #include "tusb.h"
 #include "USB.h"
-#include "USBHIDMouse.h"
+#include "../../../lib/Bad_Usb_Lib/USBHIDMouse.h"
 #endif
 
 #define DEF_DELAY 100

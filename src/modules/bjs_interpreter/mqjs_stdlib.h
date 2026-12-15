@@ -1336,744 +1336,749 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   0x61737265,
   0x6d61466c,
   0x00796c69,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "keyboard" (offset=1301) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "normalizeMenu" (offset=1301) */
+  0x6d726f6e,
+  0x7a696c61,
+  0x6e654d65,
+  0x00000075,
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "keyboard" (offset=1306) */
   0x6279656b,
   0x6472616f,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "numKeyboard" (offset=1305) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "numKeyboard" (offset=1310) */
   0x4b6d756e,
   0x6f627965,
   0x00647261,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "hexKeyboard" (offset=1309) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "hexKeyboard" (offset=1314) */
   0x4b786568,
   0x6f627965,
   0x00647261,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "getKeysPressed" (offset=1313) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "getKeysPressed" (offset=1318) */
   0x4b746567,
   0x50737965,
   0x73736572,
   0x00006465,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "getPrevPress" (offset=1318) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "getPrevPress" (offset=1323) */
   0x50746567,
   0x50766572,
   0x73736572,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getSelPress" (offset=1323) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getSelPress" (offset=1328) */
   0x53746567,
   0x72506c65,
   0x00737365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getEscPress" (offset=1327) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getEscPress" (offset=1332) */
   0x45746567,
   0x72506373,
   0x00737365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "getNextPress" (offset=1331) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "getNextPress" (offset=1336) */
   0x4e746567,
   0x50747865,
   0x73736572,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "getRotarySteps" (offset=1336) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "getRotarySteps" (offset=1341) */
   0x52746567,
   0x7261746f,
   0x65745379,
   0x00007370,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getAnyPress" (offset=1341) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getAnyPress" (offset=1346) */
   0x41746567,
   0x7250796e,
   0x00737365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "setLongPress" (offset=1345) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "setLongPress" (offset=1350) */
   0x4c746573,
   0x50676e6f,
   0x73736572,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "notification" (offset=1350) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "notification" (offset=1355) */
   0x69746f6e,
   0x61636966,
   0x6e6f6974,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "blink" (offset=1355) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "blink" (offset=1360) */
   0x6e696c62,
   0x0000006b,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "mic" (offset=1358) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "mic" (offset=1363) */
   0x0063696d,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "recordWav" (offset=1360) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "recordWav" (offset=1365) */
   0x6f636572,
   0x61576472,
   0x00000076,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "captureSamples" (offset=1364) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "captureSamples" (offset=1369) */
   0x74706163,
   0x53657275,
   0x6c706d61,
   0x00007365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "rfid" (offset=1369) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "rfid" (offset=1374) */
   0x64696672,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "readUID" (offset=1372) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "readUID" (offset=1377) */
   0x64616572,
   0x00444955,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "save" (offset=1375) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "save" (offset=1380) */
   0x65766173,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "clear" (offset=1378) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "clear" (offset=1383) */
   0x61656c63,
   0x00000072,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "addMifareKey" (offset=1381) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "addMifareKey" (offset=1386) */
   0x4d646461,
   0x72616669,
   0x79654b65,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "srixRead" (offset=1386) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "srixRead" (offset=1391) */
   0x78697273,
   0x64616552,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "srixWrite" (offset=1390) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "srixWrite" (offset=1395) */
   0x78697273,
   0x74697257,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "srixSave" (offset=1394) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "srixSave" (offset=1399) */
   0x78697273,
   0x65766153,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "srixLoad" (offset=1398) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "srixLoad" (offset=1403) */
   0x78697273,
   0x64616f4c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "srixClear" (offset=1402) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "srixClear" (offset=1407) */
   0x78697273,
   0x61656c43,
   0x00000072,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "srixWriteBlock" (offset=1406) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "srixWriteBlock" (offset=1411) */
   0x78697273,
   0x74697257,
   0x6f6c4265,
   0x00006b63,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "runtime" (offset=1411) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "runtime" (offset=1416) */
   0x746e7572,
   0x00656d69,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "toBackground" (offset=1414) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "toBackground" (offset=1419) */
   0x61426f74,
   0x72676b63,
   0x646e756f,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "toForeground" (offset=1419) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "toForeground" (offset=1424) */
   0x6f466f74,
   0x72676572,
   0x646e756f,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "isForeground" (offset=1424) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "isForeground" (offset=1429) */
   0x6f467369,
   0x72676572,
   0x646e756f,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "main" (offset=1429) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "main" (offset=1434) */
   0x6e69616d,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "serial" (offset=1432) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "serial" (offset=1437) */
   0x69726573,
   0x00006c61,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "readln" (offset=1435) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "readln" (offset=1440) */
   0x64616572,
   0x00006e6c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "cmd" (offset=1438) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "cmd" (offset=1443) */
   0x00646d63,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "storage" (offset=1440) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "storage" (offset=1445) */
   0x726f7473,
   0x00656761,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "readdir" (offset=1443) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "readdir" (offset=1448) */
   0x64616572,
   0x00726964,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "rename" (offset=1446) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "rename" (offset=1451) */
   0x616e6572,
   0x0000656d,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "remove" (offset=1449) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "remove" (offset=1454) */
   0x6f6d6572,
   0x00006576,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "mkdir" (offset=1452) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "mkdir" (offset=1457) */
   0x69646b6d,
   0x00000072,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "rmdir" (offset=1455) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "rmdir" (offset=1460) */
   0x69646d72,
   0x00000072,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "exists" (offset=1458) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "exists" (offset=1463) */
   0x73697865,
   0x00007374,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "size" (offset=1461) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "size" (offset=1466) */
   0x657a6973,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "copy" (offset=1464) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "copy" (offset=1469) */
   0x79706f63,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "spaceLittleFS" (offset=1467) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "spaceLittleFS" (offset=1472) */
   0x63617073,
   0x74694c65,
   0x46656c74,
   0x00000053,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "spaceSDCard" (offset=1472) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "spaceSDCard" (offset=1477) */
   0x63617073,
   0x43445365,
   0x00647261,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "subghz" (offset=1476) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "subghz" (offset=1481) */
   0x67627573,
   0x00007a68,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "setFrequency" (offset=1479) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "setFrequency" (offset=1484) */
   0x46746573,
   0x75716572,
   0x79636e65,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "txSetup" (offset=1484) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "txSetup" (offset=1489) */
   0x65537874,
   0x00707574,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "txPulses" (offset=1487) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "txPulses" (offset=1492) */
   0x75507874,
   0x7365736c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "txEnd" (offset=1491) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "txEnd" (offset=1496) */
   0x6e457874,
   0x00000064,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "wifi" (offset=1494) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "wifi" (offset=1499) */
   0x69666977,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "connected" (offset=1497) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "connected" (offset=1502) */
   0x6e6e6f63,
   0x65746365,
   0x00000064,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "connectDialog" (offset=1501) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "connectDialog" (offset=1506) */
   0x6e6e6f63,
   0x44746365,
   0x6f6c6169,
   0x00000067,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "connect" (offset=1506) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "connect" (offset=1511) */
   0x6e6e6f63,
   0x00746365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "disconnect" (offset=1509) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "disconnect" (offset=1514) */
   0x63736964,
   0x656e6e6f,
   0x00007463,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "httpFetch" (offset=1513) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "httpFetch" (offset=1518) */
   0x70747468,
   0x63746546,
   0x00000068,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "getMACAddress" (offset=1517) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "getMACAddress" (offset=1522) */
   0x4d746567,
   0x64414341,
   0x73657264,
   0x00000073,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "getIPAddress" (offset=1522) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "getIPAddress" (offset=1527) */
   0x49746567,
   0x64644150,
   0x73736572,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "deauth" (offset=1527) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "deauth" (offset=1532) */
   0x75616564,
   0x00006874,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "deauthAll" (offset=1530) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "deauthAll" (offset=1535) */
   0x75616564,
   0x6c416874,
   0x0000006c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "beaconSpam" (offset=1534) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "beaconSpam" (offset=1539) */
   0x63616562,
   0x70536e6f,
   0x00006d61,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "sniffHandshake" (offset=1538) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "sniffHandshake" (offset=1543) */
   0x66696e73,
   0x6e614866,
   0x61687364,
   0x0000656b,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "injectPacket" (offset=1543) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "injectPacket" (offset=1548) */
   0x656a6e69,
   0x61507463,
   0x74656b63,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "sendRaw80211" (offset=1548) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "sendRaw80211" (offset=1553) */
   0x646e6573,
   0x38776152,
   0x31313230,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "captureStart" (offset=1553) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "captureStart" (offset=1558) */
   0x74706163,
   0x53657275,
   0x74726174,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureStop" (offset=1558) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureStop" (offset=1563) */
   0x74706163,
   0x53657275,
   0x00706f74,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "getCapturedPackets" (offset=1562) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "getCapturedPackets" (offset=1567) */
   0x43746567,
   0x75747061,
   0x50646572,
   0x656b6361,
   0x00007374,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "setPromiscuous" (offset=1568) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "setPromiscuous" (offset=1573) */
   0x50746573,
   0x696d6f72,
   0x6f756373,
   0x00007375,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "portal" (offset=1573) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "portal" (offset=1578) */
   0x74726f70,
   0x00006c61,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "injectDns" (offset=1576) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "injectDns" (offset=1581) */
   0x656a6e69,
   0x6e447463,
   0x00000073,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "injectHttp" (offset=1580) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "injectHttp" (offset=1585) */
   0x656a6e69,
   0x74487463,
   0x00007074,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "injectHttpRedirect" (offset=1584) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "injectHttpRedirect" (offset=1589) */
   0x656a6e69,
   0x74487463,
   0x65527074,
   0x65726964,
   0x00007463,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "injectHtml" (offset=1590) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "injectHtml" (offset=1595) */
   0x656a6e69,
   0x74487463,
   0x00006c6d,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "packetInfo" (offset=1594) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "packetInfo" (offset=1599) */
   0x6b636170,
   0x6e497465,
   0x00006f66,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "ssdp" (offset=1598) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "ssdp" (offset=1603) */
   0x70647373,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "mdnsCast" (offset=1601) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "mdnsCast" (offset=1606) */
   0x736e646d,
   0x74736143,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "serveFile" (offset=1605) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "serveFile" (offset=1610) */
   0x76726573,
   0x6c694665,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "serveStop" (offset=1609) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "serveStop" (offset=1614) */
   0x76726573,
   0x6f745365,
   0x00000070,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "apStart" (offset=1613) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "apStart" (offset=1618) */
   0x74537061,
   0x00747261,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "apStop" (offset=1616) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "apStop" (offset=1621) */
   0x74537061,
   0x0000706f,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "castImage" (offset=1619) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "castImage" (offset=1624) */
   0x74736163,
   0x67616d49,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "ble" (offset=1623) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "ble" (offset=1628) */
   0x00656c62,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "advertise" (offset=1625) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "advertise" (offset=1630) */
   0x65766461,
   0x73697472,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "stopAdvertise" (offset=1629) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "stopAdvertise" (offset=1634) */
   0x706f7473,
   0x65766441,
   0x73697472,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "spam" (offset=1634) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "spam" (offset=1639) */
   0x6d617073,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "spamModes" (offset=1637) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "spamModes" (offset=1642) */
   0x6d617073,
   0x65646f4d,
   0x00000073,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "init" (offset=1641) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "init" (offset=1646) */
   0x74696e69,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "setAddress" (offset=1644) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "setAddress" (offset=1649) */
   0x41746573,
   0x65726464,
   0x00007373,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "isConnected" (offset=1648) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "isConnected" (offset=1653) */
   0x6f437369,
   0x63656e6e,
   0x00646574,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "address" (offset=1652) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "address" (offset=1657) */
   0x72646461,
   0x00737365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "services" (offset=1655) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "services" (offset=1660) */
   0x76726573,
   0x73656369,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "getService" (offset=1659) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "getService" (offset=1664) */
   0x53746567,
   0x69767265,
   0x00006563,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "characteristics" (offset=1663) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "characteristics" (offset=1668) */
   0x72616863,
   0x65746361,
   0x74736972,
   0x00736369,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (17 << (JS_MTAG_BITS + 3)), /* "getCharacteristic" (offset=1668) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (17 << (JS_MTAG_BITS + 3)), /* "getCharacteristic" (offset=1673) */
   0x43746567,
   0x61726168,
   0x72657463,
   0x69747369,
   0x00000063,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "notify" (offset=1674) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "notify" (offset=1679) */
   0x69746f6e,
   0x00007966,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "pollEvents" (offset=1677) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "pollEvents" (offset=1682) */
   0x6c6c6f70,
   0x6e657645,
   0x00007374,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "captureRunning" (offset=1681) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "captureRunning" (offset=1686) */
   0x74706163,
   0x52657275,
   0x696e6e75,
   0x0000676e,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "captureCount" (offset=1686) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "captureCount" (offset=1691) */
   0x74706163,
   0x43657275,
   0x746e756f,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "captureClear" (offset=1691) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "captureClear" (offset=1696) */
   0x74706163,
   0x43657275,
   0x7261656c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureList" (offset=1696) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureList" (offset=1701) */
   0x74706163,
   0x4c657275,
   0x00747369,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "captureReplay" (offset=1700) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "captureReplay" (offset=1705) */
   0x74706163,
   0x52657275,
   0x616c7065,
   0x00000079,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureSave" (offset=1705) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureSave" (offset=1710) */
   0x74706163,
   0x53657275,
   0x00657661,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureLoad" (offset=1709) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "captureLoad" (offset=1714) */
   0x74706163,
   0x4c657275,
   0x0064616f,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "captureAnalyze" (offset=1713) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "captureAnalyze" (offset=1718) */
   0x74706163,
   0x41657275,
   0x796c616e,
   0x0000657a,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "remoteTypes" (offset=1718) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "remoteTypes" (offset=1723) */
   0x6f6d6572,
   0x79546574,
   0x00736570,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "setRemoteType" (offset=1722) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "setRemoteType" (offset=1727) */
   0x52746573,
   0x746f6d65,
   0x70795465,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "scanDetailed" (offset=1727) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "scanDetailed" (offset=1732) */
   0x6e616373,
   0x61746544,
   0x64656c69,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "nrf24" (offset=1732) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "nrf24" (offset=1737) */
   0x3266726e,
   0x00000034,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "send" (offset=1735) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "send" (offset=1740) */
   0x646e6573,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "receive" (offset=1738) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "receive" (offset=1743) */
   0x65636572,
   0x00657669,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "setChannel" (offset=1741) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "setChannel" (offset=1746) */
   0x43746573,
   0x6e6e6168,
   0x00006c65,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "setDataRate" (offset=1745) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "setDataRate" (offset=1750) */
   0x44746573,
   0x52617461,
   0x00657461,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "setPowerLevel" (offset=1749) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "setPowerLevel" (offset=1754) */
   0x50746573,
   0x7265776f,
   0x6576654c,
   0x0000006c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "startListening" (offset=1754) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "startListening" (offset=1759) */
   0x72617473,
   0x73694c74,
   0x696e6574,
   0x0000676e,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "stopListening" (offset=1759) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "stopListening" (offset=1764) */
   0x706f7473,
   0x7473694c,
   0x6e696e65,
   0x00000067,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "setPromiscuousMode" (offset=1764) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "setPromiscuousMode" (offset=1769) */
   0x50746573,
   0x696d6f72,
   0x6f756373,
   0x6f4d7375,
   0x00006564,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (19 << (JS_MTAG_BITS + 3)), /* "setFrequencyHopMode" (offset=1770) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (19 << (JS_MTAG_BITS + 3)), /* "setFrequencyHopMode" (offset=1775) */
   0x46746573,
   0x75716572,
   0x79636e65,
   0x4d706f48,
   0x0065646f,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "scanAllChannels" (offset=1776) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "scanAllChannels" (offset=1781) */
   0x6e616373,
   0x436c6c41,
   0x6e6e6168,
   0x00736c65,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "captureRaw" (offset=1781) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "captureRaw" (offset=1786) */
   0x74706163,
   0x52657275,
   0x00007761,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (16 << (JS_MTAG_BITS + 3)), /* "captureMultiFreq" (offset=1785) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (16 << (JS_MTAG_BITS + 3)), /* "captureMultiFreq" (offset=1790) */
   0x74706163,
   0x4d657275,
   0x69746c75,
   0x71657246,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "replayRaw" (offset=1791) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "replayRaw" (offset=1796) */
   0x6c706572,
   0x61527961,
   0x00000077,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "saveSignal" (offset=1795) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "saveSignal" (offset=1800) */
   0x65766173,
   0x6e676953,
   0x00006c61,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "loadSignal" (offset=1799) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "loadSignal" (offset=1804) */
   0x64616f6c,
   0x6e676953,
   0x00006c61,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "analyzeSignal" (offset=1803) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "analyzeSignal" (offset=1808) */
   0x6c616e61,
   0x53657a79,
   0x616e6769,
   0x0000006c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (17 << (JS_MTAG_BITS + 3)), /* "setFrequencyRange" (offset=1808) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (17 << (JS_MTAG_BITS + 3)), /* "setFrequencyRange" (offset=1813) */
   0x46746573,
   0x75716572,
   0x79636e65,
   0x676e6152,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (22 << (JS_MTAG_BITS + 3)), /* "detectMultiFreqSignals" (offset=1814) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (22 << (JS_MTAG_BITS + 3)), /* "detectMultiFreqSignals" (offset=1819) */
   0x65746564,
   0x754d7463,
   0x4669746c,
   0x53716572,
   0x616e6769,
   0x0000736c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "captureChannels" (offset=1821) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "captureChannels" (offset=1826) */
   0x74706163,
   0x43657275,
   0x6e6e6168,
   0x00736c65,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "setProfile" (offset=1826) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "setProfile" (offset=1831) */
   0x50746573,
   0x69666f72,
   0x0000656c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "getProfile" (offset=1830) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "getProfile" (offset=1835) */
   0x50746567,
   0x69666f72,
   0x0000656c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "led" (offset=1834) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "led" (offset=1839) */
   0x0064656c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "setColor" (offset=1836) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "setColor" (offset=1841) */
   0x43746573,
   0x726f6c6f,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "off" (offset=1840) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "off" (offset=1845) */
   0x0066666f,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "menu" (offset=1842) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "menu" (offset=1847) */
   0x756e656d,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "show" (offset=1845) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "show" (offset=1850) */
   0x776f6873,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "showMainBorder" (offset=1848) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "showMainBorder" (offset=1853) */
   0x776f6873,
   0x6e69614d,
   0x64726f42,
   0x00007265,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (23 << (JS_MTAG_BITS + 3)), /* "showMainBorderWithTitle" (offset=1853) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (23 << (JS_MTAG_BITS + 3)), /* "showMainBorderWithTitle" (offset=1858) */
   0x776f6873,
   0x6e69614d,
   0x64726f42,
   0x69577265,
   0x69546874,
   0x00656c74,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "printTitle" (offset=1860) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "printTitle" (offset=1865) */
   0x6e697270,
   0x74695474,
   0x0000656c,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "printSubtitle" (offset=1864) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "printSubtitle" (offset=1869) */
   0x6e697270,
   0x62755374,
   0x6c746974,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "displayMessage" (offset=1869) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "displayMessage" (offset=1874) */
   0x70736964,
   0x4d79616c,
   0x61737365,
   0x00006567,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "arpSpoof" (offset=1874) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "arpSpoof" (offset=1879) */
   0x53707261,
   0x666f6f70,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "start" (offset=1878) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "start" (offset=1883) */
   0x72617473,
   0x00000074,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "stop" (offset=1881) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "stop" (offset=1886) */
   0x706f7473,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "getStatus" (offset=1884) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "getStatus" (offset=1889) */
   0x53746567,
   0x75746174,
   0x00000073,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "getTargets" (offset=1888) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "getTargets" (offset=1893) */
   0x54746567,
   0x65677261,
   0x00007374,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "dnsSpoof" (offset=1892) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "dnsSpoof" (offset=1897) */
   0x53736e64,
   0x666f6f70,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "startAll" (offset=1896) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "startAll" (offset=1901) */
   0x72617473,
   0x6c6c4174,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "clearRules" (offset=1900) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "clearRules" (offset=1905) */
   0x61656c63,
   0x6c755272,
   0x00007365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "httpInterceptor" (offset=1904) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (15 << (JS_MTAG_BITS + 3)), /* "httpInterceptor" (offset=1909) */
   0x70747468,
   0x65746e49,
   0x70656372,
   0x00726f74,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "addRedirect" (offset=1909) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "addRedirect" (offset=1914) */
   0x52646461,
   0x72696465,
   0x00746365,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "addInjection" (offset=1913) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "addInjection" (offset=1918) */
   0x49646461,
   0x63656a6e,
   0x6e6f6974,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "getInterceptedData" (offset=1918) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (18 << (JS_MTAG_BITS + 3)), /* "getInterceptedData" (offset=1923) */
   0x49746567,
   0x7265746e,
   0x74706563,
   0x61446465,
   0x00006174,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "scriptFolder" (offset=1924) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "scriptFolder" (offset=1929) */
   0x69726373,
   0x6f467470,
   0x7265646c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "list" (offset=1929) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "list" (offset=1934) */
   0x7473696c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "run" (offset=1932) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "run" (offset=1937) */
   0x006e7572,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "close" (offset=1934) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (5 << (JS_MTAG_BITS + 3)), /* "close" (offset=1939) */
   0x736f6c63,
   0x00000065,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "isRunning" (offset=1937) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "isRunning" (offset=1942) */
   0x75527369,
   0x6e696e6e,
   0x00000067,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "getAllScripts" (offset=1941) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "getAllScripts" (offset=1946) */
   0x41746567,
   0x63536c6c,
   0x74706972,
   0x00000073,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "kill" (offset=1946) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "kill" (offset=1951) */
   0x6c6c696b,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "setShared" (offset=1949) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "setShared" (offset=1954) */
   0x53746573,
   0x65726168,
   0x00000064,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "getShared" (offset=1953) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (9 << (JS_MTAG_BITS + 3)), /* "getShared" (offset=1958) */
   0x53746567,
   0x65726168,
   0x00000064,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "clearShared" (offset=1957) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "clearShared" (offset=1962) */
   0x61656c63,
   0x61685372,
   0x00646572,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "TimersState" (offset=1961) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "TimersState" (offset=1966) */
   0x656d6954,
   0x74537372,
   0x00657461,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "Sprite" (offset=1965) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "Sprite" (offset=1970) */
   0x69727053,
   0x00006574,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "pushSprite" (offset=1968) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "pushSprite" (offset=1973) */
   0x68737570,
   0x69727053,
   0x00006574,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "deleteSprite" (offset=1972) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "deleteSprite" (offset=1977) */
   0x656c6564,
   0x70536574,
   0x65746972,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "TextViewer" (offset=1977) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "TextViewer" (offset=1982) */
   0x74786554,
   0x77656956,
   0x00007265,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "draw" (offset=1981) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "draw" (offset=1986) */
   0x77617264,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "scrollUp" (offset=1984) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "scrollUp" (offset=1989) */
   0x6f726373,
   0x70556c6c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "scrollDown" (offset=1988) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (10 << (JS_MTAG_BITS + 3)), /* "scrollDown" (offset=1993) */
   0x6f726373,
   0x6f446c6c,
   0x00006e77,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "scrollToLine" (offset=1992) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "scrollToLine" (offset=1997) */
   0x6f726373,
   0x6f546c6c,
   0x656e694c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "getLine" (offset=1997) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "getLine" (offset=2002) */
   0x4c746567,
   0x00656e69,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getMaxLines" (offset=2000) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (11 << (JS_MTAG_BITS + 3)), /* "getMaxLines" (offset=2005) */
   0x4d746567,
   0x694c7861,
   0x0073656e,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "getVisibleText" (offset=2004) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (14 << (JS_MTAG_BITS + 3)), /* "getVisibleText" (offset=2009) */
   0x56746567,
   0x62697369,
   0x6554656c,
   0x00007478,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "setText" (offset=2009) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (7 << (JS_MTAG_BITS + 3)), /* "setText" (offset=2014) */
   0x54746573,
   0x00747865,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "Gif" (offset=2012) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (3 << (JS_MTAG_BITS + 3)), /* "Gif" (offset=2017) */
   0x00666947,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "gifPlayFrame" (offset=2014) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (12 << (JS_MTAG_BITS + 3)), /* "gifPlayFrame" (offset=2019) */
   0x50666967,
   0x4679616c,
   0x656d6172,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "gifDimensions" (offset=2019) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (13 << (JS_MTAG_BITS + 3)), /* "gifDimensions" (offset=2024) */
   0x44666967,
   0x6e656d69,
   0x6e6f6973,
   0x00000073,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "gifReset" (offset=2024) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "gifReset" (offset=2029) */
   0x52666967,
   0x74657365,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "gifClose" (offset=2028) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (8 << (JS_MTAG_BITS + 3)), /* "gifClose" (offset=2033) */
   0x43666967,
   0x65736f6c,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "Buffer" (offset=2032) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (6 << (JS_MTAG_BITS + 3)), /* "Buffer" (offset=2037) */
   0x66667542,
   0x00007265,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "from" (offset=2035) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (4 << (JS_MTAG_BITS + 3)), /* "from" (offset=2040) */
   0x6d6f7266,
   0x00000000,
-  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (20 << (JS_MTAG_BITS + 3)), /* "__internal_functions" (offset=2038) */
+  (JS_MTAG_STRING << 1) | (1 << JS_MTAG_BITS) | (1 << (JS_MTAG_BITS + 1)) | (0 << (JS_MTAG_BITS + 2)) | (20 << (JS_MTAG_BITS + 3)), /* "__internal_functions" (offset=2043) */
   0x6e695f5f,
   0x6e726574,
   0x665f6c61,
@@ -2081,8 +2086,8 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   0x736e6f69,
   0x00000000,
 
-  /* sorted atom table (offset=2045) */
-  JS_VALUE_ARRAY_HEADER(545),
+  /* sorted atom table (offset=2050) */
+  JS_VALUE_ARRAY_HEADER(546),
   JS_ROM_VALUE(134), /* empty */
   JS_ROM_VALUE(201), /* _Infinity */
   JS_ROM_VALUE(162), /* _eval_ */
@@ -2091,7 +2096,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(685), /* ArrayBuffer */
   JS_ROM_VALUE(728), /* BYTES_PER_ELEMENT */
   JS_ROM_VALUE(348), /* Boolean */
-  JS_ROM_VALUE(2032), /* Buffer */
+  JS_ROM_VALUE(2037), /* Buffer */
   JS_ROM_VALUE(589), /* Date */
   JS_ROM_VALUE(510), /* E */
   JS_ROM_VALUE(321), /* EPSILON */
@@ -2100,7 +2105,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(758), /* Float32Array */
   JS_ROM_VALUE(763), /* Float64Array */
   JS_ROM_VALUE(259), /* Function */
-  JS_ROM_VALUE(2012), /* Gif */
+  JS_ROM_VALUE(2017), /* Gif */
   JS_ROM_VALUE(197), /* Infinity */
   JS_ROM_VALUE(742), /* Int16Array */
   JS_ROM_VALUE(750), /* Int32Array */
@@ -2127,11 +2132,11 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(604), /* RegExp */
   JS_ROM_VALUE(525), /* SQRT1_2 */
   JS_ROM_VALUE(528), /* SQRT2 */
-  JS_ROM_VALUE(1965), /* Sprite */
+  JS_ROM_VALUE(1970), /* Sprite */
   JS_ROM_VALUE(351), /* String */
   JS_ROM_VALUE(668), /* SyntaxError */
-  JS_ROM_VALUE(1977), /* TextViewer */
-  JS_ROM_VALUE(1961), /* TimersState */
+  JS_ROM_VALUE(1982), /* TextViewer */
+  JS_ROM_VALUE(1966), /* TimersState */
   JS_ROM_VALUE(672), /* TypeError */
   JS_ROM_VALUE(704), /* TypedArray */
   JS_ROM_VALUE(676), /* URIError */
@@ -2139,26 +2144,26 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(754), /* Uint32Array */
   JS_ROM_VALUE(738), /* Uint8Array */
   JS_ROM_VALUE(698), /* Uint8ClampedArray */
-  JS_ROM_VALUE(2038), /* __internal_functions */
+  JS_ROM_VALUE(2043), /* __internal_functions */
   JS_ROM_VALUE(211), /* __proto__ */
   JS_ROM_VALUE(496), /* abs */
   JS_ROM_VALUE(540), /* acos */
   JS_ROM_VALUE(576), /* acosh */
-  JS_ROM_VALUE(1913), /* addInjection */
-  JS_ROM_VALUE(1381), /* addMifareKey */
-  JS_ROM_VALUE(1909), /* addRedirect */
-  JS_ROM_VALUE(1652), /* address */
-  JS_ROM_VALUE(1625), /* advertise */
+  JS_ROM_VALUE(1918), /* addInjection */
+  JS_ROM_VALUE(1386), /* addMifareKey */
+  JS_ROM_VALUE(1914), /* addRedirect */
+  JS_ROM_VALUE(1657), /* address */
+  JS_ROM_VALUE(1630), /* advertise */
   JS_ROM_VALUE(1151), /* analogRead */
   JS_ROM_VALUE(1168), /* analogWrite */
   JS_ROM_VALUE(1179), /* analogWriteFrequency */
   JS_ROM_VALUE(1172), /* analogWriteResolution */
-  JS_ROM_VALUE(1803), /* analyzeSignal */
-  JS_ROM_VALUE(1613), /* apStart */
-  JS_ROM_VALUE(1616), /* apStop */
+  JS_ROM_VALUE(1808), /* analyzeSignal */
+  JS_ROM_VALUE(1618), /* apStart */
+  JS_ROM_VALUE(1621), /* apStop */
   JS_ROM_VALUE(276), /* apply */
   JS_ROM_VALUE(168), /* arguments */
-  JS_ROM_VALUE(1874), /* arpSpoof */
+  JS_ROM_VALUE(1879), /* arpSpoof */
   JS_ROM_VALUE(537), /* asin */
   JS_ROM_VALUE(579), /* asinh */
   JS_ROM_VALUE(812), /* assert */
@@ -2170,11 +2175,11 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(861), /* audio */
   JS_ROM_VALUE(1245), /* available */
   JS_ROM_VALUE(871), /* badusb */
-  JS_ROM_VALUE(1534), /* beaconSpam */
+  JS_ROM_VALUE(1539), /* beaconSpam */
   JS_ROM_VALUE(1218), /* begin */
   JS_ROM_VALUE(279), /* bind */
-  JS_ROM_VALUE(1623), /* ble */
-  JS_ROM_VALUE(1355), /* blink */
+  JS_ROM_VALUE(1628), /* ble */
+  JS_ROM_VALUE(1360), /* blink */
   JS_ROM_VALUE(156), /* boolean */
   JS_ROM_VALUE(221), /* bound */
   JS_ROM_VALUE(46), /* break */
@@ -2184,72 +2189,72 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(689), /* byteLength */
   JS_ROM_VALUE(708), /* byteOffset */
   JS_ROM_VALUE(273), /* call */
-  JS_ROM_VALUE(1713), /* captureAnalyze */
-  JS_ROM_VALUE(1821), /* captureChannels */
-  JS_ROM_VALUE(1691), /* captureClear */
-  JS_ROM_VALUE(1686), /* captureCount */
-  JS_ROM_VALUE(1696), /* captureList */
-  JS_ROM_VALUE(1709), /* captureLoad */
-  JS_ROM_VALUE(1785), /* captureMultiFreq */
-  JS_ROM_VALUE(1781), /* captureRaw */
-  JS_ROM_VALUE(1700), /* captureReplay */
-  JS_ROM_VALUE(1681), /* captureRunning */
-  JS_ROM_VALUE(1364), /* captureSamples */
-  JS_ROM_VALUE(1705), /* captureSave */
-  JS_ROM_VALUE(1553), /* captureStart */
-  JS_ROM_VALUE(1558), /* captureStop */
+  JS_ROM_VALUE(1718), /* captureAnalyze */
+  JS_ROM_VALUE(1826), /* captureChannels */
+  JS_ROM_VALUE(1696), /* captureClear */
+  JS_ROM_VALUE(1691), /* captureCount */
+  JS_ROM_VALUE(1701), /* captureList */
+  JS_ROM_VALUE(1714), /* captureLoad */
+  JS_ROM_VALUE(1790), /* captureMultiFreq */
+  JS_ROM_VALUE(1786), /* captureRaw */
+  JS_ROM_VALUE(1705), /* captureReplay */
+  JS_ROM_VALUE(1686), /* captureRunning */
+  JS_ROM_VALUE(1369), /* captureSamples */
+  JS_ROM_VALUE(1710), /* captureSave */
+  JS_ROM_VALUE(1558), /* captureStart */
+  JS_ROM_VALUE(1563), /* captureStop */
   JS_ROM_VALUE(56), /* case */
-  JS_ROM_VALUE(1619), /* castImage */
+  JS_ROM_VALUE(1624), /* castImage */
   JS_ROM_VALUE(67), /* catch */
   JS_ROM_VALUE(501), /* ceil */
   JS_ROM_VALUE(368), /* charAt */
   JS_ROM_VALUE(371), /* charCodeAt */
-  JS_ROM_VALUE(1663), /* characteristics */
+  JS_ROM_VALUE(1668), /* characteristics */
   JS_ROM_VALUE(1112), /* choice */
   JS_ROM_VALUE(84), /* class */
-  JS_ROM_VALUE(1378), /* clear */
+  JS_ROM_VALUE(1383), /* clear */
   JS_ROM_VALUE(804), /* clearInterval */
-  JS_ROM_VALUE(1900), /* clearRules */
-  JS_ROM_VALUE(1957), /* clearShared */
+  JS_ROM_VALUE(1905), /* clearRules */
+  JS_ROM_VALUE(1962), /* clearShared */
   JS_ROM_VALUE(795), /* clearTimeout */
-  JS_ROM_VALUE(1934), /* close */
+  JS_ROM_VALUE(1939), /* close */
   JS_ROM_VALUE(561), /* clz32 */
-  JS_ROM_VALUE(1438), /* cmd */
+  JS_ROM_VALUE(1443), /* cmd */
   JS_ROM_VALUE(375), /* codePointAt */
   JS_ROM_VALUE(947), /* color */
   JS_ROM_VALUE(389), /* concat */
-  JS_ROM_VALUE(1506), /* connect */
-  JS_ROM_VALUE(1501), /* connectDialog */
-  JS_ROM_VALUE(1497), /* connected */
+  JS_ROM_VALUE(1511), /* connect */
+  JS_ROM_VALUE(1506), /* connectDialog */
+  JS_ROM_VALUE(1502), /* connected */
   JS_ROM_VALUE(779), /* console */
   JS_ROM_VALUE(87), /* const */
   JS_ROM_VALUE(183), /* constructor */
   JS_ROM_VALUE(49), /* continue */
-  JS_ROM_VALUE(1464), /* copy */
+  JS_ROM_VALUE(1469), /* copy */
   JS_ROM_VALUE(533), /* cos */
   JS_ROM_VALUE(242), /* create */
   JS_ROM_VALUE(1072), /* createSprite */
   JS_ROM_VALUE(1130), /* createTextViewer */
   JS_ROM_VALUE(1164), /* dacWrite */
-  JS_ROM_VALUE(1527), /* deauth */
-  JS_ROM_VALUE(1530), /* deauthAll */
+  JS_ROM_VALUE(1532), /* deauth */
+  JS_ROM_VALUE(1535), /* deauthAll */
   JS_ROM_VALUE(77), /* debugger */
   JS_ROM_VALUE(59), /* default */
   JS_ROM_VALUE(227), /* defineProperty */
   JS_ROM_VALUE(818), /* delay */
   JS_ROM_VALUE(22), /* delete */
-  JS_ROM_VALUE(1972), /* deleteSprite */
-  JS_ROM_VALUE(1814), /* detectMultiFreqSignals */
+  JS_ROM_VALUE(1977), /* deleteSprite */
+  JS_ROM_VALUE(1819), /* detectMultiFreqSignals */
   JS_ROM_VALUE(903), /* device */
   JS_ROM_VALUE(1097), /* dialog */
   JS_ROM_VALUE(1147), /* digitalRead */
   JS_ROM_VALUE(1159), /* digitalWrite */
-  JS_ROM_VALUE(1509), /* disconnect */
+  JS_ROM_VALUE(1514), /* disconnect */
   JS_ROM_VALUE(944), /* display */
-  JS_ROM_VALUE(1869), /* displayMessage */
-  JS_ROM_VALUE(1892), /* dnsSpoof */
+  JS_ROM_VALUE(1874), /* displayMessage */
+  JS_ROM_VALUE(1897), /* dnsSpoof */
   JS_ROM_VALUE(39), /* do */
-  JS_ROM_VALUE(1981), /* draw */
+  JS_ROM_VALUE(1986), /* draw */
   JS_ROM_VALUE(1054), /* drawArc */
   JS_ROM_VALUE(1046), /* drawBitmap */
   JS_ROM_VALUE(1037), /* drawCircle */
@@ -2279,7 +2284,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(165), /* eval */
   JS_ROM_VALUE(462), /* every */
   JS_ROM_VALUE(635), /* exec */
-  JS_ROM_VALUE(1458), /* exists */
+  JS_ROM_VALUE(1463), /* exists */
   JS_ROM_VALUE(858), /* exit */
   JS_ROM_VALUE(549), /* exp */
   JS_ROM_VALUE(93), /* export */
@@ -2294,7 +2299,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1249), /* flush */
   JS_ROM_VALUE(44), /* for */
   JS_ROM_VALUE(468), /* forEach */
-  JS_ROM_VALUE(2035), /* from */
+  JS_ROM_VALUE(2040), /* from */
   JS_ROM_VALUE(354), /* fromCharCode */
   JS_ROM_VALUE(359), /* fromCodePoint */
   JS_ROM_VALUE(564), /* fround */
@@ -2312,52 +2317,52 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(263), /* get prototype */
   JS_ROM_VALUE(624), /* get source */
   JS_ROM_VALUE(651), /* get stack */
-  JS_ROM_VALUE(1941), /* getAllScripts */
-  JS_ROM_VALUE(1341), /* getAnyPress */
+  JS_ROM_VALUE(1946), /* getAllScripts */
+  JS_ROM_VALUE(1346), /* getAnyPress */
   JS_ROM_VALUE(922), /* getBatteryCharge */
   JS_ROM_VALUE(928), /* getBatteryDetailed */
   JS_ROM_VALUE(909), /* getBoard */
   JS_ROM_VALUE(1081), /* getBrightness */
   JS_ROM_VALUE(917), /* getBruceVersion */
-  JS_ROM_VALUE(1562), /* getCapturedPackets */
-  JS_ROM_VALUE(1668), /* getCharacteristic */
+  JS_ROM_VALUE(1567), /* getCapturedPackets */
+  JS_ROM_VALUE(1673), /* getCharacteristic */
   JS_ROM_VALUE(939), /* getEEPROMSize */
-  JS_ROM_VALUE(1327), /* getEscPress */
+  JS_ROM_VALUE(1332), /* getEscPress */
   JS_ROM_VALUE(934), /* getFreeHeapSize */
-  JS_ROM_VALUE(1522), /* getIPAddress */
-  JS_ROM_VALUE(1918), /* getInterceptedData */
-  JS_ROM_VALUE(1313), /* getKeysPressed */
-  JS_ROM_VALUE(1997), /* getLine */
-  JS_ROM_VALUE(1517), /* getMACAddress */
-  JS_ROM_VALUE(2000), /* getMaxLines */
+  JS_ROM_VALUE(1527), /* getIPAddress */
+  JS_ROM_VALUE(1923), /* getInterceptedData */
+  JS_ROM_VALUE(1318), /* getKeysPressed */
+  JS_ROM_VALUE(2002), /* getLine */
+  JS_ROM_VALUE(1522), /* getMACAddress */
+  JS_ROM_VALUE(2005), /* getMaxLines */
   JS_ROM_VALUE(913), /* getModel */
   JS_ROM_VALUE(906), /* getName */
-  JS_ROM_VALUE(1331), /* getNextPress */
+  JS_ROM_VALUE(1336), /* getNextPress */
   JS_ROM_VALUE(248), /* getOwnPropertyNames */
-  JS_ROM_VALUE(1318), /* getPrevPress */
-  JS_ROM_VALUE(1830), /* getProfile */
+  JS_ROM_VALUE(1323), /* getPrevPress */
+  JS_ROM_VALUE(1835), /* getProfile */
   JS_ROM_VALUE(232), /* getPrototypeOf */
-  JS_ROM_VALUE(1336), /* getRotarySteps */
+  JS_ROM_VALUE(1341), /* getRotarySteps */
   JS_ROM_VALUE(1077), /* getRotation */
-  JS_ROM_VALUE(1323), /* getSelPress */
-  JS_ROM_VALUE(1659), /* getService */
-  JS_ROM_VALUE(1953), /* getShared */
-  JS_ROM_VALUE(1884), /* getStatus */
-  JS_ROM_VALUE(1888), /* getTargets */
-  JS_ROM_VALUE(2004), /* getVisibleText */
-  JS_ROM_VALUE(2028), /* gifClose */
-  JS_ROM_VALUE(2019), /* gifDimensions */
+  JS_ROM_VALUE(1328), /* getSelPress */
+  JS_ROM_VALUE(1664), /* getService */
+  JS_ROM_VALUE(1958), /* getShared */
+  JS_ROM_VALUE(1889), /* getStatus */
+  JS_ROM_VALUE(1893), /* getTargets */
+  JS_ROM_VALUE(2009), /* getVisibleText */
+  JS_ROM_VALUE(2033), /* gifClose */
+  JS_ROM_VALUE(2024), /* gifDimensions */
   JS_ROM_VALUE(1063), /* gifOpen */
-  JS_ROM_VALUE(2014), /* gifPlayFrame */
-  JS_ROM_VALUE(2024), /* gifReset */
+  JS_ROM_VALUE(2019), /* gifPlayFrame */
+  JS_ROM_VALUE(2029), /* gifReset */
   JS_ROM_VALUE(775), /* globalThis */
   JS_ROM_VALUE(1141), /* gpio */
   JS_ROM_VALUE(254), /* hasOwnProperty */
   JS_ROM_VALUE(1069), /* height */
-  JS_ROM_VALUE(1309), /* hexKeyboard */
+  JS_ROM_VALUE(1314), /* hexKeyboard */
   JS_ROM_VALUE(886), /* hold */
-  JS_ROM_VALUE(1513), /* httpFetch */
-  JS_ROM_VALUE(1904), /* httpInterceptor */
+  JS_ROM_VALUE(1518), /* httpFetch */
+  JS_ROM_VALUE(1909), /* httpInterceptor */
   JS_ROM_VALUE(1216), /* i2c */
   JS_ROM_VALUE(9), /* if */
   JS_ROM_VALUE(105), /* implements */
@@ -2367,30 +2372,30 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(215), /* index */
   JS_ROM_VALUE(392), /* indexOf */
   JS_ROM_VALUE(1100), /* info */
-  JS_ROM_VALUE(1641), /* init */
-  JS_ROM_VALUE(1576), /* injectDns */
-  JS_ROM_VALUE(1590), /* injectHtml */
-  JS_ROM_VALUE(1580), /* injectHttp */
-  JS_ROM_VALUE(1584), /* injectHttpRedirect */
-  JS_ROM_VALUE(1543), /* injectPacket */
+  JS_ROM_VALUE(1646), /* init */
+  JS_ROM_VALUE(1581), /* injectDns */
+  JS_ROM_VALUE(1595), /* injectHtml */
+  JS_ROM_VALUE(1585), /* injectHttp */
+  JS_ROM_VALUE(1589), /* injectHttpRedirect */
+  JS_ROM_VALUE(1548), /* injectPacket */
   JS_ROM_VALUE(218), /* input */
   JS_ROM_VALUE(35), /* instanceof */
   JS_ROM_VALUE(109), /* interface */
   JS_ROM_VALUE(1252), /* ir */
   JS_ROM_VALUE(436), /* isArray */
-  JS_ROM_VALUE(1648), /* isConnected */
+  JS_ROM_VALUE(1653), /* isConnected */
   JS_ROM_VALUE(771), /* isFinite */
-  JS_ROM_VALUE(1424), /* isForeground */
+  JS_ROM_VALUE(1429), /* isForeground */
   JS_ROM_VALUE(768), /* isNaN */
-  JS_ROM_VALUE(1937), /* isRunning */
+  JS_ROM_VALUE(1942), /* isRunning */
   JS_ROM_VALUE(585), /* is_equal */
   JS_ROM_VALUE(444), /* join */
-  JS_ROM_VALUE(1301), /* keyboard */
+  JS_ROM_VALUE(1306), /* keyboard */
   JS_ROM_VALUE(245), /* keys */
-  JS_ROM_VALUE(1946), /* kill */
+  JS_ROM_VALUE(1951), /* kill */
   JS_ROM_VALUE(607), /* lastIndex */
   JS_ROM_VALUE(395), /* lastIndexOf */
-  JS_ROM_VALUE(1834), /* led */
+  JS_ROM_VALUE(1839), /* led */
   JS_ROM_VALUE(1186), /* ledcAttach */
   JS_ROM_VALUE(1203), /* ledcChangeFrequency */
   JS_ROM_VALUE(1209), /* ledcDetach */
@@ -2399,36 +2404,37 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1194), /* ledcWriteTone */
   JS_ROM_VALUE(187), /* length */
   JS_ROM_VALUE(113), /* let */
-  JS_ROM_VALUE(1929), /* list */
+  JS_ROM_VALUE(1934), /* list */
   JS_ROM_VALUE(788), /* load */
-  JS_ROM_VALUE(1799), /* loadSignal */
+  JS_ROM_VALUE(1804), /* loadSignal */
   JS_ROM_VALUE(551), /* log */
   JS_ROM_VALUE(573), /* log10 */
   JS_ROM_VALUE(570), /* log2 */
-  JS_ROM_VALUE(1429), /* main */
+  JS_ROM_VALUE(1434), /* main */
   JS_ROM_VALUE(471), /* map */
   JS_ROM_VALUE(399), /* match */
   JS_ROM_VALUE(491), /* max */
-  JS_ROM_VALUE(1601), /* mdnsCast */
-  JS_ROM_VALUE(1842), /* menu */
+  JS_ROM_VALUE(1606), /* mdnsCast */
+  JS_ROM_VALUE(1847), /* menu */
   JS_ROM_VALUE(641), /* message */
-  JS_ROM_VALUE(1358), /* mic */
+  JS_ROM_VALUE(1363), /* mic */
   JS_ROM_VALUE(489), /* min */
-  JS_ROM_VALUE(1452), /* mkdir */
+  JS_ROM_VALUE(1457), /* mkdir */
   JS_ROM_VALUE(205), /* name */
   JS_ROM_VALUE(31), /* new */
-  JS_ROM_VALUE(1350), /* notification */
-  JS_ROM_VALUE(1674), /* notify */
+  JS_ROM_VALUE(1301), /* normalizeMenu */
+  JS_ROM_VALUE(1355), /* notification */
+  JS_ROM_VALUE(1679), /* notify */
   JS_ROM_VALUE(592), /* now */
-  JS_ROM_VALUE(1732), /* nrf24 */
+  JS_ROM_VALUE(1737), /* nrf24 */
   JS_ROM_VALUE(0), /* null */
-  JS_ROM_VALUE(1305), /* numKeyboard */
+  JS_ROM_VALUE(1310), /* numKeyboard */
   JS_ROM_VALUE(143), /* number */
   JS_ROM_VALUE(146), /* object */
   JS_ROM_VALUE(193), /* of */
-  JS_ROM_VALUE(1840), /* off */
+  JS_ROM_VALUE(1845), /* off */
   JS_ROM_VALUE(115), /* package */
-  JS_ROM_VALUE(1594), /* packetInfo */
+  JS_ROM_VALUE(1599), /* packetInfo */
   JS_ROM_VALUE(597), /* parse */
   JS_ROM_VALUE(297), /* parseFloat */
   JS_ROM_VALUE(293), /* parseInt */
@@ -2438,15 +2444,15 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1144), /* pinMode */
   JS_ROM_VALUE(1213), /* pins */
   JS_ROM_VALUE(864), /* playFile */
-  JS_ROM_VALUE(1677), /* pollEvents */
+  JS_ROM_VALUE(1682), /* pollEvents */
   JS_ROM_VALUE(442), /* pop */
-  JS_ROM_VALUE(1573), /* portal */
+  JS_ROM_VALUE(1578), /* portal */
   JS_ROM_VALUE(553), /* pow */
   JS_ROM_VALUE(883), /* press */
   JS_ROM_VALUE(896), /* pressRaw */
   JS_ROM_VALUE(877), /* print */
-  JS_ROM_VALUE(1864), /* printSubtitle */
-  JS_ROM_VALUE(1860), /* printTitle */
+  JS_ROM_VALUE(1869), /* printSubtitle */
+  JS_ROM_VALUE(1865), /* printTitle */
   JS_ROM_VALUE(880), /* println */
   JS_ROM_VALUE(118), /* private */
   JS_ROM_VALUE(1115), /* prompt */
@@ -2454,119 +2460,119 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179), /* prototype */
   JS_ROM_VALUE(125), /* public */
   JS_ROM_VALUE(439), /* push */
-  JS_ROM_VALUE(1968), /* pushSprite */
+  JS_ROM_VALUE(1973), /* pushSprite */
   JS_ROM_VALUE(555), /* random */
   JS_ROM_VALUE(1227), /* read */
   JS_ROM_VALUE(1254), /* readRaw */
-  JS_ROM_VALUE(1372), /* readUID */
-  JS_ROM_VALUE(1443), /* readdir */
-  JS_ROM_VALUE(1435), /* readln */
-  JS_ROM_VALUE(1738), /* receive */
-  JS_ROM_VALUE(1360), /* recordWav */
+  JS_ROM_VALUE(1377), /* readUID */
+  JS_ROM_VALUE(1448), /* readdir */
+  JS_ROM_VALUE(1440), /* readln */
+  JS_ROM_VALUE(1743), /* receive */
+  JS_ROM_VALUE(1365), /* recordWav */
   JS_ROM_VALUE(476), /* reduce */
   JS_ROM_VALUE(479), /* reduceRight */
   JS_ROM_VALUE(889), /* release */
   JS_ROM_VALUE(892), /* releaseAll */
-  JS_ROM_VALUE(1718), /* remoteTypes */
-  JS_ROM_VALUE(1449), /* remove */
-  JS_ROM_VALUE(1446), /* rename */
+  JS_ROM_VALUE(1723), /* remoteTypes */
+  JS_ROM_VALUE(1454), /* remove */
+  JS_ROM_VALUE(1451), /* rename */
   JS_ROM_VALUE(402), /* replace */
   JS_ROM_VALUE(405), /* replaceAll */
-  JS_ROM_VALUE(1791), /* replayRaw */
+  JS_ROM_VALUE(1796), /* replayRaw */
   JS_ROM_VALUE(815), /* require */
   JS_ROM_VALUE(1091), /* restoreBrightness */
   JS_ROM_VALUE(14), /* return */
   JS_ROM_VALUE(447), /* reverse */
-  JS_ROM_VALUE(1369), /* rfid */
-  JS_ROM_VALUE(1455), /* rmdir */
+  JS_ROM_VALUE(1374), /* rfid */
+  JS_ROM_VALUE(1460), /* rmdir */
   JS_ROM_VALUE(504), /* round */
-  JS_ROM_VALUE(1932), /* run */
+  JS_ROM_VALUE(1937), /* run */
   JS_ROM_VALUE(900), /* runFile */
-  JS_ROM_VALUE(1411), /* runtime */
-  JS_ROM_VALUE(1375), /* save */
-  JS_ROM_VALUE(1795), /* saveSignal */
+  JS_ROM_VALUE(1416), /* runtime */
+  JS_ROM_VALUE(1380), /* save */
+  JS_ROM_VALUE(1800), /* saveSignal */
   JS_ROM_VALUE(1221), /* scan */
-  JS_ROM_VALUE(1776), /* scanAllChannels */
-  JS_ROM_VALUE(1727), /* scanDetailed */
-  JS_ROM_VALUE(1924), /* scriptFolder */
-  JS_ROM_VALUE(1988), /* scrollDown */
-  JS_ROM_VALUE(1992), /* scrollToLine */
-  JS_ROM_VALUE(1984), /* scrollUp */
+  JS_ROM_VALUE(1781), /* scanAllChannels */
+  JS_ROM_VALUE(1732), /* scanDetailed */
+  JS_ROM_VALUE(1929), /* scriptFolder */
+  JS_ROM_VALUE(1993), /* scrollDown */
+  JS_ROM_VALUE(1997), /* scrollToLine */
+  JS_ROM_VALUE(1989), /* scrollUp */
   JS_ROM_VALUE(409), /* search */
-  JS_ROM_VALUE(1735), /* send */
-  JS_ROM_VALUE(1548), /* sendRaw80211 */
-  JS_ROM_VALUE(1432), /* serial */
-  JS_ROM_VALUE(1605), /* serveFile */
-  JS_ROM_VALUE(1609), /* serveStop */
-  JS_ROM_VALUE(1655), /* services */
+  JS_ROM_VALUE(1740), /* send */
+  JS_ROM_VALUE(1553), /* sendRaw80211 */
+  JS_ROM_VALUE(1437), /* serial */
+  JS_ROM_VALUE(1610), /* serveFile */
+  JS_ROM_VALUE(1614), /* serveStop */
+  JS_ROM_VALUE(1660), /* services */
   JS_ROM_VALUE(177), /* set */
   JS_ROM_VALUE(616), /* set lastIndex */
   JS_ROM_VALUE(364), /* set length */
   JS_ROM_VALUE(268), /* set prototype */
-  JS_ROM_VALUE(1644), /* setAddress */
+  JS_ROM_VALUE(1649), /* setAddress */
   JS_ROM_VALUE(1086), /* setBrightness */
-  JS_ROM_VALUE(1741), /* setChannel */
-  JS_ROM_VALUE(1836), /* setColor */
+  JS_ROM_VALUE(1746), /* setChannel */
+  JS_ROM_VALUE(1841), /* setColor */
   JS_ROM_VALUE(950), /* setCursor */
-  JS_ROM_VALUE(1745), /* setDataRate */
-  JS_ROM_VALUE(1479), /* setFrequency */
-  JS_ROM_VALUE(1770), /* setFrequencyHopMode */
-  JS_ROM_VALUE(1808), /* setFrequencyRange */
+  JS_ROM_VALUE(1750), /* setDataRate */
+  JS_ROM_VALUE(1484), /* setFrequency */
+  JS_ROM_VALUE(1775), /* setFrequencyHopMode */
+  JS_ROM_VALUE(1813), /* setFrequencyRange */
   JS_ROM_VALUE(800), /* setInterval */
-  JS_ROM_VALUE(1345), /* setLongPress */
-  JS_ROM_VALUE(1749), /* setPowerLevel */
-  JS_ROM_VALUE(1826), /* setProfile */
-  JS_ROM_VALUE(1568), /* setPromiscuous */
-  JS_ROM_VALUE(1764), /* setPromiscuousMode */
+  JS_ROM_VALUE(1350), /* setLongPress */
+  JS_ROM_VALUE(1754), /* setPowerLevel */
+  JS_ROM_VALUE(1831), /* setProfile */
+  JS_ROM_VALUE(1573), /* setPromiscuous */
+  JS_ROM_VALUE(1769), /* setPromiscuousMode */
   JS_ROM_VALUE(237), /* setPrototypeOf */
-  JS_ROM_VALUE(1722), /* setRemoteType */
-  JS_ROM_VALUE(1949), /* setShared */
-  JS_ROM_VALUE(2009), /* setText */
+  JS_ROM_VALUE(1727), /* setRemoteType */
+  JS_ROM_VALUE(1954), /* setShared */
+  JS_ROM_VALUE(2014), /* setText */
   JS_ROM_VALUE(963), /* setTextAlign */
   JS_ROM_VALUE(954), /* setTextColor */
   JS_ROM_VALUE(959), /* setTextSize */
   JS_ROM_VALUE(791), /* setTimeout */
   JS_ROM_VALUE(874), /* setup */
   JS_ROM_VALUE(450), /* shift */
-  JS_ROM_VALUE(1845), /* show */
-  JS_ROM_VALUE(1848), /* showMainBorder */
-  JS_ROM_VALUE(1853), /* showMainBorderWithTitle */
+  JS_ROM_VALUE(1850), /* show */
+  JS_ROM_VALUE(1853), /* showMainBorder */
+  JS_ROM_VALUE(1858), /* showMainBorderWithTitle */
   JS_ROM_VALUE(493), /* sign */
   JS_ROM_VALUE(531), /* sin */
-  JS_ROM_VALUE(1461), /* size */
+  JS_ROM_VALUE(1466), /* size */
   JS_ROM_VALUE(379), /* slice */
-  JS_ROM_VALUE(1538), /* sniffHandshake */
+  JS_ROM_VALUE(1543), /* sniffHandshake */
   JS_ROM_VALUE(465), /* some */
   JS_ROM_VALUE(483), /* sort */
   JS_ROM_VALUE(621), /* source */
-  JS_ROM_VALUE(1467), /* spaceLittleFS */
-  JS_ROM_VALUE(1472), /* spaceSDCard */
-  JS_ROM_VALUE(1634), /* spam */
-  JS_ROM_VALUE(1637), /* spamModes */
+  JS_ROM_VALUE(1472), /* spaceLittleFS */
+  JS_ROM_VALUE(1477), /* spaceSDCard */
+  JS_ROM_VALUE(1639), /* spam */
+  JS_ROM_VALUE(1642), /* spamModes */
   JS_ROM_VALUE(1234), /* spi */
   JS_ROM_VALUE(453), /* splice */
   JS_ROM_VALUE(412), /* split */
   JS_ROM_VALUE(507), /* sqrt */
-  JS_ROM_VALUE(1402), /* srixClear */
-  JS_ROM_VALUE(1398), /* srixLoad */
-  JS_ROM_VALUE(1386), /* srixRead */
-  JS_ROM_VALUE(1394), /* srixSave */
-  JS_ROM_VALUE(1390), /* srixWrite */
-  JS_ROM_VALUE(1406), /* srixWriteBlock */
-  JS_ROM_VALUE(1598), /* ssdp */
+  JS_ROM_VALUE(1407), /* srixClear */
+  JS_ROM_VALUE(1403), /* srixLoad */
+  JS_ROM_VALUE(1391), /* srixRead */
+  JS_ROM_VALUE(1399), /* srixSave */
+  JS_ROM_VALUE(1395), /* srixWrite */
+  JS_ROM_VALUE(1411), /* srixWriteBlock */
+  JS_ROM_VALUE(1603), /* ssdp */
   JS_ROM_VALUE(648), /* stack */
-  JS_ROM_VALUE(1878), /* start */
-  JS_ROM_VALUE(1896), /* startAll */
-  JS_ROM_VALUE(1754), /* startListening */
+  JS_ROM_VALUE(1883), /* start */
+  JS_ROM_VALUE(1901), /* startAll */
+  JS_ROM_VALUE(1759), /* startListening */
   JS_ROM_VALUE(128), /* static */
-  JS_ROM_VALUE(1881), /* stop */
-  JS_ROM_VALUE(1629), /* stopAdvertise */
-  JS_ROM_VALUE(1759), /* stopListening */
-  JS_ROM_VALUE(1440), /* storage */
+  JS_ROM_VALUE(1886), /* stop */
+  JS_ROM_VALUE(1634), /* stopAdvertise */
+  JS_ROM_VALUE(1764), /* stopListening */
+  JS_ROM_VALUE(1445), /* storage */
   JS_ROM_VALUE(153), /* string */
   JS_ROM_VALUE(600), /* stringify */
   JS_ROM_VALUE(724), /* subarray */
-  JS_ROM_VALUE(1476), /* subghz */
+  JS_ROM_VALUE(1481), /* subghz */
   JS_ROM_VALUE(382), /* substr */
   JS_ROM_VALUE(385), /* substring */
   JS_ROM_VALUE(1103), /* success */
@@ -2577,10 +2583,10 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(638), /* test */
   JS_ROM_VALUE(19), /* this */
   JS_ROM_VALUE(62), /* throw */
-  JS_ROM_VALUE(1414), /* toBackground */
+  JS_ROM_VALUE(1419), /* toBackground */
   JS_ROM_VALUE(336), /* toExponential */
   JS_ROM_VALUE(341), /* toFixed */
-  JS_ROM_VALUE(1419), /* toForeground */
+  JS_ROM_VALUE(1424), /* toForeground */
   JS_ROM_VALUE(415), /* toLowerCase */
   JS_ROM_VALUE(344), /* toPrecision */
   JS_ROM_VALUE(136), /* toString */
@@ -2602,9 +2608,9 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(6), /* true */
   JS_ROM_VALUE(567), /* trunc */
   JS_ROM_VALUE(65), /* try */
-  JS_ROM_VALUE(1491), /* txEnd */
-  JS_ROM_VALUE(1487), /* txPulses */
-  JS_ROM_VALUE(1484), /* txSetup */
+  JS_ROM_VALUE(1496), /* txEnd */
+  JS_ROM_VALUE(1492), /* txPulses */
+  JS_ROM_VALUE(1489), /* txSetup */
   JS_ROM_VALUE(28), /* typeof */
   JS_ROM_VALUE(1242), /* uart */
   JS_ROM_VALUE(149), /* undefined */
@@ -2623,13 +2629,13 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1106), /* warning */
   JS_ROM_VALUE(41), /* while */
   JS_ROM_VALUE(1066), /* width */
-  JS_ROM_VALUE(1494), /* wifi */
+  JS_ROM_VALUE(1499), /* wifi */
   JS_ROM_VALUE(81), /* with */
   JS_ROM_VALUE(1224), /* write */
   JS_ROM_VALUE(1230), /* writeRead */
   JS_ROM_VALUE(131), /* yield */
 
-  /* properties (offset=2591) */
+  /* properties (offset=2597) */
   JS_VALUE_ARRAY_HEADER(27),
   7 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -2658,7 +2664,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_OBJECT << 1,
   (6 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=2619) */
+  /* properties (offset=2625) */
   JS_VALUE_ARRAY_HEADER(13),
   3 << 1, /* n_props */
   1 << 1, /* hash_mask */
@@ -2673,14 +2679,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_OBJECT - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=2633) */
+  /* class (offset=2639) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(2591),
+  JS_ROM_VALUE(2597),
   1,
-  JS_ROM_VALUE(2619),
+  JS_ROM_VALUE(2625),
   JS_NULL,
 
-  /* properties (offset=2638) */
+  /* properties (offset=2644) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -2688,22 +2694,22 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_CLOSURE << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=2645) */
+  /* getset (offset=2651) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 11),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 12),
 
-  /* getset (offset=2648) */
+  /* getset (offset=2654) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 13),
   JS_UNDEFINED,
 
-  /* getset (offset=2651) */
+  /* getset (offset=2657) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 14),
   JS_UNDEFINED,
 
-  /* properties (offset=2654) */
+  /* properties (offset=2660) */
   JS_VALUE_ARRAY_HEADER(30),
   8 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -2712,7 +2718,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   27 << 1,
   0 << 1,
   JS_ROM_VALUE(179) /* prototype */,
-  JS_ROM_VALUE(2645),
+  JS_ROM_VALUE(2651),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(273) /* call */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 15),
@@ -2727,62 +2733,62 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 18),
   (12 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(187) /* length */,
-  JS_ROM_VALUE(2648),
+  JS_ROM_VALUE(2654),
   (15 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(205) /* name */,
-  JS_ROM_VALUE(2651),
+  JS_ROM_VALUE(2657),
   (9 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_CLOSURE - 1) << 1,
   (21 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=2685) */
+  /* class (offset=2691) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(2638),
+  JS_ROM_VALUE(2644),
   10,
-  JS_ROM_VALUE(2654),
+  JS_ROM_VALUE(2660),
   JS_NULL,
 
-  /* float64 (offset=2690) */
+  /* float64 (offset=2696) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0xffffffff,
   0x7fefffff,
 
-  /* float64 (offset=2693) */
+  /* float64 (offset=2699) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000001,
   0x00000000,
 
-  /* float64 (offset=2696) */
+  /* float64 (offset=2702) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000000,
   0x7ff80000,
 
-  /* float64 (offset=2699) */
+  /* float64 (offset=2705) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000000,
   0xfff00000,
 
-  /* float64 (offset=2702) */
+  /* float64 (offset=2708) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000000,
   0x7ff00000,
 
-  /* float64 (offset=2705) */
+  /* float64 (offset=2711) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000000,
   0x3cb00000,
 
-  /* float64 (offset=2708) */
+  /* float64 (offset=2714) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0xffffffff,
   0x433fffff,
 
-  /* float64 (offset=2711) */
+  /* float64 (offset=2717) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0xffffffff,
   0xc33fffff,
 
-  /* properties (offset=2714) */
+  /* properties (offset=2720) */
   JS_VALUE_ARRAY_HEADER(43),
   11 << 1, /* n_props */
   7 << 1, /* hash_mask */
@@ -2801,33 +2807,33 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 21),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(301) /* MAX_VALUE */,
-  JS_ROM_VALUE(2690),
+  JS_ROM_VALUE(2696),
   (10 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(305) /* MIN_VALUE */,
-  JS_ROM_VALUE(2693),
+  JS_ROM_VALUE(2699),
   (13 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(195) /* NaN */,
-  JS_ROM_VALUE(2696),
+  JS_ROM_VALUE(2702),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(309) /* NEGATIVE_INFINITY */,
-  JS_ROM_VALUE(2699),
+  JS_ROM_VALUE(2705),
   (16 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(315) /* POSITIVE_INFINITY */,
-  JS_ROM_VALUE(2702),
+  JS_ROM_VALUE(2708),
   (22 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(321) /* EPSILON */,
-  JS_ROM_VALUE(2705),
+  JS_ROM_VALUE(2711),
   (19 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(324) /* MAX_SAFE_INTEGER */,
-  JS_ROM_VALUE(2708),
+  JS_ROM_VALUE(2714),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(330) /* MIN_SAFE_INTEGER */,
-  JS_ROM_VALUE(2711),
+  JS_ROM_VALUE(2717),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_NUMBER << 1,
   (28 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=2758) */
+  /* properties (offset=2764) */
   JS_VALUE_ARRAY_HEADER(21),
   5 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -2850,14 +2856,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_NUMBER - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=2780) */
+  /* class (offset=2786) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(2714),
+  JS_ROM_VALUE(2720),
   19,
-  JS_ROM_VALUE(2758),
+  JS_ROM_VALUE(2764),
   JS_NULL,
 
-  /* properties (offset=2785) */
+  /* properties (offset=2791) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -2865,7 +2871,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_BOOLEAN << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=2792) */
+  /* properties (offset=2798) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -2873,14 +2879,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_BOOLEAN - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=2799) */
+  /* class (offset=2805) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(2785),
+  JS_ROM_VALUE(2791),
   26,
-  JS_ROM_VALUE(2792),
+  JS_ROM_VALUE(2798),
   JS_NULL,
 
-  /* properties (offset=2804) */
+  /* properties (offset=2810) */
   JS_VALUE_ARRAY_HEADER(13),
   3 << 1, /* n_props */
   1 << 1, /* hash_mask */
@@ -2895,12 +2901,12 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_STRING << 1,
   (7 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=2818) */
+  /* getset (offset=2824) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 30),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 31),
 
-  /* properties (offset=2821) */
+  /* properties (offset=2827) */
   JS_VALUE_ARRAY_HEADER(84),
   22 << 1, /* n_props */
   15 << 1, /* hash_mask */
@@ -2921,7 +2927,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   63 << 1,
   33 << 1,
   JS_ROM_VALUE(187) /* length */,
-  JS_ROM_VALUE(2818),
+  JS_ROM_VALUE(2824),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(368) /* charAt */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 32),
@@ -2986,14 +2992,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_STRING - 1) << 1,
   (69 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=2906) */
+  /* class (offset=2912) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(2804),
+  JS_ROM_VALUE(2810),
   27,
-  JS_ROM_VALUE(2821),
+  JS_ROM_VALUE(2827),
   JS_NULL,
 
-  /* properties (offset=2911) */
+  /* properties (offset=2917) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3004,12 +3010,12 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=2921) */
+  /* getset (offset=2927) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 54),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 55),
 
-  /* properties (offset=2924) */
+  /* properties (offset=2930) */
   JS_VALUE_ARRAY_HEADER(90),
   24 << 1, /* n_props */
   15 << 1, /* hash_mask */
@@ -3033,7 +3039,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 56),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(187) /* length */,
-  JS_ROM_VALUE(2921),
+  JS_ROM_VALUE(2927),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(439) /* push */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 57),
@@ -3101,54 +3107,54 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_ARRAY - 1) << 1,
   (69 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3015) */
+  /* class (offset=3021) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(2911),
+  JS_ROM_VALUE(2917),
   52,
-  JS_ROM_VALUE(2924),
+  JS_ROM_VALUE(2930),
   JS_NULL,
 
-  /* float64 (offset=3020) */
+  /* float64 (offset=3026) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x8b145769,
   0x4005bf0a,
 
-  /* float64 (offset=3023) */
+  /* float64 (offset=3029) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0xbbb55516,
   0x40026bb1,
 
-  /* float64 (offset=3026) */
+  /* float64 (offset=3032) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0xfefa39ef,
   0x3fe62e42,
 
-  /* float64 (offset=3029) */
+  /* float64 (offset=3035) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x652b82fe,
   0x3ff71547,
 
-  /* float64 (offset=3032) */
+  /* float64 (offset=3038) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x1526e50e,
   0x3fdbcb7b,
 
-  /* float64 (offset=3035) */
+  /* float64 (offset=3041) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x54442d18,
   0x400921fb,
 
-  /* float64 (offset=3038) */
+  /* float64 (offset=3044) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x667f3bcd,
   0x3fe6a09e,
 
-  /* float64 (offset=3041) */
+  /* float64 (offset=3047) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x667f3bcd,
   0x3ff6a09e,
 
-  /* properties (offset=3044) */
+  /* properties (offset=3050) */
   JS_VALUE_ARRAY_HEADER(129),
   37 << 1, /* n_props */
   15 << 1, /* hash_mask */
@@ -3193,28 +3199,28 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 84),
   (21 << 1) | (JS_PROP_NORMAL << 30),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_STRING_CHAR, 69) /* E */,
-  JS_ROM_VALUE(3020),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(512) /* LN10 */,
-  JS_ROM_VALUE(3023),
-  (27 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(515) /* LN2 */,
   JS_ROM_VALUE(3026),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(517) /* LOG2E */,
+  JS_ROM_VALUE(512) /* LN10 */,
   JS_ROM_VALUE(3029),
+  (27 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(515) /* LN2 */,
+  JS_ROM_VALUE(3032),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(517) /* LOG2E */,
+  JS_ROM_VALUE(3035),
   (33 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(520) /* LOG10E */,
-  JS_ROM_VALUE(3032),
+  JS_ROM_VALUE(3038),
   (36 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(523) /* PI */,
-  JS_ROM_VALUE(3035),
+  JS_ROM_VALUE(3041),
   (39 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(525) /* SQRT1_2 */,
-  JS_ROM_VALUE(3038),
+  JS_ROM_VALUE(3044),
   (24 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(528) /* SQRT2 */,
-  JS_ROM_VALUE(3041),
+  JS_ROM_VALUE(3047),
   (45 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(531) /* sin */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 85),
@@ -3279,14 +3285,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(585) /* is_equal */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 105),
   (93 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3174) */
+  /* class (offset=3180) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3044),
+  JS_ROM_VALUE(3050),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3179) */
+  /* properties (offset=3185) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3297,7 +3303,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_DATE << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3189) */
+  /* properties (offset=3195) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3305,14 +3311,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_DATE - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3196) */
+  /* class (offset=3202) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3179),
+  JS_ROM_VALUE(3185),
   106,
-  JS_ROM_VALUE(3189),
+  JS_ROM_VALUE(3195),
   JS_NULL,
 
-  /* properties (offset=3201) */
+  /* properties (offset=3207) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3323,14 +3329,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(600) /* stringify */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 109),
   (3 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3211) */
+  /* class (offset=3217) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3201),
+  JS_ROM_VALUE(3207),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3216) */
+  /* properties (offset=3222) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3338,22 +3344,22 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_REGEXP << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=3223) */
+  /* getset (offset=3229) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 111),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 112),
 
-  /* getset (offset=3226) */
+  /* getset (offset=3232) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 113),
   JS_UNDEFINED,
 
-  /* getset (offset=3229) */
+  /* getset (offset=3235) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 114),
   JS_UNDEFINED,
 
-  /* properties (offset=3232) */
+  /* properties (offset=3238) */
   JS_VALUE_ARRAY_HEADER(24),
   6 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -3362,13 +3368,13 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   21 << 1,
   18 << 1,
   JS_ROM_VALUE(607) /* lastIndex */,
-  JS_ROM_VALUE(3223),
+  JS_ROM_VALUE(3229),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(621) /* source */,
-  JS_ROM_VALUE(3226),
+  JS_ROM_VALUE(3232),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(628) /* flags */,
-  JS_ROM_VALUE(3229),
+  JS_ROM_VALUE(3235),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(635) /* exec */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 115),
@@ -3379,14 +3385,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_REGEXP - 1) << 1,
   (15 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3257) */
+  /* class (offset=3263) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3216),
+  JS_ROM_VALUE(3222),
   110,
-  JS_ROM_VALUE(3232),
+  JS_ROM_VALUE(3238),
   JS_NULL,
 
-  /* properties (offset=3262) */
+  /* properties (offset=3268) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3394,17 +3400,17 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=3269) */
+  /* getset (offset=3275) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 118),
   JS_UNDEFINED,
 
-  /* getset (offset=3272) */
+  /* getset (offset=3278) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 119),
   JS_UNDEFINED,
 
-  /* properties (offset=3275) */
+  /* properties (offset=3281) */
   JS_VALUE_ARRAY_HEADER(21),
   5 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -3419,22 +3425,22 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(208) /* Error */,
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(641) /* message */,
-  JS_ROM_VALUE(3269),
+  JS_ROM_VALUE(3275),
   (9 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(648) /* stack */,
-  JS_ROM_VALUE(3272),
+  JS_ROM_VALUE(3278),
   (6 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_ERROR - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3297) */
+  /* class (offset=3303) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3262),
+  JS_ROM_VALUE(3268),
   117,
-  JS_ROM_VALUE(3275),
+  JS_ROM_VALUE(3281),
   JS_NULL,
 
-  /* properties (offset=3302) */
+  /* properties (offset=3308) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3442,7 +3448,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_EVAL_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3309) */
+  /* properties (offset=3315) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3453,14 +3459,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_EVAL_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3319) */
+  /* class (offset=3325) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3302),
+  JS_ROM_VALUE(3308),
   121,
-  JS_ROM_VALUE(3309),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3315),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3324) */
+  /* properties (offset=3330) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3468,7 +3474,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_RANGE_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3331) */
+  /* properties (offset=3337) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3479,14 +3485,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_RANGE_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3341) */
+  /* class (offset=3347) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3324),
+  JS_ROM_VALUE(3330),
   122,
-  JS_ROM_VALUE(3331),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3337),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3346) */
+  /* properties (offset=3352) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3494,7 +3500,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_REFERENCE_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3353) */
+  /* properties (offset=3359) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3505,14 +3511,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_REFERENCE_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3363) */
+  /* class (offset=3369) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3346),
+  JS_ROM_VALUE(3352),
   123,
-  JS_ROM_VALUE(3353),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3359),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3368) */
+  /* properties (offset=3374) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3520,7 +3526,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_SYNTAX_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3375) */
+  /* properties (offset=3381) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3531,14 +3537,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_SYNTAX_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3385) */
+  /* class (offset=3391) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3368),
+  JS_ROM_VALUE(3374),
   124,
-  JS_ROM_VALUE(3375),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3381),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3390) */
+  /* properties (offset=3396) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3546,7 +3552,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_TYPE_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3397) */
+  /* properties (offset=3403) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3557,14 +3563,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_TYPE_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3407) */
+  /* class (offset=3413) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3390),
+  JS_ROM_VALUE(3396),
   125,
-  JS_ROM_VALUE(3397),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3403),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3412) */
+  /* properties (offset=3418) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3572,7 +3578,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_URI_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3419) */
+  /* properties (offset=3425) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3583,14 +3589,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_URI_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3429) */
+  /* class (offset=3435) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3412),
+  JS_ROM_VALUE(3418),
   126,
-  JS_ROM_VALUE(3419),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3425),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3434) */
+  /* properties (offset=3440) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3598,7 +3604,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_INTERNAL_ERROR << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3441) */
+  /* properties (offset=3447) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3609,14 +3615,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_INTERNAL_ERROR - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3451) */
+  /* class (offset=3457) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3434),
+  JS_ROM_VALUE(3440),
   127,
-  JS_ROM_VALUE(3441),
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3447),
+  JS_ROM_VALUE(3303),
 
-  /* properties (offset=3456) */
+  /* properties (offset=3462) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3624,30 +3630,30 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_ARRAY_BUFFER << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=3463) */
+  /* getset (offset=3469) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 129),
   JS_UNDEFINED,
 
-  /* properties (offset=3466) */
+  /* properties (offset=3472) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
   6 << 1,
   JS_ROM_VALUE(689) /* byteLength */,
-  JS_ROM_VALUE(3463),
+  JS_ROM_VALUE(3469),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_ARRAY_BUFFER - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3476) */
+  /* class (offset=3482) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3456),
+  JS_ROM_VALUE(3462),
   128,
-  JS_ROM_VALUE(3466),
+  JS_ROM_VALUE(3472),
   JS_NULL,
 
-  /* properties (offset=3481) */
+  /* properties (offset=3487) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3655,27 +3661,27 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_TYPED_ARRAY << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* getset (offset=3488) */
+  /* getset (offset=3494) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 131),
   JS_UNDEFINED,
 
-  /* getset (offset=3491) */
+  /* getset (offset=3497) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 132),
   JS_UNDEFINED,
 
-  /* getset (offset=3494) */
+  /* getset (offset=3500) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 133),
   JS_UNDEFINED,
 
-  /* getset (offset=3497) */
+  /* getset (offset=3503) */
   JS_VALUE_ARRAY_HEADER(2),
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 134),
   JS_UNDEFINED,
 
-  /* properties (offset=3500) */
+  /* properties (offset=3506) */
   JS_VALUE_ARRAY_HEADER(40),
   10 << 1, /* n_props */
   7 << 1, /* hash_mask */
@@ -3688,16 +3694,16 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   37 << 1,
   0 << 1,
   JS_ROM_VALUE(187) /* length */,
-  JS_ROM_VALUE(3488),
-  (0 << 1) | (JS_PROP_GETSET << 30),
-  JS_ROM_VALUE(689) /* byteLength */,
-  JS_ROM_VALUE(3491),
-  (0 << 1) | (JS_PROP_GETSET << 30),
-  JS_ROM_VALUE(708) /* byteOffset */,
   JS_ROM_VALUE(3494),
   (0 << 1) | (JS_PROP_GETSET << 30),
-  JS_ROM_VALUE(717) /* buffer */,
+  JS_ROM_VALUE(689) /* byteLength */,
   JS_ROM_VALUE(3497),
+  (0 << 1) | (JS_PROP_GETSET << 30),
+  JS_ROM_VALUE(708) /* byteOffset */,
+  JS_ROM_VALUE(3500),
+  (0 << 1) | (JS_PROP_GETSET << 30),
+  JS_ROM_VALUE(717) /* buffer */,
+  JS_ROM_VALUE(3503),
   (0 << 1) | (JS_PROP_GETSET << 30),
   JS_ROM_VALUE(444) /* join */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 59),
@@ -3717,14 +3723,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_TYPED_ARRAY - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3541) */
+  /* class (offset=3547) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3481),
+  JS_ROM_VALUE(3487),
   130,
-  JS_ROM_VALUE(3500),
+  JS_ROM_VALUE(3506),
   JS_NULL,
 
-  /* properties (offset=3546) */
+  /* properties (offset=3552) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3735,7 +3741,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_UINT8C_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3556) */
+  /* properties (offset=3562) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3746,14 +3752,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_UINT8C_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3566) */
+  /* class (offset=3572) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3546),
+  JS_ROM_VALUE(3552),
   137,
-  JS_ROM_VALUE(3556),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3562),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3571) */
+  /* properties (offset=3577) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3764,7 +3770,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_INT8_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3581) */
+  /* properties (offset=3587) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3775,14 +3781,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_INT8_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3591) */
+  /* class (offset=3597) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3571),
+  JS_ROM_VALUE(3577),
   138,
-  JS_ROM_VALUE(3581),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3587),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3596) */
+  /* properties (offset=3602) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3793,7 +3799,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_UINT8_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3606) */
+  /* properties (offset=3612) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3804,14 +3810,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_UINT8_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3616) */
+  /* class (offset=3622) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3596),
+  JS_ROM_VALUE(3602),
   139,
-  JS_ROM_VALUE(3606),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3612),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3621) */
+  /* properties (offset=3627) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3822,7 +3828,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_INT16_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3631) */
+  /* properties (offset=3637) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3833,14 +3839,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_INT16_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3641) */
+  /* class (offset=3647) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3621),
+  JS_ROM_VALUE(3627),
   140,
-  JS_ROM_VALUE(3631),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3637),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3646) */
+  /* properties (offset=3652) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3851,7 +3857,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_UINT16_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3656) */
+  /* properties (offset=3662) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3862,14 +3868,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_UINT16_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3666) */
+  /* class (offset=3672) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3646),
+  JS_ROM_VALUE(3652),
   141,
-  JS_ROM_VALUE(3656),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3662),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3671) */
+  /* properties (offset=3677) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3880,7 +3886,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_INT32_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3681) */
+  /* properties (offset=3687) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3891,14 +3897,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_INT32_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3691) */
+  /* class (offset=3697) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3671),
+  JS_ROM_VALUE(3677),
   142,
-  JS_ROM_VALUE(3681),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3687),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3696) */
+  /* properties (offset=3702) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3909,7 +3915,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_UINT32_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3706) */
+  /* properties (offset=3712) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3920,14 +3926,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_UINT32_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3716) */
+  /* class (offset=3722) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3696),
+  JS_ROM_VALUE(3702),
   143,
-  JS_ROM_VALUE(3706),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3712),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3721) */
+  /* properties (offset=3727) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3938,7 +3944,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_FLOAT32_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3731) */
+  /* properties (offset=3737) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3949,14 +3955,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_FLOAT32_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3741) */
+  /* class (offset=3747) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3721),
+  JS_ROM_VALUE(3727),
   144,
-  JS_ROM_VALUE(3731),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3737),
+  JS_ROM_VALUE(3547),
 
-  /* properties (offset=3746) */
+  /* properties (offset=3752) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3967,7 +3973,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_FLOAT64_ARRAY << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=3756) */
+  /* properties (offset=3762) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -3978,24 +3984,24 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_FLOAT64_ARRAY - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=3766) */
+  /* class (offset=3772) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3746),
+  JS_ROM_VALUE(3752),
   145,
-  JS_ROM_VALUE(3756),
-  JS_ROM_VALUE(3541),
+  JS_ROM_VALUE(3762),
+  JS_ROM_VALUE(3547),
 
-  /* float64 (offset=3771) */
+  /* float64 (offset=3777) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000000,
   0x7ff00000,
 
-  /* float64 (offset=3774) */
+  /* float64 (offset=3780) */
   JS_MB_HEADER_DEF(JS_MTAG_FLOAT64),
   0x00000000,
   0x7ff80000,
 
-  /* properties (offset=3777) */
+  /* properties (offset=3783) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -4003,14 +4009,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(551) /* log */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 146),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3784) */
+  /* class (offset=3790) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3777),
+  JS_ROM_VALUE(3783),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3789) */
+  /* properties (offset=3795) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -4018,26 +4024,26 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(592) /* now */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 147),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3796) */
+  /* class (offset=3802) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3789),
+  JS_ROM_VALUE(3795),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3801) */
+  /* properties (offset=3807) */
   JS_VALUE_ARRAY_HEADER(3),
   0 << 1, /* n_props */
   0 << 1, /* hash_mask */
   0 << 1,
-  /* class (offset=3805) */
+  /* class (offset=3811) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3801),
+  JS_ROM_VALUE(3807),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3810) */
+  /* properties (offset=3816) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -4048,14 +4054,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(868) /* tone */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 149),
   (3 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3820) */
+  /* class (offset=3826) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3810),
+  JS_ROM_VALUE(3816),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3825) */
+  /* properties (offset=3831) */
   JS_VALUE_ARRAY_HEADER(37),
   9 << 1, /* n_props */
   7 << 1, /* hash_mask */
@@ -4094,14 +4100,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(900) /* runFile */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 158),
   (28 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3863) */
+  /* class (offset=3869) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3825),
+  JS_ROM_VALUE(3831),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3868) */
+  /* properties (offset=3874) */
   JS_VALUE_ARRAY_HEADER(30),
   8 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -4133,14 +4139,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(939) /* getEEPROMSize */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 166),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=3899) */
+  /* class (offset=3905) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3868),
+  JS_ROM_VALUE(3874),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=3904) */
+  /* properties (offset=3910) */
   JS_VALUE_ARRAY_HEADER(129),
   37 << 1, /* n_props */
   15 << 1, /* hash_mask */
@@ -4271,14 +4277,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1091) /* restoreBrightness */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 203),
   (39 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4034) */
+  /* class (offset=4040) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(3904),
+  JS_ROM_VALUE(3910),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4039) */
+  /* properties (offset=4045) */
   JS_VALUE_ARRAY_HEADER(46),
   12 << 1, /* n_props */
   7 << 1, /* hash_mask */
@@ -4326,14 +4332,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1136) /* drawStatusBar */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 215),
   (25 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4086) */
+  /* class (offset=4092) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4039),
+  JS_ROM_VALUE(4045),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4091) */
+  /* properties (offset=4097) */
   JS_VALUE_ARRAY_HEADER(58),
   16 << 1, /* n_props */
   7 << 1, /* hash_mask */
@@ -4393,14 +4399,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1213) /* pins */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 231),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4150) */
+  /* class (offset=4156) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4091),
+  JS_ROM_VALUE(4097),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4155) */
+  /* properties (offset=4161) */
   JS_VALUE_ARRAY_HEADER(21),
   5 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -4423,14 +4429,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1230) /* writeRead */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 236),
   (6 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4177) */
+  /* class (offset=4183) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4155),
+  JS_ROM_VALUE(4161),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4182) */
+  /* properties (offset=4188) */
   JS_VALUE_ARRAY_HEADER(16),
   4 << 1, /* n_props */
   1 << 1, /* hash_mask */
@@ -4448,14 +4454,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1240) /* end */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 240),
   (10 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4199) */
+  /* class (offset=4205) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4182),
+  JS_ROM_VALUE(4188),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4204) */
+  /* properties (offset=4210) */
   JS_VALUE_ARRAY_HEADER(24),
   6 << 1, /* n_props */
   3 << 1, /* hash_mask */
@@ -4481,22 +4487,22 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1240) /* end */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 246),
   (9 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4229) */
+  /* class (offset=4235) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4204),
+  JS_ROM_VALUE(4210),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4234) */
-  JS_VALUE_ARRAY_HEADER(43),
-  11 << 1, /* n_props */
+  /* properties (offset=4240) */
+  JS_VALUE_ARRAY_HEADER(46),
+  12 << 1, /* n_props */
   7 << 1, /* hash_mask */
   16 << 1,
   40 << 1,
   37 << 1,
   22 << 1,
-  0 << 1,
+  43 << 1,
   0 << 1,
   0 << 1,
   34 << 1,
@@ -4533,871 +4539,874 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1296) /* universalFamily */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 257),
   (31 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4278) */
+  JS_ROM_VALUE(1301) /* normalizeMenu */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 258),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  /* class (offset=4287) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4234),
+  JS_ROM_VALUE(4240),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4283) */
+  /* properties (offset=4292) */
   JS_VALUE_ARRAY_HEADER(43),
   11 << 1, /* n_props */
   7 << 1, /* hash_mask */
-  40 << 1,
-  34 << 1,
+  0 << 1,
   31 << 1,
-  0 << 1,
-  37 << 1,
-  0 << 1,
-  28 << 1,
   22 << 1,
-  JS_ROM_VALUE(1301) /* keyboard */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 258),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1305) /* numKeyboard */,
+  37 << 1,
+  34 << 1,
+  28 << 1,
+  0 << 1,
+  40 << 1,
+  JS_ROM_VALUE(1306) /* keyboard */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 259),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1309) /* hexKeyboard */,
+  JS_ROM_VALUE(1310) /* numKeyboard */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 260),
-  (10 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1313) /* getKeysPressed */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 261),
-  (13 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1318) /* getPrevPress */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 262),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1323) /* getSelPress */,
+  JS_ROM_VALUE(1314) /* hexKeyboard */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 261),
+  (10 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1318) /* getKeysPressed */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 262),
+  (13 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1323) /* getPrevPress */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 263),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1327) /* getEscPress */,
+  JS_ROM_VALUE(1328) /* getSelPress */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 264),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1331) /* getNextPress */,
+  JS_ROM_VALUE(1332) /* getEscPress */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 265),
-  (25 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1336) /* getRotarySteps */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 266),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1341) /* getAnyPress */,
+  JS_ROM_VALUE(1336) /* getNextPress */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 266),
+  (25 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1341) /* getRotarySteps */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 267),
-  (16 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1345) /* setLongPress */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1346) /* getAnyPress */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 268),
+  (16 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1350) /* setLongPress */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 269),
   (19 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4327) */
+  /* class (offset=4336) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4283),
+  JS_ROM_VALUE(4292),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4332) */
+  /* properties (offset=4341) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
   3 << 1,
-  JS_ROM_VALUE(1355) /* blink */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 269),
+  JS_ROM_VALUE(1360) /* blink */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 270),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4339) */
+  /* class (offset=4348) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4332),
+  JS_ROM_VALUE(4341),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4344) */
+  /* properties (offset=4353) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
   6 << 1,
-  JS_ROM_VALUE(1360) /* recordWav */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 270),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1364) /* captureSamples */,
+  JS_ROM_VALUE(1365) /* recordWav */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 271),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1369) /* captureSamples */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 272),
   (3 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4354) */
+  /* class (offset=4363) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4344),
+  JS_ROM_VALUE(4353),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4359) */
+  /* properties (offset=4368) */
   JS_VALUE_ARRAY_HEADER(49),
   13 << 1, /* n_props */
   7 << 1, /* hash_mask */
-  0 << 1,
+  13 << 1,
   16 << 1,
-  10 << 1,
-  43 << 1,
-  28 << 1,
-  22 << 1,
-  19 << 1,
   46 << 1,
+  28 << 1,
+  0 << 1,
+  22 << 1,
+  43 << 1,
+  0 << 1,
   JS_ROM_VALUE(1227) /* read */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 272),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1372) /* readUID */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 273),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1224) /* write */,
+  JS_ROM_VALUE(1377) /* readUID */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 274),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1375) /* save */,
+  JS_ROM_VALUE(1224) /* write */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 275),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(788) /* load */,
+  JS_ROM_VALUE(1380) /* save */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 276),
-  (13 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1378) /* clear */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 277),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1381) /* addMifareKey */,
+  JS_ROM_VALUE(788) /* load */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 277),
+  (19 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1383) /* clear */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 278),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1386) /* srixRead */,
+  JS_ROM_VALUE(1386) /* addMifareKey */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 279),
-  (25 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1390) /* srixWrite */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 280),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1394) /* srixSave */,
+  JS_ROM_VALUE(1391) /* srixRead */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 280),
+  (25 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1395) /* srixWrite */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 281),
-  (31 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1398) /* srixLoad */,
+  (10 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1399) /* srixSave */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 282),
-  (34 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1402) /* srixClear */,
+  (31 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1403) /* srixLoad */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 283),
-  (37 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1406) /* srixWriteBlock */,
+  (34 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1407) /* srixClear */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 284),
+  (37 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1411) /* srixWriteBlock */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 285),
   (40 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4409) */
+  /* class (offset=4418) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4359),
+  JS_ROM_VALUE(4368),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4414) */
+  /* properties (offset=4423) */
   JS_VALUE_ARRAY_HEADER(16),
   4 << 1, /* n_props */
   1 << 1, /* hash_mask */
-  13 << 1,
   10 << 1,
-  JS_ROM_VALUE(1414) /* toBackground */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 285),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1419) /* toForeground */,
+  13 << 1,
+  JS_ROM_VALUE(1419) /* toBackground */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 286),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1424) /* isForeground */,
+  JS_ROM_VALUE(1424) /* toForeground */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 287),
-  (4 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1429) /* main */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1429) /* isForeground */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 288),
+  (4 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1434) /* main */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 289),
   (7 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4431) */
+  /* class (offset=4440) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4414),
+  JS_ROM_VALUE(4423),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4436) */
+  /* properties (offset=4445) */
   JS_VALUE_ARRAY_HEADER(27),
   7 << 1, /* n_props */
   3 << 1, /* hash_mask */
   21 << 1,
   18 << 1,
   24 << 1,
-  15 << 1,
+  0 << 1,
   JS_ROM_VALUE(877) /* print */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 289),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(880) /* println */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 290),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1435) /* readln */,
+  JS_ROM_VALUE(880) /* println */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 291),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1438) /* cmd */,
+  JS_ROM_VALUE(1440) /* readln */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 292),
+  (9 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1443) /* cmd */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 293),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1224) /* write */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 293),
-  (9 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1245) /* available */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 294),
+  (12 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1245) /* available */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 295),
   (6 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1227) /* read */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 295),
-  (12 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4464) */
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 296),
+  (15 << 1) | (JS_PROP_NORMAL << 30),
+  /* class (offset=4473) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4436),
+  JS_ROM_VALUE(4445),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4469) */
+  /* properties (offset=4478) */
   JS_VALUE_ARRAY_HEADER(46),
   12 << 1, /* n_props */
   7 << 1, /* hash_mask */
-  22 << 1,
-  43 << 1,
-  40 << 1,
-  31 << 1,
-  34 << 1,
   25 << 1,
-  28 << 1,
+  40 << 1,
   19 << 1,
-  JS_ROM_VALUE(1443) /* readdir */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 296),
+  34 << 1,
+  43 << 1,
+  28 << 1,
+  31 << 1,
+  22 << 1,
+  JS_ROM_VALUE(1448) /* readdir */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 297),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1227) /* read */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 297),
-  (10 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1224) /* write */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 298),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1446) /* rename */,
+  JS_ROM_VALUE(1224) /* write */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 299),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1449) /* remove */,
+  (10 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1451) /* rename */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 300),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1452) /* mkdir */,
+  (13 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1454) /* remove */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 301),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1455) /* rmdir */,
+  JS_ROM_VALUE(1457) /* mkdir */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 302),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1458) /* exists */,
+  JS_ROM_VALUE(1460) /* rmdir */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 303),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1461) /* size */,
+  JS_ROM_VALUE(1463) /* exists */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 304),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1464) /* copy */,
+  JS_ROM_VALUE(1466) /* size */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 305),
-  (16 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1467) /* spaceLittleFS */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1469) /* copy */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 306),
-  (13 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1472) /* spaceSDCard */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1472) /* spaceLittleFS */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 307),
+  (16 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1477) /* spaceSDCard */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 308),
   (37 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4516) */
+  /* class (offset=4525) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4469),
+  JS_ROM_VALUE(4478),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4521) */
+  /* properties (offset=4530) */
   JS_VALUE_ARRAY_HEADER(37),
   9 << 1, /* n_props */
   7 << 1, /* hash_mask */
-  10 << 1,
-  0 << 1,
+  28 << 1,
   34 << 1,
+  16 << 1,
   0 << 1,
   22 << 1,
-  28 << 1,
   31 << 1,
+  0 << 1,
   19 << 1,
   JS_ROM_VALUE(1257) /* transmitFile */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 308),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1262) /* transmit */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 309),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1227) /* read */,
+  JS_ROM_VALUE(1262) /* transmit */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 310),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1254) /* readRaw */,
+  JS_ROM_VALUE(1227) /* read */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 311),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1254) /* readRaw */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 312),
   (13 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1221) /* scan */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 312),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1479) /* setFrequency */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 313),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1484) /* txSetup */,
+  JS_ROM_VALUE(1484) /* setFrequency */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 314),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1487) /* txPulses */,
+  JS_ROM_VALUE(1489) /* txSetup */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 315),
-  (25 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1491) /* txEnd */,
+  (10 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1492) /* txPulses */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 316),
-  (16 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4559) */
+  (25 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1496) /* txEnd */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 317),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  /* class (offset=4568) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4521),
+  JS_ROM_VALUE(4530),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4564) */
+  /* properties (offset=4573) */
   JS_VALUE_ARRAY_HEADER(111),
   31 << 1, /* n_props */
   15 << 1, /* hash_mask */
-  93 << 1,
-  105 << 1,
-  108 << 1,
-  51 << 1,
-  96 << 1,
-  0 << 1,
-  54 << 1,
-  84 << 1,
-  99 << 1,
-  75 << 1,
-  0 << 1,
-  87 << 1,
-  102 << 1,
   78 << 1,
   0 << 1,
   90 << 1,
-  JS_ROM_VALUE(1497) /* connected */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 317),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1501) /* connectDialog */,
+  102 << 1,
+  105 << 1,
+  0 << 1,
+  51 << 1,
+  93 << 1,
+  0 << 1,
+  108 << 1,
+  84 << 1,
+  96 << 1,
+  75 << 1,
+  54 << 1,
+  87 << 1,
+  99 << 1,
+  JS_ROM_VALUE(1502) /* connected */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 318),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1506) /* connect */,
+  JS_ROM_VALUE(1506) /* connectDialog */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 319),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1221) /* scan */,
+  JS_ROM_VALUE(1511) /* connect */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 320),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1509) /* disconnect */,
+  JS_ROM_VALUE(1221) /* scan */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 321),
-  (27 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1513) /* httpFetch */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 322),
-  (18 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1517) /* getMACAddress */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 323),
-  (21 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1522) /* getIPAddress */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 324),
-  (24 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1527) /* deauth */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 325),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1530) /* deauthAll */,
+  JS_ROM_VALUE(1514) /* disconnect */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 322),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1518) /* httpFetch */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 323),
+  (18 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1522) /* getMACAddress */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 324),
+  (21 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1527) /* getIPAddress */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 325),
+  (24 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1532) /* deauth */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 326),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1534) /* beaconSpam */,
+  JS_ROM_VALUE(1535) /* deauthAll */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 327),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1538) /* sniffHandshake */,
+  JS_ROM_VALUE(1539) /* beaconSpam */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 328),
-  (39 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1543) /* injectPacket */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 329),
-  (42 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1548) /* sendRaw80211 */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 330),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1553) /* captureStart */,
+  JS_ROM_VALUE(1543) /* sniffHandshake */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 329),
+  (39 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1548) /* injectPacket */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 330),
+  (42 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1553) /* sendRaw80211 */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 331),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1558) /* captureStop */,
+  JS_ROM_VALUE(1558) /* captureStart */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 332),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1562) /* getCapturedPackets */,
+  JS_ROM_VALUE(1563) /* captureStop */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 333),
-  (45 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1568) /* setPromiscuous */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1567) /* getCapturedPackets */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 334),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1573) /* portal */,
+  (45 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1573) /* setPromiscuous */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 335),
-  (30 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1576) /* injectDns */,
+  (27 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1578) /* portal */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 336),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1580) /* injectHttp */,
+  (30 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1581) /* injectDns */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 337),
-  (57 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1584) /* injectHttpRedirect */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 338),
-  (69 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1590) /* injectHtml */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 339),
-  (63 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1594) /* packetInfo */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 340),
-  (66 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1598) /* ssdp */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 341),
-  (48 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1601) /* mdnsCast */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 342),
-  (60 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1605) /* serveFile */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 343),
-  (72 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1609) /* serveStop */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 344),
-  (33 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1613) /* apStart */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 345),
-  (36 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1616) /* apStop */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 346),
-  (81 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1619) /* castImage */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 347),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4676) */
+  JS_ROM_VALUE(1585) /* injectHttp */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 338),
+  (57 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1589) /* injectHttpRedirect */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 339),
+  (69 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1595) /* injectHtml */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 340),
+  (63 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1599) /* packetInfo */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 341),
+  (66 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1603) /* ssdp */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 342),
+  (48 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1606) /* mdnsCast */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 343),
+  (60 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1610) /* serveFile */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 344),
+  (72 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1614) /* serveStop */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 345),
+  (33 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1618) /* apStart */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 346),
+  (36 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1621) /* apStop */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 347),
+  (81 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1624) /* castImage */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 348),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  /* class (offset=4685) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4564),
+  JS_ROM_VALUE(4573),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4681) */
+  /* properties (offset=4690) */
   JS_VALUE_ARRAY_HEADER(114),
   32 << 1, /* n_props */
   15 << 1, /* hash_mask */
-  102 << 1,
-  90 << 1,
-  0 << 1,
-  39 << 1,
-  42 << 1,
-  93 << 1,
-  51 << 1,
-  105 << 1,
-  96 << 1,
-  66 << 1,
-  87 << 1,
-  108 << 1,
-  99 << 1,
   36 << 1,
-  111 << 1,
+  87 << 1,
   0 << 1,
+  99 << 1,
+  90 << 1,
+  111 << 1,
+  39 << 1,
+  102 << 1,
+  93 << 1,
+  66 << 1,
+  105 << 1,
+  42 << 1,
+  0 << 1,
+  51 << 1,
+  108 << 1,
+  96 << 1,
   JS_ROM_VALUE(1221) /* scan */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 348),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1625) /* advertise */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 349),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1629) /* stopAdvertise */,
+  JS_ROM_VALUE(1630) /* advertise */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 350),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1634) /* spam */,
+  JS_ROM_VALUE(1634) /* stopAdvertise */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 351),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1637) /* spamModes */,
+  JS_ROM_VALUE(1639) /* spam */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 352),
-  (18 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1641) /* init */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1642) /* spamModes */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 353),
-  (21 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1644) /* setAddress */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1646) /* init */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 354),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1506) /* connect */,
+  (21 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1649) /* setAddress */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 355),
-  (27 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1509) /* disconnect */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1511) /* connect */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 356),
-  (30 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1648) /* isConnected */,
+  (27 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1514) /* disconnect */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 357),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1652) /* address */,
+  (30 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1653) /* isConnected */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 358),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1655) /* services */,
+  (18 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1657) /* address */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 359),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1659) /* getService */,
+  JS_ROM_VALUE(1660) /* services */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 360),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1663) /* characteristics */,
+  JS_ROM_VALUE(1664) /* getService */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 361),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1668) /* getCharacteristic */,
+  JS_ROM_VALUE(1668) /* characteristics */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 362),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1673) /* getCharacteristic */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 363),
   (48 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1227) /* read */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 363),
-  (54 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1224) /* write */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 364),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1674) /* notify */,
+  JS_ROM_VALUE(1224) /* write */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 365),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1677) /* pollEvents */,
+  JS_ROM_VALUE(1679) /* notify */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 366),
-  (24 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1553) /* captureStart */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 367),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1558) /* captureStop */,
+  JS_ROM_VALUE(1682) /* pollEvents */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 367),
+  (24 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1558) /* captureStart */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 368),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1681) /* captureRunning */,
+  JS_ROM_VALUE(1563) /* captureStop */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 369),
-  (75 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1686) /* captureCount */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 370),
-  (78 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1691) /* captureClear */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 371),
   (63 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1696) /* captureList */,
+  JS_ROM_VALUE(1686) /* captureRunning */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 370),
+  (75 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1691) /* captureCount */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 371),
+  (78 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1696) /* captureClear */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 372),
-  (45 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1700) /* captureReplay */,
+  (54 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1701) /* captureList */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 373),
-  (60 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1705) /* captureSave */,
+  (45 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1705) /* captureReplay */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 374),
-  (33 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1709) /* captureLoad */,
+  (60 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1710) /* captureSave */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 375),
-  (72 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1713) /* captureAnalyze */,
+  (33 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1714) /* captureLoad */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 376),
-  (81 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1718) /* remoteTypes */,
+  (72 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1718) /* captureAnalyze */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 377),
-  (84 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1722) /* setRemoteType */,
+  (81 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1723) /* remoteTypes */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 378),
-  (69 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1727) /* scanDetailed */,
+  (84 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1727) /* setRemoteType */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 379),
+  (69 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1732) /* scanDetailed */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 380),
   (57 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4796) */
+  /* class (offset=4805) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4681),
+  JS_ROM_VALUE(4690),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4801) */
+  /* properties (offset=4810) */
   JS_VALUE_ARRAY_HEADER(99),
   27 << 1, /* n_props */
   15 << 1, /* hash_mask */
-  33 << 1,
-  84 << 1,
-  75 << 1,
-  93 << 1,
-  66 << 1,
-  57 << 1,
-  78 << 1,
-  96 << 1,
-  69 << 1,
-  0 << 1,
-  81 << 1,
-  60 << 1,
-  90 << 1,
   39 << 1,
-  72 << 1,
+  81 << 1,
   0 << 1,
+  90 << 1,
+  84 << 1,
+  72 << 1,
+  93 << 1,
+  33 << 1,
+  57 << 1,
+  75 << 1,
+  96 << 1,
+  66 << 1,
+  48 << 1,
+  78 << 1,
+  60 << 1,
+  69 << 1,
   JS_ROM_VALUE(1218) /* begin */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 380),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1641) /* init */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 381),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1735) /* send */,
+  JS_ROM_VALUE(1646) /* init */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 382),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1738) /* receive */,
+  JS_ROM_VALUE(1740) /* send */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 383),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1741) /* setChannel */,
+  JS_ROM_VALUE(1743) /* receive */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 384),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1745) /* setDataRate */,
+  JS_ROM_VALUE(1746) /* setChannel */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 385),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1749) /* setPowerLevel */,
+  (18 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1750) /* setDataRate */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 386),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1644) /* setAddress */,
+  JS_ROM_VALUE(1754) /* setPowerLevel */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 387),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1754) /* startListening */,
+  JS_ROM_VALUE(1649) /* setAddress */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 388),
-  (27 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1759) /* stopListening */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1759) /* startListening */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 389),
+  (27 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1764) /* stopListening */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 390),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1245) /* available */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 390),
-  (30 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1227) /* read */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 391),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1648) /* isConnected */,
+  JS_ROM_VALUE(1227) /* read */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 392),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1764) /* setPromiscuousMode */,
+  JS_ROM_VALUE(1653) /* isConnected */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 393),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1770) /* setFrequencyHopMode */,
+  JS_ROM_VALUE(1769) /* setPromiscuousMode */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 394),
-  (42 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1776) /* scanAllChannels */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1775) /* setFrequencyHopMode */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 395),
-  (54 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1781) /* captureRaw */,
+  (42 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1781) /* scanAllChannels */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 396),
-  (36 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1785) /* captureMultiFreq */,
+  (54 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1786) /* captureRaw */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 397),
-  (21 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1791) /* replayRaw */,
+  (36 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1790) /* captureMultiFreq */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 398),
-  (45 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1795) /* saveSignal */,
+  (21 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1796) /* replayRaw */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 399),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1799) /* loadSignal */,
+  (45 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1800) /* saveSignal */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 400),
-  (24 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1803) /* analyzeSignal */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 401),
-  (51 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1808) /* setFrequencyRange */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 402),
-  (63 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1814) /* detectMultiFreqSignals */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 403),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1821) /* captureChannels */,
+  JS_ROM_VALUE(1804) /* loadSignal */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 401),
+  (24 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1808) /* analyzeSignal */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 402),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1813) /* setFrequencyRange */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 403),
+  (63 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1819) /* detectMultiFreqSignals */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 404),
-  (48 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1826) /* setProfile */,
+  (51 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1826) /* captureChannels */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 405),
-  (18 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1830) /* getProfile */,
+  (30 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1831) /* setProfile */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 406),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1835) /* getProfile */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 407),
   (87 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4901) */
+  /* class (offset=4910) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4801),
+  JS_ROM_VALUE(4810),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4906) */
+  /* properties (offset=4915) */
   JS_VALUE_ARRAY_HEADER(16),
   4 << 1, /* n_props */
   1 << 1, /* hash_mask */
-  13 << 1,
   10 << 1,
-  JS_ROM_VALUE(1836) /* setColor */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 407),
+  13 << 1,
+  JS_ROM_VALUE(1841) /* setColor */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 408),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(1086) /* setBrightness */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 408),
-  (4 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1840) /* off */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 409),
-  (7 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1355) /* blink */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 410),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4923) */
+  JS_ROM_VALUE(1845) /* off */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 410),
+  (4 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1360) /* blink */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 411),
+  (7 << 1) | (JS_PROP_NORMAL << 30),
+  /* class (offset=4932) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4906),
+  JS_ROM_VALUE(4915),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4928) */
+  /* properties (offset=4937) */
   JS_VALUE_ARRAY_HEADER(24),
   6 << 1, /* n_props */
   3 << 1, /* hash_mask */
-  21 << 1,
   18 << 1,
   0 << 1,
   0 << 1,
-  JS_ROM_VALUE(1845) /* show */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 411),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1848) /* showMainBorder */,
+  21 << 1,
+  JS_ROM_VALUE(1850) /* show */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 412),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1853) /* showMainBorderWithTitle */,
+  JS_ROM_VALUE(1853) /* showMainBorder */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 413),
-  (6 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1860) /* printTitle */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1858) /* showMainBorderWithTitle */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 414),
-  (9 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1864) /* printSubtitle */,
+  (6 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1865) /* printTitle */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 415),
-  (15 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1869) /* displayMessage */,
+  (9 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1869) /* printSubtitle */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 416),
+  (15 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1874) /* displayMessage */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 417),
   (12 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4953) */
+  /* class (offset=4962) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4928),
+  JS_ROM_VALUE(4937),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4958) */
+  /* properties (offset=4967) */
   JS_VALUE_ARRAY_HEADER(16),
   4 << 1, /* n_props */
   1 << 1, /* hash_mask */
-  7 << 1,
   13 << 1,
-  JS_ROM_VALUE(1878) /* start */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 417),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1881) /* stop */,
+  7 << 1,
+  JS_ROM_VALUE(1883) /* start */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 418),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1884) /* getStatus */,
+  JS_ROM_VALUE(1886) /* stop */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 419),
-  (4 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1888) /* getTargets */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1889) /* getStatus */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 420),
+  (4 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1893) /* getTargets */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 421),
   (10 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=4975) */
+  /* class (offset=4984) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4958),
+  JS_ROM_VALUE(4967),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=4980) */
+  /* properties (offset=4989) */
   JS_VALUE_ARRAY_HEADER(21),
   5 << 1, /* n_props */
   3 << 1, /* hash_mask */
-  12 << 1,
   18 << 1,
   0 << 1,
   6 << 1,
-  JS_ROM_VALUE(1878) /* start */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 421),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1896) /* startAll */,
+  12 << 1,
+  JS_ROM_VALUE(1883) /* start */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 422),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1881) /* stop */,
+  JS_ROM_VALUE(1901) /* startAll */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 423),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1884) /* getStatus */,
+  JS_ROM_VALUE(1886) /* stop */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 424),
-  (9 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1900) /* clearRules */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1889) /* getStatus */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 425),
+  (9 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1905) /* clearRules */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 426),
   (15 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=5002) */
+  /* class (offset=5011) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(4980),
+  JS_ROM_VALUE(4989),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=5007) */
+  /* properties (offset=5016) */
   JS_VALUE_ARRAY_HEADER(24),
   6 << 1, /* n_props */
   3 << 1, /* hash_mask */
-  15 << 1,
   18 << 1,
   0 << 1,
   21 << 1,
-  JS_ROM_VALUE(1878) /* start */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 426),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1881) /* stop */,
+  15 << 1,
+  JS_ROM_VALUE(1883) /* start */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 427),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1909) /* addRedirect */,
+  JS_ROM_VALUE(1886) /* stop */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 428),
-  (9 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1913) /* addInjection */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 429),
-  (12 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1900) /* clearRules */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 430),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1918) /* getInterceptedData */,
+  JS_ROM_VALUE(1914) /* addRedirect */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 429),
+  (9 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1918) /* addInjection */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 430),
+  (12 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1905) /* clearRules */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 431),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1923) /* getInterceptedData */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 432),
   (6 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=5032) */
+  /* class (offset=5041) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5007),
+  JS_ROM_VALUE(5016),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=5037) */
+  /* properties (offset=5046) */
   JS_VALUE_ARRAY_HEADER(46),
   12 << 1, /* n_props */
   7 << 1, /* hash_mask */
-  40 << 1,
-  0 << 1,
-  0 << 1,
-  34 << 1,
-  43 << 1,
   19 << 1,
   0 << 1,
   22 << 1,
+  43 << 1,
+  0 << 1,
+  16 << 1,
+  34 << 1,
+  40 << 1,
   JS_ROM_VALUE(242) /* create */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 432),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1929) /* list */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 433),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(788) /* load */,
+  JS_ROM_VALUE(1934) /* list */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 434),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1932) /* run */,
+  JS_ROM_VALUE(788) /* load */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 435),
-  (16 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1934) /* close */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1937) /* run */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 436),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1937) /* isRunning */,
+  JS_ROM_VALUE(1939) /* close */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 437),
-  (13 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1941) /* getAllScripts */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 438),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1881) /* stop */,
+  JS_ROM_VALUE(1942) /* isRunning */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 438),
+  (13 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1946) /* getAllScripts */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 439),
-  (25 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1946) /* kill */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 440),
   (10 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1949) /* setShared */,
+  JS_ROM_VALUE(1886) /* stop */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 440),
+  (25 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1951) /* kill */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 441),
-  (28 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1953) /* getShared */,
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1954) /* setShared */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 442),
-  (31 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1957) /* clearShared */,
+  (28 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1958) /* getShared */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 443),
+  (31 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1962) /* clearShared */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 444),
   (37 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=5084) */
+  /* class (offset=5093) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5037),
+  JS_ROM_VALUE(5046),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* properties (offset=5089) */
+  /* properties (offset=5098) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -5405,7 +5414,7 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_TIMERS_STATE << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=5096) */
+  /* properties (offset=5105) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -5413,14 +5422,14 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_TIMERS_STATE - 1) << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=5103) */
+  /* class (offset=5112) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5089),
-  444,
-  JS_ROM_VALUE(5096),
+  JS_ROM_VALUE(5098),
+  445,
+  JS_ROM_VALUE(5105),
   JS_NULL,
 
-  /* properties (offset=5108) */
+  /* properties (offset=5117) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -5428,19 +5437,19 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_SPRITE << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=5115) */
+  /* properties (offset=5124) */
   JS_VALUE_ARRAY_HEADER(111),
   31 << 1, /* n_props */
   15 << 1, /* hash_mask */
   66 << 1,
-  102 << 1,
+  81 << 1,
   99 << 1,
   0 << 1,
-  90 << 1,
-  105 << 1,
+  102 << 1,
+  36 << 1,
   108 << 1,
   75 << 1,
-  93 << 1,
+  105 << 1,
   84 << 1,
   42 << 1,
   69 << 1,
@@ -5532,23 +5541,23 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(1091) /* restoreBrightness */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 203),
   (87 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1968) /* pushSprite */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 446),
-  (81 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1972) /* deleteSprite */,
+  JS_ROM_VALUE(1973) /* pushSprite */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 447),
-  (36 << 1) | (JS_PROP_NORMAL << 30),
+  (90 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1977) /* deleteSprite */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 448),
+  (93 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_SPRITE - 1) << 1,
   (48 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=5227) */
+  /* class (offset=5236) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5108),
-  445,
-  JS_ROM_VALUE(5115),
+  JS_ROM_VALUE(5117),
+  446,
+  JS_ROM_VALUE(5124),
   JS_NULL,
 
-  /* properties (offset=5232) */
+  /* properties (offset=5241) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -5556,59 +5565,59 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_TEXTVIEWER << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=5239) */
+  /* properties (offset=5248) */
   JS_VALUE_ARRAY_HEADER(43),
   11 << 1, /* n_props */
   7 << 1, /* hash_mask */
-  34 << 1,
+  28 << 1,
+  0 << 1,
+  37 << 1,
+  22 << 1,
   25 << 1,
   0 << 1,
-  31 << 1,
-  22 << 1,
-  28 << 1,
   40 << 1,
-  37 << 1,
-  JS_ROM_VALUE(1981) /* draw */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 449),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1984) /* scrollUp */,
+  34 << 1,
+  JS_ROM_VALUE(1986) /* draw */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 450),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1988) /* scrollDown */,
+  JS_ROM_VALUE(1989) /* scrollUp */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 451),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1992) /* scrollToLine */,
+  JS_ROM_VALUE(1993) /* scrollDown */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 452),
-  (13 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1997) /* getLine */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 453),
-  (10 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(2000) /* getMaxLines */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 454),
-  (19 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(2004) /* getVisibleText */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 455),
-  (16 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1378) /* clear */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 456),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(2009) /* setText */,
+  JS_ROM_VALUE(1997) /* scrollToLine */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 453),
+  (13 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(2002) /* getLine */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 454),
+  (10 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(2005) /* getMaxLines */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 455),
+  (19 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(2009) /* getVisibleText */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 456),
+  (16 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1383) /* clear */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 457),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(1934) /* close */,
+  JS_ROM_VALUE(2014) /* setText */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 458),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(1939) /* close */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 459),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_TEXTVIEWER - 1) << 1,
-  (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=5283) */
+  (31 << 1) | (JS_PROP_SPECIAL << 30),
+  /* class (offset=5292) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5232),
-  448,
-  JS_ROM_VALUE(5239),
+  JS_ROM_VALUE(5241),
+  449,
+  JS_ROM_VALUE(5248),
   JS_NULL,
 
-  /* properties (offset=5288) */
+  /* properties (offset=5297) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
@@ -5616,270 +5625,270 @@ static const uint32_t __attribute((aligned(64))) js_stdlib_table[] = {
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_GIF << 1,
   (0 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=5295) */
+  /* properties (offset=5304) */
   JS_VALUE_ARRAY_HEADER(21),
   5 << 1, /* n_props */
   3 << 1, /* hash_mask */
-  0 << 1,
   15 << 1,
+  9 << 1,
   18 << 1,
-  6 << 1,
-  JS_ROM_VALUE(2014) /* gifPlayFrame */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 460),
-  (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(2019) /* gifDimensions */,
+  0 << 1,
+  JS_ROM_VALUE(2019) /* gifPlayFrame */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 461),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(2024) /* gifReset */,
+  JS_ROM_VALUE(2024) /* gifDimensions */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 462),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  JS_ROM_VALUE(2028) /* gifClose */,
+  JS_ROM_VALUE(2029) /* gifReset */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 463),
+  (0 << 1) | (JS_PROP_NORMAL << 30),
+  JS_ROM_VALUE(2033) /* gifClose */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 464),
   (12 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_GIF - 1) << 1,
-  (9 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=5317) */
+  (6 << 1) | (JS_PROP_SPECIAL << 30),
+  /* class (offset=5326) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5288),
-  459,
-  JS_ROM_VALUE(5295),
+  JS_ROM_VALUE(5297),
+  460,
+  JS_ROM_VALUE(5304),
   JS_NULL,
 
-  /* properties (offset=5322) */
+  /* properties (offset=5331) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
   6 << 1,
-  JS_ROM_VALUE(2035) /* from */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 465),
+  JS_ROM_VALUE(2040) /* from */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 466),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(179) /* prototype */,
   JS_CLASS_BUFFER << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* properties (offset=5332) */
+  /* properties (offset=5341) */
   JS_VALUE_ARRAY_HEADER(9),
   2 << 1, /* n_props */
   0 << 1, /* hash_mask */
   6 << 1,
   JS_ROM_VALUE(136) /* toString */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 466),
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 467),
   (0 << 1) | (JS_PROP_NORMAL << 30),
   JS_ROM_VALUE(183) /* constructor */,
   (uint32_t)(-JS_CLASS_BUFFER - 1) << 1,
   (3 << 1) | (JS_PROP_SPECIAL << 30),
-  /* class (offset=5342) */
+  /* class (offset=5351) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5322),
-  464,
-  JS_ROM_VALUE(5332),
+  JS_ROM_VALUE(5331),
+  465,
+  JS_ROM_VALUE(5341),
   JS_NULL,
 
-  /* properties (offset=5347) */
+  /* properties (offset=5356) */
   JS_VALUE_ARRAY_HEADER(6),
   1 << 1, /* n_props */
   0 << 1, /* hash_mask */
   3 << 1,
-  JS_ROM_VALUE(1961) /* TimersState */,
-  JS_ROM_VALUE(5103),
+  JS_ROM_VALUE(1966) /* TimersState */,
+  JS_ROM_VALUE(5112),
   (0 << 1) | (JS_PROP_NORMAL << 30),
-  /* class (offset=5354) */
+  /* class (offset=5363) */
   JS_MB_HEADER_DEF(JS_MTAG_OBJECT),
-  JS_ROM_VALUE(5347),
+  JS_ROM_VALUE(5356),
   -1,
   JS_NULL,
   JS_NULL,
 
-  /* global object properties (offset=5359) */
+  /* global object properties (offset=5368) */
   JS_VALUE_ARRAY_HEADER(188),
   JS_ROM_VALUE(224) /* Object */,
-  JS_ROM_VALUE(2633),
+  JS_ROM_VALUE(2639),
   JS_ROM_VALUE(259) /* Function */,
-  JS_ROM_VALUE(2685),
+  JS_ROM_VALUE(2691),
   JS_ROM_VALUE(290) /* Number */,
-  JS_ROM_VALUE(2780),
+  JS_ROM_VALUE(2786),
   JS_ROM_VALUE(348) /* Boolean */,
-  JS_ROM_VALUE(2799),
+  JS_ROM_VALUE(2805),
   JS_ROM_VALUE(351) /* String */,
-  JS_ROM_VALUE(2906),
+  JS_ROM_VALUE(2912),
   JS_ROM_VALUE(433) /* Array */,
-  JS_ROM_VALUE(3015),
+  JS_ROM_VALUE(3021),
   JS_ROM_VALUE(486) /* Math */,
-  JS_ROM_VALUE(3174),
+  JS_ROM_VALUE(3180),
   JS_ROM_VALUE(589) /* Date */,
-  JS_ROM_VALUE(3196),
+  JS_ROM_VALUE(3202),
   JS_ROM_VALUE(594) /* JSON */,
-  JS_ROM_VALUE(3211),
+  JS_ROM_VALUE(3217),
   JS_ROM_VALUE(604) /* RegExp */,
-  JS_ROM_VALUE(3257),
+  JS_ROM_VALUE(3263),
   JS_ROM_VALUE(208) /* Error */,
-  JS_ROM_VALUE(3297),
+  JS_ROM_VALUE(3303),
   JS_ROM_VALUE(655) /* EvalError */,
-  JS_ROM_VALUE(3319),
+  JS_ROM_VALUE(3325),
   JS_ROM_VALUE(659) /* RangeError */,
-  JS_ROM_VALUE(3341),
+  JS_ROM_VALUE(3347),
   JS_ROM_VALUE(663) /* ReferenceError */,
-  JS_ROM_VALUE(3363),
+  JS_ROM_VALUE(3369),
   JS_ROM_VALUE(668) /* SyntaxError */,
-  JS_ROM_VALUE(3385),
+  JS_ROM_VALUE(3391),
   JS_ROM_VALUE(672) /* TypeError */,
-  JS_ROM_VALUE(3407),
+  JS_ROM_VALUE(3413),
   JS_ROM_VALUE(676) /* URIError */,
-  JS_ROM_VALUE(3429),
+  JS_ROM_VALUE(3435),
   JS_ROM_VALUE(680) /* InternalError */,
-  JS_ROM_VALUE(3451),
+  JS_ROM_VALUE(3457),
   JS_ROM_VALUE(685) /* ArrayBuffer */,
-  JS_ROM_VALUE(3476),
+  JS_ROM_VALUE(3482),
   JS_ROM_VALUE(698) /* Uint8ClampedArray */,
-  JS_ROM_VALUE(3566),
+  JS_ROM_VALUE(3572),
   JS_ROM_VALUE(734) /* Int8Array */,
-  JS_ROM_VALUE(3591),
+  JS_ROM_VALUE(3597),
   JS_ROM_VALUE(738) /* Uint8Array */,
-  JS_ROM_VALUE(3616),
+  JS_ROM_VALUE(3622),
   JS_ROM_VALUE(742) /* Int16Array */,
-  JS_ROM_VALUE(3641),
+  JS_ROM_VALUE(3647),
   JS_ROM_VALUE(746) /* Uint16Array */,
-  JS_ROM_VALUE(3666),
+  JS_ROM_VALUE(3672),
   JS_ROM_VALUE(750) /* Int32Array */,
-  JS_ROM_VALUE(3691),
+  JS_ROM_VALUE(3697),
   JS_ROM_VALUE(754) /* Uint32Array */,
-  JS_ROM_VALUE(3716),
+  JS_ROM_VALUE(3722),
   JS_ROM_VALUE(758) /* Float32Array */,
-  JS_ROM_VALUE(3741),
+  JS_ROM_VALUE(3747),
   JS_ROM_VALUE(763) /* Float64Array */,
-  JS_ROM_VALUE(3766),
+  JS_ROM_VALUE(3772),
   JS_ROM_VALUE(293) /* parseInt */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 20),
   JS_ROM_VALUE(297) /* parseFloat */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 21),
   JS_ROM_VALUE(165) /* eval */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 467),
-  JS_ROM_VALUE(768) /* isNaN */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 468),
-  JS_ROM_VALUE(771) /* isFinite */,
+  JS_ROM_VALUE(768) /* isNaN */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 469),
+  JS_ROM_VALUE(771) /* isFinite */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 470),
   JS_ROM_VALUE(197) /* Infinity */,
-  JS_ROM_VALUE(3771),
+  JS_ROM_VALUE(3777),
   JS_ROM_VALUE(195) /* NaN */,
-  JS_ROM_VALUE(3774),
+  JS_ROM_VALUE(3780),
   JS_ROM_VALUE(149) /* undefined */,
   JS_UNDEFINED,
   JS_ROM_VALUE(775) /* globalThis */,
   JS_NULL,
   JS_ROM_VALUE(779) /* console */,
-  JS_ROM_VALUE(3784),
+  JS_ROM_VALUE(3790),
   JS_ROM_VALUE(782) /* performance */,
-  JS_ROM_VALUE(3796),
+  JS_ROM_VALUE(3802),
   JS_ROM_VALUE(786) /* gc */,
-  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 470),
-  JS_ROM_VALUE(788) /* load */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 471),
-  JS_ROM_VALUE(791) /* setTimeout */,
+  JS_ROM_VALUE(788) /* load */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 472),
-  JS_ROM_VALUE(795) /* clearTimeout */,
+  JS_ROM_VALUE(791) /* setTimeout */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 473),
-  JS_ROM_VALUE(800) /* setInterval */,
+  JS_ROM_VALUE(795) /* clearTimeout */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 474),
-  JS_ROM_VALUE(804) /* clearInterval */,
+  JS_ROM_VALUE(800) /* setInterval */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 475),
-  JS_ROM_VALUE(809) /* exports */,
-  JS_ROM_VALUE(3805),
-  JS_ROM_VALUE(812) /* assert */,
+  JS_ROM_VALUE(804) /* clearInterval */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 476),
-  JS_ROM_VALUE(815) /* require */,
+  JS_ROM_VALUE(809) /* exports */,
+  JS_ROM_VALUE(3811),
+  JS_ROM_VALUE(812) /* assert */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 477),
-  JS_ROM_VALUE(592) /* now */,
+  JS_ROM_VALUE(815) /* require */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 478),
-  JS_ROM_VALUE(818) /* delay */,
+  JS_ROM_VALUE(592) /* now */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 479),
-  JS_ROM_VALUE(555) /* random */,
+  JS_ROM_VALUE(818) /* delay */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 480),
-  JS_ROM_VALUE(821) /* parse_int */,
+  JS_ROM_VALUE(555) /* random */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 481),
-  JS_ROM_VALUE(825) /* to_string */,
+  JS_ROM_VALUE(821) /* parse_int */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 482),
-  JS_ROM_VALUE(829) /* to_hex_string */,
+  JS_ROM_VALUE(825) /* to_string */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 483),
-  JS_ROM_VALUE(834) /* to_lower_case */,
+  JS_ROM_VALUE(829) /* to_hex_string */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 484),
-  JS_ROM_VALUE(839) /* to_upper_case */,
+  JS_ROM_VALUE(834) /* to_lower_case */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 485),
-  JS_ROM_VALUE(844) /* atob */,
+  JS_ROM_VALUE(839) /* to_upper_case */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 486),
-  JS_ROM_VALUE(847) /* btoa */,
+  JS_ROM_VALUE(844) /* atob */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 487),
-  JS_ROM_VALUE(850) /* atob_bin */,
+  JS_ROM_VALUE(847) /* btoa */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 488),
-  JS_ROM_VALUE(854) /* btoa_bin */,
+  JS_ROM_VALUE(850) /* atob_bin */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 489),
-  JS_ROM_VALUE(858) /* exit */,
+  JS_ROM_VALUE(854) /* btoa_bin */,
   JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 490),
+  JS_ROM_VALUE(858) /* exit */,
+  JS_VALUE_MAKE_SPECIAL(JS_TAG_SHORT_FUNC, 491),
   JS_ROM_VALUE(861) /* audio */,
-  JS_ROM_VALUE(3820),
+  JS_ROM_VALUE(3826),
   JS_ROM_VALUE(871) /* badusb */,
-  JS_ROM_VALUE(3863),
+  JS_ROM_VALUE(3869),
   JS_ROM_VALUE(903) /* device */,
-  JS_ROM_VALUE(3899),
+  JS_ROM_VALUE(3905),
   JS_ROM_VALUE(944) /* display */,
-  JS_ROM_VALUE(4034),
+  JS_ROM_VALUE(4040),
   JS_ROM_VALUE(1097) /* dialog */,
-  JS_ROM_VALUE(4086),
+  JS_ROM_VALUE(4092),
   JS_ROM_VALUE(1141) /* gpio */,
-  JS_ROM_VALUE(4150),
+  JS_ROM_VALUE(4156),
   JS_ROM_VALUE(1216) /* i2c */,
-  JS_ROM_VALUE(4177),
+  JS_ROM_VALUE(4183),
   JS_ROM_VALUE(1234) /* spi */,
-  JS_ROM_VALUE(4199),
+  JS_ROM_VALUE(4205),
   JS_ROM_VALUE(1242) /* uart */,
-  JS_ROM_VALUE(4229),
+  JS_ROM_VALUE(4235),
   JS_ROM_VALUE(1252) /* ir */,
-  JS_ROM_VALUE(4278),
-  JS_ROM_VALUE(1301) /* keyboard */,
-  JS_ROM_VALUE(4327),
-  JS_ROM_VALUE(1350) /* notification */,
-  JS_ROM_VALUE(4339),
-  JS_ROM_VALUE(1358) /* mic */,
-  JS_ROM_VALUE(4354),
-  JS_ROM_VALUE(1369) /* rfid */,
-  JS_ROM_VALUE(4409),
-  JS_ROM_VALUE(1411) /* runtime */,
-  JS_ROM_VALUE(4431),
-  JS_ROM_VALUE(1432) /* serial */,
-  JS_ROM_VALUE(4464),
-  JS_ROM_VALUE(1440) /* storage */,
-  JS_ROM_VALUE(4516),
-  JS_ROM_VALUE(1476) /* subghz */,
-  JS_ROM_VALUE(4559),
-  JS_ROM_VALUE(1494) /* wifi */,
-  JS_ROM_VALUE(4676),
-  JS_ROM_VALUE(1623) /* ble */,
-  JS_ROM_VALUE(4796),
-  JS_ROM_VALUE(1732) /* nrf24 */,
-  JS_ROM_VALUE(4901),
-  JS_ROM_VALUE(1834) /* led */,
-  JS_ROM_VALUE(4923),
-  JS_ROM_VALUE(1842) /* menu */,
-  JS_ROM_VALUE(4953),
-  JS_ROM_VALUE(1874) /* arpSpoof */,
-  JS_ROM_VALUE(4975),
-  JS_ROM_VALUE(1892) /* dnsSpoof */,
-  JS_ROM_VALUE(5002),
-  JS_ROM_VALUE(1904) /* httpInterceptor */,
-  JS_ROM_VALUE(5032),
-  JS_ROM_VALUE(1924) /* scriptFolder */,
-  JS_ROM_VALUE(5084),
-  JS_ROM_VALUE(1961) /* TimersState */,
-  JS_ROM_VALUE(5103),
-  JS_ROM_VALUE(1965) /* Sprite */,
-  JS_ROM_VALUE(5227),
-  JS_ROM_VALUE(1977) /* TextViewer */,
-  JS_ROM_VALUE(5283),
-  JS_ROM_VALUE(2012) /* Gif */,
-  JS_ROM_VALUE(5317),
-  JS_ROM_VALUE(2032) /* Buffer */,
-  JS_ROM_VALUE(5342),
-  JS_ROM_VALUE(2038) /* __internal_functions */,
-  JS_ROM_VALUE(5354),
+  JS_ROM_VALUE(4287),
+  JS_ROM_VALUE(1306) /* keyboard */,
+  JS_ROM_VALUE(4336),
+  JS_ROM_VALUE(1355) /* notification */,
+  JS_ROM_VALUE(4348),
+  JS_ROM_VALUE(1363) /* mic */,
+  JS_ROM_VALUE(4363),
+  JS_ROM_VALUE(1374) /* rfid */,
+  JS_ROM_VALUE(4418),
+  JS_ROM_VALUE(1416) /* runtime */,
+  JS_ROM_VALUE(4440),
+  JS_ROM_VALUE(1437) /* serial */,
+  JS_ROM_VALUE(4473),
+  JS_ROM_VALUE(1445) /* storage */,
+  JS_ROM_VALUE(4525),
+  JS_ROM_VALUE(1481) /* subghz */,
+  JS_ROM_VALUE(4568),
+  JS_ROM_VALUE(1499) /* wifi */,
+  JS_ROM_VALUE(4685),
+  JS_ROM_VALUE(1628) /* ble */,
+  JS_ROM_VALUE(4805),
+  JS_ROM_VALUE(1737) /* nrf24 */,
+  JS_ROM_VALUE(4910),
+  JS_ROM_VALUE(1839) /* led */,
+  JS_ROM_VALUE(4932),
+  JS_ROM_VALUE(1847) /* menu */,
+  JS_ROM_VALUE(4962),
+  JS_ROM_VALUE(1879) /* arpSpoof */,
+  JS_ROM_VALUE(4984),
+  JS_ROM_VALUE(1897) /* dnsSpoof */,
+  JS_ROM_VALUE(5011),
+  JS_ROM_VALUE(1909) /* httpInterceptor */,
+  JS_ROM_VALUE(5041),
+  JS_ROM_VALUE(1929) /* scriptFolder */,
+  JS_ROM_VALUE(5093),
+  JS_ROM_VALUE(1966) /* TimersState */,
+  JS_ROM_VALUE(5112),
+  JS_ROM_VALUE(1970) /* Sprite */,
+  JS_ROM_VALUE(5236),
+  JS_ROM_VALUE(1982) /* TextViewer */,
+  JS_ROM_VALUE(5292),
+  JS_ROM_VALUE(2017) /* Gif */,
+  JS_ROM_VALUE(5326),
+  JS_ROM_VALUE(2037) /* Buffer */,
+  JS_ROM_VALUE(5351),
+  JS_ROM_VALUE(2043) /* __internal_functions */,
+  JS_ROM_VALUE(5363),
 };
 
 static const JSCFunctionDef js_c_function_table[] = {
@@ -6657,98 +6666,101 @@ static const JSCFunctionDef js_c_function_table[] = {
   { { .generic = native_irUniversalFamily },
     JS_ROM_VALUE(1296) /* universalFamily */,
     JS_CFUNC_generic, 3, 0 },
+  { { .generic = native_irNormalizeMenu },
+    JS_ROM_VALUE(1301) /* normalizeMenu */,
+    JS_CFUNC_generic, 0, 0 },
   { { .generic = native_keyboard },
-    JS_ROM_VALUE(1301) /* keyboard */,
+    JS_ROM_VALUE(1306) /* keyboard */,
     JS_CFUNC_generic, 4, 0 },
   { { .generic = native_num_keyboard },
-    JS_ROM_VALUE(1305) /* numKeyboard */,
+    JS_ROM_VALUE(1310) /* numKeyboard */,
     JS_CFUNC_generic, 4, 0 },
   { { .generic = native_hex_keyboard },
-    JS_ROM_VALUE(1309) /* hexKeyboard */,
+    JS_ROM_VALUE(1314) /* hexKeyboard */,
     JS_CFUNC_generic, 4, 0 },
   { { .generic = native_getKeysPressed },
-    JS_ROM_VALUE(1313) /* getKeysPressed */,
+    JS_ROM_VALUE(1318) /* getKeysPressed */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_getPrevPress },
-    JS_ROM_VALUE(1318) /* getPrevPress */,
+    JS_ROM_VALUE(1323) /* getPrevPress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_getSelPress },
-    JS_ROM_VALUE(1323) /* getSelPress */,
+    JS_ROM_VALUE(1328) /* getSelPress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_getEscPress },
-    JS_ROM_VALUE(1327) /* getEscPress */,
+    JS_ROM_VALUE(1332) /* getEscPress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_getNextPress },
-    JS_ROM_VALUE(1331) /* getNextPress */,
+    JS_ROM_VALUE(1336) /* getNextPress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_getRotarySteps },
-    JS_ROM_VALUE(1336) /* getRotarySteps */,
+    JS_ROM_VALUE(1341) /* getRotarySteps */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_getAnyPress },
-    JS_ROM_VALUE(1341) /* getAnyPress */,
+    JS_ROM_VALUE(1346) /* getAnyPress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_setLongPress },
-    JS_ROM_VALUE(1345) /* setLongPress */,
+    JS_ROM_VALUE(1350) /* setLongPress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_notifyBlink },
-    JS_ROM_VALUE(1355) /* blink */,
+    JS_ROM_VALUE(1360) /* blink */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_micRecordWav },
-    JS_ROM_VALUE(1360) /* recordWav */,
+    JS_ROM_VALUE(1365) /* recordWav */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_micCaptureSamples },
-    JS_ROM_VALUE(1364) /* captureSamples */,
+    JS_ROM_VALUE(1369) /* captureSamples */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_rfidRead },
     JS_ROM_VALUE(1227) /* read */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_rfidReadUID },
-    JS_ROM_VALUE(1372) /* readUID */,
+    JS_ROM_VALUE(1377) /* readUID */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_rfidWrite },
     JS_ROM_VALUE(1224) /* write */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_rfidSave },
-    JS_ROM_VALUE(1375) /* save */,
+    JS_ROM_VALUE(1380) /* save */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_rfidLoad },
     JS_ROM_VALUE(788) /* load */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_rfidClear },
-    JS_ROM_VALUE(1378) /* clear */,
+    JS_ROM_VALUE(1383) /* clear */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_rfid_AddMifareKey },
-    JS_ROM_VALUE(1381) /* addMifareKey */,
+    JS_ROM_VALUE(1386) /* addMifareKey */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_srixRead },
-    JS_ROM_VALUE(1386) /* srixRead */,
+    JS_ROM_VALUE(1391) /* srixRead */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_srixWrite },
-    JS_ROM_VALUE(1390) /* srixWrite */,
+    JS_ROM_VALUE(1395) /* srixWrite */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_srixSave },
-    JS_ROM_VALUE(1394) /* srixSave */,
+    JS_ROM_VALUE(1399) /* srixSave */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_srixLoad },
-    JS_ROM_VALUE(1398) /* srixLoad */,
+    JS_ROM_VALUE(1403) /* srixLoad */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_srixClear },
-    JS_ROM_VALUE(1402) /* srixClear */,
+    JS_ROM_VALUE(1407) /* srixClear */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_srixWriteBlock },
-    JS_ROM_VALUE(1406) /* srixWriteBlock */,
+    JS_ROM_VALUE(1411) /* srixWriteBlock */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_runtimeToBackground },
-    JS_ROM_VALUE(1414) /* toBackground */,
+    JS_ROM_VALUE(1419) /* toBackground */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_runtimeToForeground },
-    JS_ROM_VALUE(1419) /* toForeground */,
+    JS_ROM_VALUE(1424) /* toForeground */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_runtimeIsForeground },
-    JS_ROM_VALUE(1424) /* isForeground */,
+    JS_ROM_VALUE(1429) /* isForeground */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_runtimeMain },
-    JS_ROM_VALUE(1429) /* main */,
+    JS_ROM_VALUE(1434) /* main */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_serialPrint },
     JS_ROM_VALUE(877) /* print */,
@@ -6757,10 +6769,10 @@ static const JSCFunctionDef js_c_function_table[] = {
     JS_ROM_VALUE(880) /* println */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_serialReadln },
-    JS_ROM_VALUE(1435) /* readln */,
+    JS_ROM_VALUE(1440) /* readln */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_serialCmd },
-    JS_ROM_VALUE(1438) /* cmd */,
+    JS_ROM_VALUE(1443) /* cmd */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_serialPrint },
     JS_ROM_VALUE(1224) /* write */,
@@ -6772,7 +6784,7 @@ static const JSCFunctionDef js_c_function_table[] = {
     JS_ROM_VALUE(1227) /* read */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_storageReaddir },
-    JS_ROM_VALUE(1443) /* readdir */,
+    JS_ROM_VALUE(1448) /* readdir */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_storageRead },
     JS_ROM_VALUE(1227) /* read */,
@@ -6781,31 +6793,31 @@ static const JSCFunctionDef js_c_function_table[] = {
     JS_ROM_VALUE(1224) /* write */,
     JS_CFUNC_generic, 4, 0 },
   { { .generic = native_storageRename },
-    JS_ROM_VALUE(1446) /* rename */,
+    JS_ROM_VALUE(1451) /* rename */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_storageRemove },
-    JS_ROM_VALUE(1449) /* remove */,
+    JS_ROM_VALUE(1454) /* remove */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_storageMkdir },
-    JS_ROM_VALUE(1452) /* mkdir */,
+    JS_ROM_VALUE(1457) /* mkdir */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_storageRmdir },
-    JS_ROM_VALUE(1455) /* rmdir */,
+    JS_ROM_VALUE(1460) /* rmdir */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_storageExists },
-    JS_ROM_VALUE(1458) /* exists */,
+    JS_ROM_VALUE(1463) /* exists */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_storageSize },
-    JS_ROM_VALUE(1461) /* size */,
+    JS_ROM_VALUE(1466) /* size */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_storageCopy },
-    JS_ROM_VALUE(1464) /* copy */,
+    JS_ROM_VALUE(1469) /* copy */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_storageSpaceLittleFS },
-    JS_ROM_VALUE(1467) /* spaceLittleFS */,
+    JS_ROM_VALUE(1472) /* spaceLittleFS */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_storageSpaceSDCard },
-    JS_ROM_VALUE(1472) /* spaceSDCard */,
+    JS_ROM_VALUE(1477) /* spaceSDCard */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_subghzTransmitFile },
     JS_ROM_VALUE(1257) /* transmitFile */,
@@ -6823,154 +6835,154 @@ static const JSCFunctionDef js_c_function_table[] = {
     JS_ROM_VALUE(1221) /* scan */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_subghzSetFrequency },
-    JS_ROM_VALUE(1479) /* setFrequency */,
+    JS_ROM_VALUE(1484) /* setFrequency */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_subghzTxSetup },
-    JS_ROM_VALUE(1484) /* txSetup */,
+    JS_ROM_VALUE(1489) /* txSetup */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_subghzTxPulses },
-    JS_ROM_VALUE(1487) /* txPulses */,
+    JS_ROM_VALUE(1492) /* txPulses */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_subghzTxEnd },
-    JS_ROM_VALUE(1491) /* txEnd */,
+    JS_ROM_VALUE(1496) /* txEnd */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiConnected },
-    JS_ROM_VALUE(1497) /* connected */,
+    JS_ROM_VALUE(1502) /* connected */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiConnectDialog },
-    JS_ROM_VALUE(1501) /* connectDialog */,
+    JS_ROM_VALUE(1506) /* connectDialog */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiConnect },
-    JS_ROM_VALUE(1506) /* connect */,
+    JS_ROM_VALUE(1511) /* connect */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_wifiScan },
     JS_ROM_VALUE(1221) /* scan */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiDisconnect },
-    JS_ROM_VALUE(1509) /* disconnect */,
+    JS_ROM_VALUE(1514) /* disconnect */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_httpFetch },
-    JS_ROM_VALUE(1513) /* httpFetch */,
+    JS_ROM_VALUE(1518) /* httpFetch */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiMACAddress },
-    JS_ROM_VALUE(1517) /* getMACAddress */,
+    JS_ROM_VALUE(1522) /* getMACAddress */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_ipAddress },
-    JS_ROM_VALUE(1522) /* getIPAddress */,
+    JS_ROM_VALUE(1527) /* getIPAddress */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiDeauth },
-    JS_ROM_VALUE(1527) /* deauth */,
+    JS_ROM_VALUE(1532) /* deauth */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_wifiDeauthAll },
-    JS_ROM_VALUE(1530) /* deauthAll */,
+    JS_ROM_VALUE(1535) /* deauthAll */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiBeaconSpam },
-    JS_ROM_VALUE(1534) /* beaconSpam */,
+    JS_ROM_VALUE(1539) /* beaconSpam */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_wifiSniffHandshake },
-    JS_ROM_VALUE(1538) /* sniffHandshake */,
+    JS_ROM_VALUE(1543) /* sniffHandshake */,
     JS_CFUNC_generic, 4, 0 },
   { { .generic = native_wifiInjectPacket },
-    JS_ROM_VALUE(1543) /* injectPacket */,
+    JS_ROM_VALUE(1548) /* injectPacket */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiSendRaw80211 },
-    JS_ROM_VALUE(1548) /* sendRaw80211 */,
+    JS_ROM_VALUE(1553) /* sendRaw80211 */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_wifiCaptureStart },
-    JS_ROM_VALUE(1553) /* captureStart */,
+    JS_ROM_VALUE(1558) /* captureStart */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiCaptureStop },
-    JS_ROM_VALUE(1558) /* captureStop */,
+    JS_ROM_VALUE(1563) /* captureStop */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_wifiGetCapturedPackets },
-    JS_ROM_VALUE(1562) /* getCapturedPackets */,
+    JS_ROM_VALUE(1567) /* getCapturedPackets */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiSetPromiscuous },
-    JS_ROM_VALUE(1568) /* setPromiscuous */,
+    JS_ROM_VALUE(1573) /* setPromiscuous */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiPortal },
-    JS_ROM_VALUE(1573) /* portal */,
+    JS_ROM_VALUE(1578) /* portal */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_wifiInjectDns },
-    JS_ROM_VALUE(1576) /* injectDns */,
+    JS_ROM_VALUE(1581) /* injectDns */,
     JS_CFUNC_generic, 5, 0 },
   { { .generic = native_wifiInjectHttp },
-    JS_ROM_VALUE(1580) /* injectHttp */,
+    JS_ROM_VALUE(1585) /* injectHttp */,
     JS_CFUNC_generic, 5, 0 },
   { { .generic = native_wifiInjectHttpRedirect },
-    JS_ROM_VALUE(1584) /* injectHttpRedirect */,
+    JS_ROM_VALUE(1589) /* injectHttpRedirect */,
     JS_CFUNC_generic, 5, 0 },
   { { .generic = native_wifiInjectHtml },
-    JS_ROM_VALUE(1590) /* injectHtml */,
+    JS_ROM_VALUE(1595) /* injectHtml */,
     JS_CFUNC_generic, 5, 0 },
   { { .generic = native_wifiPacketInfo },
-    JS_ROM_VALUE(1594) /* packetInfo */,
+    JS_ROM_VALUE(1599) /* packetInfo */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_wifiSsdp },
-    JS_ROM_VALUE(1598) /* ssdp */,
+    JS_ROM_VALUE(1603) /* ssdp */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_wifiMdnsCast },
-    JS_ROM_VALUE(1601) /* mdnsCast */,
+    JS_ROM_VALUE(1606) /* mdnsCast */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_wifiServeFile },
-    JS_ROM_VALUE(1605) /* serveFile */,
+    JS_ROM_VALUE(1610) /* serveFile */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_wifiServeStop },
-    JS_ROM_VALUE(1609) /* serveStop */,
+    JS_ROM_VALUE(1614) /* serveStop */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiApStart },
-    JS_ROM_VALUE(1613) /* apStart */,
+    JS_ROM_VALUE(1618) /* apStart */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_wifiApStop },
-    JS_ROM_VALUE(1616) /* apStop */,
+    JS_ROM_VALUE(1621) /* apStop */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_wifiCastImage },
-    JS_ROM_VALUE(1619) /* castImage */,
+    JS_ROM_VALUE(1624) /* castImage */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_bleScan },
     JS_ROM_VALUE(1221) /* scan */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleAdvertise },
-    JS_ROM_VALUE(1625) /* advertise */,
+    JS_ROM_VALUE(1630) /* advertise */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleStopAdvertise },
-    JS_ROM_VALUE(1629) /* stopAdvertise */,
+    JS_ROM_VALUE(1634) /* stopAdvertise */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleSpam },
-    JS_ROM_VALUE(1634) /* spam */,
+    JS_ROM_VALUE(1639) /* spam */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleSpamModes },
-    JS_ROM_VALUE(1637) /* spamModes */,
+    JS_ROM_VALUE(1642) /* spamModes */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleInit },
-    JS_ROM_VALUE(1641) /* init */,
+    JS_ROM_VALUE(1646) /* init */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleSetAddress },
-    JS_ROM_VALUE(1644) /* setAddress */,
+    JS_ROM_VALUE(1649) /* setAddress */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleConnect },
-    JS_ROM_VALUE(1506) /* connect */,
+    JS_ROM_VALUE(1511) /* connect */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleDisconnect },
-    JS_ROM_VALUE(1509) /* disconnect */,
+    JS_ROM_VALUE(1514) /* disconnect */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleIsConnected },
-    JS_ROM_VALUE(1648) /* isConnected */,
+    JS_ROM_VALUE(1653) /* isConnected */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleAddress },
-    JS_ROM_VALUE(1652) /* address */,
+    JS_ROM_VALUE(1657) /* address */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleServices },
-    JS_ROM_VALUE(1655) /* services */,
+    JS_ROM_VALUE(1660) /* services */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleGetService },
-    JS_ROM_VALUE(1659) /* getService */,
+    JS_ROM_VALUE(1664) /* getService */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleCharacteristics },
-    JS_ROM_VALUE(1663) /* characteristics */,
+    JS_ROM_VALUE(1668) /* characteristics */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleGetCharacteristic },
-    JS_ROM_VALUE(1668) /* getCharacteristic */,
+    JS_ROM_VALUE(1673) /* getCharacteristic */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleRead },
     JS_ROM_VALUE(1227) /* read */,
@@ -6979,79 +6991,79 @@ static const JSCFunctionDef js_c_function_table[] = {
     JS_ROM_VALUE(1224) /* write */,
     JS_CFUNC_generic, 4, 0 },
   { { .generic = native_bleNotify },
-    JS_ROM_VALUE(1674) /* notify */,
+    JS_ROM_VALUE(1679) /* notify */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_blePollEvents },
-    JS_ROM_VALUE(1677) /* pollEvents */,
+    JS_ROM_VALUE(1682) /* pollEvents */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleCaptureStart },
-    JS_ROM_VALUE(1553) /* captureStart */,
+    JS_ROM_VALUE(1558) /* captureStart */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleCaptureStop },
-    JS_ROM_VALUE(1558) /* captureStop */,
+    JS_ROM_VALUE(1563) /* captureStop */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleCaptureRunning },
-    JS_ROM_VALUE(1681) /* captureRunning */,
+    JS_ROM_VALUE(1686) /* captureRunning */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleCaptureCount },
-    JS_ROM_VALUE(1686) /* captureCount */,
+    JS_ROM_VALUE(1691) /* captureCount */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleCaptureClear },
-    JS_ROM_VALUE(1691) /* captureClear */,
+    JS_ROM_VALUE(1696) /* captureClear */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleCaptureList },
-    JS_ROM_VALUE(1696) /* captureList */,
+    JS_ROM_VALUE(1701) /* captureList */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleCaptureReplay },
-    JS_ROM_VALUE(1700) /* captureReplay */,
+    JS_ROM_VALUE(1705) /* captureReplay */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleCaptureSave },
-    JS_ROM_VALUE(1705) /* captureSave */,
+    JS_ROM_VALUE(1710) /* captureSave */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_bleCaptureLoad },
-    JS_ROM_VALUE(1709) /* captureLoad */,
+    JS_ROM_VALUE(1714) /* captureLoad */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleCaptureAnalyze },
-    JS_ROM_VALUE(1713) /* captureAnalyze */,
+    JS_ROM_VALUE(1718) /* captureAnalyze */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleRemoteTypes },
-    JS_ROM_VALUE(1718) /* remoteTypes */,
+    JS_ROM_VALUE(1723) /* remoteTypes */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_bleSetRemoteType },
-    JS_ROM_VALUE(1722) /* setRemoteType */,
+    JS_ROM_VALUE(1727) /* setRemoteType */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_bleScanDetailed },
-    JS_ROM_VALUE(1727) /* scanDetailed */,
+    JS_ROM_VALUE(1732) /* scanDetailed */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_nrf24Begin },
     JS_ROM_VALUE(1218) /* begin */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24Init },
-    JS_ROM_VALUE(1641) /* init */,
+    JS_ROM_VALUE(1646) /* init */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24Send },
-    JS_ROM_VALUE(1735) /* send */,
+    JS_ROM_VALUE(1740) /* send */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_nrf24Receive },
-    JS_ROM_VALUE(1738) /* receive */,
+    JS_ROM_VALUE(1743) /* receive */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24SetChannel },
-    JS_ROM_VALUE(1741) /* setChannel */,
+    JS_ROM_VALUE(1746) /* setChannel */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24SetDataRate },
-    JS_ROM_VALUE(1745) /* setDataRate */,
+    JS_ROM_VALUE(1750) /* setDataRate */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24SetPowerLevel },
-    JS_ROM_VALUE(1749) /* setPowerLevel */,
+    JS_ROM_VALUE(1754) /* setPowerLevel */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24SetAddress },
-    JS_ROM_VALUE(1644) /* setAddress */,
+    JS_ROM_VALUE(1649) /* setAddress */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24StartListening },
-    JS_ROM_VALUE(1754) /* startListening */,
+    JS_ROM_VALUE(1759) /* startListening */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_nrf24StopListening },
-    JS_ROM_VALUE(1759) /* stopListening */,
+    JS_ROM_VALUE(1764) /* stopListening */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_nrf24Available },
     JS_ROM_VALUE(1245) /* available */,
@@ -7060,226 +7072,226 @@ static const JSCFunctionDef js_c_function_table[] = {
     JS_ROM_VALUE(1227) /* read */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_nrf24IsConnected },
-    JS_ROM_VALUE(1648) /* isConnected */,
+    JS_ROM_VALUE(1653) /* isConnected */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_nrf24SetPromiscuousMode },
-    JS_ROM_VALUE(1764) /* setPromiscuousMode */,
+    JS_ROM_VALUE(1769) /* setPromiscuousMode */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24SetFrequencyHopMode },
-    JS_ROM_VALUE(1770) /* setFrequencyHopMode */,
+    JS_ROM_VALUE(1775) /* setFrequencyHopMode */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24ScanAllChannels },
-    JS_ROM_VALUE(1776) /* scanAllChannels */,
+    JS_ROM_VALUE(1781) /* scanAllChannels */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24CaptureRaw },
-    JS_ROM_VALUE(1781) /* captureRaw */,
+    JS_ROM_VALUE(1786) /* captureRaw */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24CaptureMultiFreq },
-    JS_ROM_VALUE(1785) /* captureMultiFreq */,
+    JS_ROM_VALUE(1790) /* captureMultiFreq */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24ReplayRaw },
-    JS_ROM_VALUE(1791) /* replayRaw */,
+    JS_ROM_VALUE(1796) /* replayRaw */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_nrf24SaveSignal },
-    JS_ROM_VALUE(1795) /* saveSignal */,
+    JS_ROM_VALUE(1800) /* saveSignal */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_nrf24LoadSignal },
-    JS_ROM_VALUE(1799) /* loadSignal */,
+    JS_ROM_VALUE(1804) /* loadSignal */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24AnalyzeSignal },
-    JS_ROM_VALUE(1803) /* analyzeSignal */,
+    JS_ROM_VALUE(1808) /* analyzeSignal */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24SetFrequencyRange },
-    JS_ROM_VALUE(1808) /* setFrequencyRange */,
+    JS_ROM_VALUE(1813) /* setFrequencyRange */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_nrf24DetectMultiFreqSignals },
-    JS_ROM_VALUE(1814) /* detectMultiFreqSignals */,
+    JS_ROM_VALUE(1819) /* detectMultiFreqSignals */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24CaptureChannels },
-    JS_ROM_VALUE(1821) /* captureChannels */,
+    JS_ROM_VALUE(1826) /* captureChannels */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_nrf24SetProfile },
-    JS_ROM_VALUE(1826) /* setProfile */,
+    JS_ROM_VALUE(1831) /* setProfile */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_nrf24GetProfile },
-    JS_ROM_VALUE(1830) /* getProfile */,
+    JS_ROM_VALUE(1835) /* getProfile */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_ledSetColor },
-    JS_ROM_VALUE(1836) /* setColor */,
+    JS_ROM_VALUE(1841) /* setColor */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_ledSetBrightness },
     JS_ROM_VALUE(1086) /* setBrightness */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_ledOff },
-    JS_ROM_VALUE(1840) /* off */,
+    JS_ROM_VALUE(1845) /* off */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_ledBlink },
-    JS_ROM_VALUE(1355) /* blink */,
+    JS_ROM_VALUE(1360) /* blink */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_menuShow },
-    JS_ROM_VALUE(1845) /* show */,
+    JS_ROM_VALUE(1850) /* show */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_menuShowMainBorder },
-    JS_ROM_VALUE(1848) /* showMainBorder */,
+    JS_ROM_VALUE(1853) /* showMainBorder */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_menuShowMainBorderWithTitle },
-    JS_ROM_VALUE(1853) /* showMainBorderWithTitle */,
+    JS_ROM_VALUE(1858) /* showMainBorderWithTitle */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_menuPrintTitle },
-    JS_ROM_VALUE(1860) /* printTitle */,
+    JS_ROM_VALUE(1865) /* printTitle */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_menuPrintSubtitle },
-    JS_ROM_VALUE(1864) /* printSubtitle */,
+    JS_ROM_VALUE(1869) /* printSubtitle */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_menuDisplayMessage },
-    JS_ROM_VALUE(1869) /* displayMessage */,
+    JS_ROM_VALUE(1874) /* displayMessage */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_arpSpoofStart },
-    JS_ROM_VALUE(1878) /* start */,
+    JS_ROM_VALUE(1883) /* start */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_arpSpoofStop },
-    JS_ROM_VALUE(1881) /* stop */,
+    JS_ROM_VALUE(1886) /* stop */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_arpSpoofGetStatus },
-    JS_ROM_VALUE(1884) /* getStatus */,
+    JS_ROM_VALUE(1889) /* getStatus */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_arpSpoofGetTargets },
-    JS_ROM_VALUE(1888) /* getTargets */,
+    JS_ROM_VALUE(1893) /* getTargets */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_dnsSpoofStart },
-    JS_ROM_VALUE(1878) /* start */,
+    JS_ROM_VALUE(1883) /* start */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_dnsSpoofStartAll },
-    JS_ROM_VALUE(1896) /* startAll */,
+    JS_ROM_VALUE(1901) /* startAll */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_dnsSpoofStop },
-    JS_ROM_VALUE(1881) /* stop */,
+    JS_ROM_VALUE(1886) /* stop */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dnsSpoofGetStatus },
-    JS_ROM_VALUE(1884) /* getStatus */,
+    JS_ROM_VALUE(1889) /* getStatus */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dnsSpoofClearRules },
-    JS_ROM_VALUE(1900) /* clearRules */,
+    JS_ROM_VALUE(1905) /* clearRules */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_httpInterceptorStart },
-    JS_ROM_VALUE(1878) /* start */,
+    JS_ROM_VALUE(1883) /* start */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_httpInterceptorStop },
-    JS_ROM_VALUE(1881) /* stop */,
+    JS_ROM_VALUE(1886) /* stop */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_httpInterceptorAddRedirect },
-    JS_ROM_VALUE(1909) /* addRedirect */,
+    JS_ROM_VALUE(1914) /* addRedirect */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_httpInterceptorAddInjection },
-    JS_ROM_VALUE(1913) /* addInjection */,
+    JS_ROM_VALUE(1918) /* addInjection */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_httpInterceptorClearRules },
-    JS_ROM_VALUE(1900) /* clearRules */,
+    JS_ROM_VALUE(1905) /* clearRules */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_httpInterceptorGetInterceptedData },
-    JS_ROM_VALUE(1918) /* getInterceptedData */,
+    JS_ROM_VALUE(1923) /* getInterceptedData */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderCreate },
     JS_ROM_VALUE(242) /* create */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderList },
-    JS_ROM_VALUE(1929) /* list */,
+    JS_ROM_VALUE(1934) /* list */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderLoad },
     JS_ROM_VALUE(788) /* load */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderRun },
-    JS_ROM_VALUE(1932) /* run */,
+    JS_ROM_VALUE(1937) /* run */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_scriptFolderClose },
-    JS_ROM_VALUE(1934) /* close */,
+    JS_ROM_VALUE(1939) /* close */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderIsRunning },
-    JS_ROM_VALUE(1937) /* isRunning */,
+    JS_ROM_VALUE(1942) /* isRunning */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderGetAllScripts },
-    JS_ROM_VALUE(1941) /* getAllScripts */,
+    JS_ROM_VALUE(1946) /* getAllScripts */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_scriptFolderStop },
-    JS_ROM_VALUE(1881) /* stop */,
+    JS_ROM_VALUE(1886) /* stop */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderKill },
-    JS_ROM_VALUE(1946) /* kill */,
+    JS_ROM_VALUE(1951) /* kill */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderSetShared },
-    JS_ROM_VALUE(1949) /* setShared */,
+    JS_ROM_VALUE(1954) /* setShared */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_scriptFolderGetShared },
-    JS_ROM_VALUE(1953) /* getShared */,
+    JS_ROM_VALUE(1958) /* getShared */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_scriptFolderClearShared },
-    JS_ROM_VALUE(1957) /* clearShared */,
+    JS_ROM_VALUE(1962) /* clearShared */,
     JS_CFUNC_generic, 0, 0 },
   { { .constructor = NULL },
-    JS_ROM_VALUE(1961) /* TimersState */,
+    JS_ROM_VALUE(1966) /* TimersState */,
     JS_CFUNC_constructor, 0, JS_CLASS_TIMERS_STATE },
   { { .constructor = native_createSprite },
-    JS_ROM_VALUE(1965) /* Sprite */,
+    JS_ROM_VALUE(1970) /* Sprite */,
     JS_CFUNC_constructor, 0, JS_CLASS_SPRITE },
   { { .generic = native_pushSprite },
-    JS_ROM_VALUE(1968) /* pushSprite */,
+    JS_ROM_VALUE(1973) /* pushSprite */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_deleteSprite },
-    JS_ROM_VALUE(1972) /* deleteSprite */,
+    JS_ROM_VALUE(1977) /* deleteSprite */,
     JS_CFUNC_generic, 0, 0 },
   { { .constructor = native_dialogCreateTextViewer },
-    JS_ROM_VALUE(1977) /* TextViewer */,
+    JS_ROM_VALUE(1982) /* TextViewer */,
     JS_CFUNC_constructor, 0, JS_CLASS_TEXTVIEWER },
   { { .generic = native_dialogCreateTextViewerDraw },
-    JS_ROM_VALUE(1981) /* draw */,
+    JS_ROM_VALUE(1986) /* draw */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dialogCreateTextViewerScrollUp },
-    JS_ROM_VALUE(1984) /* scrollUp */,
+    JS_ROM_VALUE(1989) /* scrollUp */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dialogCreateTextViewerScrollDown },
-    JS_ROM_VALUE(1988) /* scrollDown */,
+    JS_ROM_VALUE(1993) /* scrollDown */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dialogCreateTextViewerScrollToLine },
-    JS_ROM_VALUE(1992) /* scrollToLine */,
+    JS_ROM_VALUE(1997) /* scrollToLine */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_dialogCreateTextViewerGetLine },
-    JS_ROM_VALUE(1997) /* getLine */,
+    JS_ROM_VALUE(2002) /* getLine */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_dialogCreateTextViewerGetMaxLines },
-    JS_ROM_VALUE(2000) /* getMaxLines */,
+    JS_ROM_VALUE(2005) /* getMaxLines */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dialogCreateTextViewerGetVisibleText },
-    JS_ROM_VALUE(2004) /* getVisibleText */,
+    JS_ROM_VALUE(2009) /* getVisibleText */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dialogCreateTextViewerClear },
-    JS_ROM_VALUE(1378) /* clear */,
+    JS_ROM_VALUE(1383) /* clear */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_dialogCreateTextViewerFromString },
-    JS_ROM_VALUE(2009) /* setText */,
+    JS_ROM_VALUE(2014) /* setText */,
     JS_CFUNC_generic, 1, 0 },
   { { .generic = native_dialogCreateTextViewerClose },
-    JS_ROM_VALUE(1934) /* close */,
+    JS_ROM_VALUE(1939) /* close */,
     JS_CFUNC_generic, 0, 0 },
   { { .constructor = NULL },
-    JS_ROM_VALUE(2012) /* Gif */,
+    JS_ROM_VALUE(2017) /* Gif */,
     JS_CFUNC_constructor, 0, JS_CLASS_GIF },
   { { .generic = native_gifPlayFrame },
-    JS_ROM_VALUE(2014) /* gifPlayFrame */,
+    JS_ROM_VALUE(2019) /* gifPlayFrame */,
     JS_CFUNC_generic, 3, 0 },
   { { .generic = native_gifDimensions },
-    JS_ROM_VALUE(2019) /* gifDimensions */,
+    JS_ROM_VALUE(2024) /* gifDimensions */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_gifReset },
-    JS_ROM_VALUE(2024) /* gifReset */,
+    JS_ROM_VALUE(2029) /* gifReset */,
     JS_CFUNC_generic, 0, 0 },
   { { .generic = native_gifClose },
-    JS_ROM_VALUE(2028) /* gifClose */,
+    JS_ROM_VALUE(2033) /* gifClose */,
     JS_CFUNC_generic, 1, 0 },
   { { .constructor = NULL },
-    JS_ROM_VALUE(2032) /* Buffer */,
+    JS_ROM_VALUE(2037) /* Buffer */,
     JS_CFUNC_constructor, 0, JS_CLASS_BUFFER },
   { { .generic = native_buffer_from },
-    JS_ROM_VALUE(2035) /* from */,
+    JS_ROM_VALUE(2040) /* from */,
     JS_CFUNC_generic, 2, 0 },
   { { .generic = native_buffer_toString },
     JS_ROM_VALUE(136) /* toString */,
@@ -7373,10 +7385,10 @@ const JSSTDLibraryDef js_stdlib = {
   js_stdlib_table,
   js_c_function_table,
   js_c_finalizer_table,
-  5548,
+  5557,
   64,
-  2045,
-  5359,
+  2050,
+  5368,
   JS_CLASS_COUNT,
 };
 

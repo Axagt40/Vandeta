@@ -7,7 +7,10 @@
 #include <globals.h>
 
 #ifdef USB_as_HID
-#include <USBHIDKeyboard.h>
+// Angle brackets resolve to the framework's keyboard header, which
+// declares its own KeyReport and clashes with Bad_Usb_Lib's. This is the
+// local one, the class that actually implements HIDInterface.
+#include "../../../lib/Bad_Usb_Lib/USBHIDKeyboard.h"
 #else
 #include <CH9329_Keyboard.h>
 #endif
