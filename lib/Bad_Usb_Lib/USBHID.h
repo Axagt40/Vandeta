@@ -77,4 +77,6 @@ public:
     static bool addDevice(USBHIDDevice *device, uint16_t descriptor_len);
 };
 
+void tinyusb_hid_reload_descriptors(void);
+
 #endif /* CONFIG_TINYUSB_HID_ENABLED */
