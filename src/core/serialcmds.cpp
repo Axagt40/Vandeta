@@ -125,6 +125,13 @@ void drainSerialCmdQueue() {
 
 void _serialCmdsTaskLoop(void *pvParameters) {
     Serial.begin(115200);
+    // A host that is not draining the USB CDC port (Wi-Fi-only automation, a
+    // closed terminal window) leaves the USB-Serial/JTAG TX FIFO full. The
+    // driver's default 100 ms timeout times 20 retries can block a console
+    // command for seconds, filling the two-slot command queue so /cm answers
+    // 400 and the WebUI bridge appears dead. Bound each write instead: drop
+    // output for a stalled host rather than blocking the console task.
+    Serial.setTxTimeoutMs(5);
     while (1) {
         handleSerialCommands(serialCli);
         // While a page owns the port (USB Ethernet bridge), the housekeeping

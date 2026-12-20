@@ -1,32 +1,33 @@
 /*
- * wifihid - DualShock 4, keyboard and mouse over USB, commanded over WiFi.
+ * wifihid - WiFi HID: gamepad (DS4 profile), keyboard and mouse over USB,
+ * commanded over WiFi.
  *
- * One entry, one server, one HID interface. The report descriptor carries three
- * top-level collections with distinct report IDs:
+ * One entry, one server, one HID device. The active personality supplies its
+ * own report and configuration descriptors (ds4_ps4_profile.h for DS4, and a
+ * compact keyboard or mouse descriptor otherwise), and a `mode` command
+ * switches the report stream, identity (VID/PID/strings) and descriptors on
+ * the fly by detaching and re-attaching the USB device, so the host re-reads
+ * them without a reboot.
  *
- *   0x01  DualShock 4 (Sony's 467-byte descriptor, 63-byte report 0x01)
- *   0x02  USB keyboard (8-byte boot report)
- *   0x03  USB relative mouse (5-byte report)
- *
- * Only CFG_TUD_HID=1 is compiled into this framework, so the personalities
- * cannot be separate HID interfaces. They share the one interrupt endpoint the
- * project's own USBHID fork builds, and a `mode` command switches both the
- * active report stream and the device identity (VID/PID/strings) on the fly by
- * detaching and re-attaching the USB device, so the host re-reads descriptors
- * without a reboot.
- *
- * The DS4 report is streamed every ~4 ms while in DS4 mode: a real pad sends
- * continuously and the console expects a steady stream, not one report per
- * command. The device descriptor deliberately has a zero device class (a
- * genuine DS4 and the working third-party PS4 pad both do), unlike the
- * framework's default MISC/IAD identity.
+ * DS4 mode presents the profile the PS4 accepts: Razer 1532:0401 identity, a
+ * single HID interface with a 481-byte report descriptor and the non-zero
+ * calibration, controller, pairing and version feature reports. The report
+ * 0x01 payload is streamed every ~4 ms while in DS4 mode because the console
+ * expects a steady stream, not one report per command. Authentication feature
+ * reports F0-F2 are left unanswered/stalled, like the no-key third-party pads
+ * the console accepts at startup. The device descriptor has a zero device
+ * class, unlike the framework's default MISC/IAD identity.
  *
  * Protocol (one command per line, one reply per command)
  * -----------------------------------------------------
  *   WIFIHID 1                 greeting, sent once when a client connects
  *   mode                      report the active personality
  *   mode ds4|keyboard|mouse   switch personality on the fly (re-enumerates USB)
+ *   usbreset [ms]             detach USB, wait (default 2500 ms), re-attach and
+ *                             register the DS4 again (no physical replug)
  *   keys                      what the current personality accepts
+ *   usb                       USB mount state and recent feature report log
+ *   reboot                    reboot the board (returns to USB serial)
  *   delay <ms>                wait (max 10000)
  *   ping                      -> pong
  *   exit                      close this connection
@@ -53,9 +54,11 @@
 #include <USB.h>
 #include <WiFi.h>
 #include <tusb.h>
+#include "device/usbd_pvt.h"
 
 #include "../../../lib/Bad_Usb_Lib/USBHID.h"
 #include "../ps4pad/ds4_hid.h"
+#include "ds4_ps4_profile.h"
 
 #define WIFIHID_PORT 8099
 #define WIFIHID_HID_SETTLE_MS 1200
@@ -76,8 +79,7 @@ static const uint8_t kKeyboardReportDescriptor[] = {
 static const uint8_t kMouseReportDescriptor[] = {
     TUD_HID_REPORT_DESC_MOUSE(HID_REPORT_ID(WIFIHID_RID_MOUSE))
 };
-static const size_t kCombinedDescriptorLen =
-    sizeof(kDs4ReportDescriptor) + sizeof(kKeyboardReportDescriptor) + sizeof(kMouseReportDescriptor);
+static const size_t kCombinedDescriptorLen = 1024;
 
 // The device descriptor is ours, not the framework's: TinyUSB calls the weak
 // tud_descriptor_device_cb() defined below, and overriding it lets the identity
@@ -96,7 +98,7 @@ struct Identity {
 };
 
 static const Identity kIdentityDs4 = {
-    0x054C, 0x05C4, "Sony Computer Entertainment", "Wireless Controller"
+    0x1532, 0x0401, "Unknown", "Arduino Leonardo"
 };
 static const Identity kIdentityKeyboard = {
     0x303A, 0x8001, "Vandeta", "Wifi HID Keyboard"
@@ -106,6 +108,79 @@ static const Identity kIdentityMouse = {
 };
 
 enum WifiHidMode : uint8_t { MODE_DS4 = 0, MODE_KEYBOARD = 1, MODE_MOUSE = 2 };
+
+static WifiHidMode g_mode = MODE_DS4;
+static volatile bool g_rebootRequested = false;
+
+// DS4 profile lives in ds4_ps4_profile.h.
+
+static uint8_t g_simpleConfig[41];
+
+static const uint8_t *currentConfigDescriptor() {
+    if (g_mode == MODE_DS4) return kDs4Ps4ConfigDescriptor;
+    static const uint8_t kSimpleTemplate[41] = {
+        0x09, 0x02, 0x29, 0x00, 0x01, 0x01, 0x00, 0x80, 0x32,
+        0x09, 0x04, 0x00, 0x00, 0x02, 0x03, 0x00, 0x00, 0x00,
+        0x09, 0x21, 0x11, 0x01, 0x00, 0x01, 0x22, 0x00, 0x00,
+        0x07, 0x05, 0x81, 0x03, 0x40, 0x00, 0x01,
+        0x07, 0x05, 0x01, 0x03, 0x40, 0x00, 0x01,
+    };
+    memcpy(g_simpleConfig, kSimpleTemplate, sizeof(kSimpleTemplate));
+    size_t len = (g_mode == MODE_KEYBOARD) ? sizeof(kKeyboardReportDescriptor)
+                                            : sizeof(kMouseReportDescriptor);
+    g_simpleConfig[25] = (uint8_t)(len & 0xFF);
+    g_simpleConfig[26] = (uint8_t)(len >> 8);
+    return g_simpleConfig;
+}
+
+extern "C" uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
+    (void)index;
+    return currentConfigDescriptor();
+}
+
+// TinyUSB fails SET_CONFIGURATION when it meets an interface class with no
+// driver, so the audio interfaces only exist to satisfy the console's
+// descriptor check; this application driver consumes and ignores them.
+static void audioSkipInit(void) {}
+static bool audioSkipDeinit(void) { return true; }
+static void audioSkipReset(uint8_t rhport) { (void)rhport; }
+static uint16_t audioSkipOpen(uint8_t rhport, tusb_desc_interface_t const *desc_itf, uint16_t max_len) {
+    (void)rhport;
+    if (!desc_itf || desc_itf->bInterfaceClass != TUSB_CLASS_AUDIO) return 0;
+    const uint8_t *p = (const uint8_t *)desc_itf;
+    uint16_t used = 0;
+    while (used < max_len) {
+        uint8_t len = p[0];
+        if (len < 2) break;
+        if (used > 0 && p[1] == TUSB_DESC_INTERFACE) break;
+        if ((uint16_t)used + len > max_len) break;
+        used = (uint16_t)(used + len);
+        p += len;
+    }
+    return used >= 9 ? used : 0;
+}
+static bool audioSkipControl(uint8_t rhport, uint8_t stage, tusb_control_request_t const *request) {
+    if (stage != CONTROL_STAGE_SETUP) return true;
+    if (request->bRequest == TUSB_REQ_SET_INTERFACE) return tud_control_status(rhport, request);
+    if (request->bRequest == TUSB_REQ_GET_INTERFACE) {
+        uint8_t alt = 0;
+        return tud_control_xfer(rhport, request, &alt, 1);
+    }
+    return false;
+}
+static bool audioSkipXfer(uint8_t rhport, uint8_t ep_addr, xfer_result_t result, uint32_t xferred_bytes) {
+    (void)rhport; (void)ep_addr; (void)result; (void)xferred_bytes;
+    return true;
+}
+static const usbd_class_driver_t kAudioSkipDriver = {
+    "audio-skip", audioSkipInit, audioSkipDeinit, audioSkipReset, audioSkipOpen,
+    audioSkipControl, audioSkipXfer, NULL, NULL
+};
+extern "C" usbd_class_driver_t const *usbd_app_driver_get_cb(uint8_t *driver_count) {
+    *driver_count = 1;
+    return &kAudioSkipDriver;
+}
+
 
 static void ensureUsbDescriptorBase() {
     if (g_usbDesc.bLength == sizeof(tusb_desc_device_t)) return;
@@ -120,7 +195,7 @@ static void ensureUsbDescriptorBase() {
     g_usbDesc.bcdDevice = 0x0100;
     g_usbDesc.iManufacturer = 1;
     g_usbDesc.iProduct = 2;
-    g_usbDesc.iSerialNumber = 3;
+    g_usbDesc.iSerialNumber = 0;
     g_usbDesc.bNumConfigurations = 1;
     uint64_t mac = ESP.getEfuseMac();
     snprintf(g_usbSerial, sizeof(g_usbSerial), "%04X%08X",
@@ -175,6 +250,20 @@ namespace {
 
 // ---------------------------------------------------------------- USB device
 
+struct UsbEvent {
+    uint8_t kind;
+    uint8_t id;
+    uint16_t len;
+};
+static UsbEvent g_usbEvents[16];
+static volatile uint8_t g_usbEventCount = 0;
+
+static void usbLog(uint8_t kind, uint8_t id, uint16_t len) {
+    uint8_t slot = (uint8_t)(g_usbEventCount & 15);
+    g_usbEvents[slot] = {kind, id, len};
+    g_usbEventCount = (uint8_t)(g_usbEventCount + 1);
+}
+
 class WifiHidDevice : public USBHIDDevice {
 public:
     WifiHidDevice() {
@@ -189,7 +278,14 @@ public:
         ds4[2] = 0x80;
         ds4[3] = 0x80;
         ds4[4] = 0x08; // D-pad released
-        ds4[11] = 0x03; // battery: wired, charged
+        ds4[11] = 0x11; // battery: wired, charged
+        ds4[23] = 0x20; // accelerometer Z rest value
+        // Touchpad contact bytes (report bytes 35 and 39): bit 7 set means no
+        // finger. Left at 0 the PS4 reads a finger held down at (0,0), switches
+        // its on-screen keyboard to free touchpad-pointer mode and ignores the
+        // d-pad.
+        ds4[34] = 0x80;
+        ds4[38] = 0x80;
     }
 
     void begin() { hid.begin(); }
@@ -220,55 +316,74 @@ public:
 
         ds4[7] = (buttons & (1u << PAD_BUTTON_L2)) ? 0xFF : 0x00;
         ds4[8] = (buttons & (1u << PAD_BUTTON_R2)) ? 0xFF : 0x00;
-        ds4[11] = 0x03;
-        return hid.SendReport(WIFIHID_RID_DS4, ds4, sizeof(ds4), 6);
+        timestamp++;
+        ds4[9] = (uint8_t)(timestamp & 0xFF);
+        ds4[10] = (uint8_t)(timestamp >> 8);
+        ds4[11] = 0x11;
+        ds4[22] = 0x00;
+        ds4[23] = 0x20;
+        // Report-complete only fires after the host polls the interrupt IN
+        // endpoint (Linux/PS4 poll every few ms); 6 ms raced the poll and made
+        // SendReport() report failure even though the report was delivered.
+        return hid.SendReport(WIFIHID_RID_DS4, ds4, sizeof(ds4), 30);
     }
 
     bool sendKeyboard(uint8_t modifier, uint8_t key1) {
         uint8_t r[8] = {modifier, 0, key1, 0, 0, 0, 0, 0};
-        return hid.SendReport(WIFIHID_RID_KEYBOARD, r, sizeof(r), 10);
+        return hid.SendReport(WIFIHID_RID_KEYBOARD, r, sizeof(r), 30);
     }
 
     bool sendMouse(uint8_t buttons, int8_t x, int8_t y, int8_t wheel, int8_t pan = 0) {
         uint8_t r[5] = {buttons, (uint8_t)x, (uint8_t)y, (uint8_t)wheel, (uint8_t)pan};
-        return hid.SendReport(WIFIHID_RID_MOUSE, r, sizeof(r), 10);
+        return hid.SendReport(WIFIHID_RID_MOUSE, r, sizeof(r), 30);
     }
 
     uint16_t _onGetDescriptor(uint8_t *dst) override {
-        size_t off = 0;
-        memcpy(dst + off, kDs4ReportDescriptor, sizeof(kDs4ReportDescriptor));
-        off += sizeof(kDs4ReportDescriptor);
-        memcpy(dst + off, kKeyboardReportDescriptor, sizeof(kKeyboardReportDescriptor));
-        off += sizeof(kKeyboardReportDescriptor);
-        memcpy(dst + off, kMouseReportDescriptor, sizeof(kMouseReportDescriptor));
-        off += sizeof(kMouseReportDescriptor);
-        return (uint16_t)off;
+        if (g_mode == MODE_KEYBOARD) {
+            memcpy(dst, kKeyboardReportDescriptor, sizeof(kKeyboardReportDescriptor));
+            return (uint16_t)sizeof(kKeyboardReportDescriptor);
+        }
+        if (g_mode == MODE_MOUSE) {
+            memcpy(dst, kMouseReportDescriptor, sizeof(kMouseReportDescriptor));
+            return (uint16_t)sizeof(kMouseReportDescriptor);
+        }
+        memcpy(dst, kDs4Ps4ReportDescriptor, sizeof(kDs4Ps4ReportDescriptor));
+        return (uint16_t)sizeof(kDs4Ps4ReportDescriptor);
     }
 
     uint16_t _onGetFeature(uint8_t report_id, uint8_t *buffer, uint16_t len) override {
-        uint16_t want = len;
-        switch (report_id) {
-            case 0x02: want = 37; break;
-            case 0xA3: want = 49; break;
-            case 0x12: want = 16; break;
-            case 0x03: want = 48; break;
-            default: break;
+        const uint8_t *src = nullptr;
+        uint16_t srcLen = 0;
+        if (g_mode == MODE_DS4) {
+            switch (report_id) {
+                case 0x02: src = kDs4Feat0x02; srcLen = sizeof(kDs4Feat0x02); break;
+                case 0x03: src = kDs4Feat0x03; srcLen = sizeof(kDs4Feat0x03); break;
+                case 0x12: src = kDs4Feat0x12; srcLen = sizeof(kDs4Feat0x12); break;
+                case 0xA3: src = kDs4Feat0xA3; srcLen = sizeof(kDs4Feat0xA3); break;
+                case 0xF3: src = kDs4FeatF3; srcLen = sizeof(kDs4FeatF3); break;
+                default: break;
+            }
         }
-        if (want > len) want = len;
-        memset(buffer, 0, want);
-        return want;
+        if (!src) {
+            usbLog('G', report_id, 0xFFFF);
+            // Makes TinyUSB's 1 + returned length wrap to zero, which stalls
+            // GET_REPORT the same way the no-auth reference pad does.
+            return 0xFFFF;
+        }
+        if (srcLen > len) srcLen = len;
+        memcpy(buffer, src, srcLen);
+        usbLog('G', report_id, srcLen);
+        return srcLen;
     }
 
     void _onSetFeature(uint8_t report_id, const uint8_t *buffer, uint16_t len) override {
-        (void)report_id;
+        usbLog('S', report_id, len);
         (void)buffer;
-        (void)len;
     }
 
     void _onOutput(uint8_t report_id, const uint8_t *buffer, uint16_t len) override {
-        (void)report_id;
+        usbLog('O', report_id, len);
         (void)buffer;
-        (void)len;
     }
 
 private:
@@ -279,17 +394,19 @@ private:
     USBHID hid;
     uint8_t ds4[DS4_REPORT_LEN];
     uint8_t counter = 0;
+    uint16_t timestamp = 0;
 };
 
 // ---------------------------------------------------------------- state
 
 WifiHidDevice *g_dev = nullptr;
-WifiHidMode g_mode = MODE_DS4;
 bool g_usbStarted = false;
 uint32_t g_buttons = 0;
 uint8_t g_hat = PAD_HAT_CENTER;
 uint8_t g_mouseButtons = 0;
 uint32_t g_lastDs4Ms = 0;
+uint32_t g_lastPadWaitMs = 0;
+bool g_lastPadWaitOk = false;
 
 String g_addr = "";
 String g_client = "no client";
@@ -302,9 +419,8 @@ const char *modeName(WifiHidMode mode) {
 }
 
 const char *modeTitle(WifiHidMode mode) {
-    if (mode == MODE_KEYBOARD) return "WIFI HID - KEYS";
-    if (mode == MODE_MOUSE) return "WIFI HID - MOUSE";
-    return "WIFI HID - DS4";
+    (void)mode;
+    return "WIFI HID";
 }
 
 void ds4Tick();
@@ -512,11 +628,14 @@ void drawScreen() {
     int y = 40;
     tft.setCursor(8, y);
     tft.println("listening " + g_addr);
-    tft.setCursor(8, y + 18);
+    tft.setCursor(8, y + 14);
+    tft.print("mode: ");
+    tft.println(modeName(g_mode));
+    tft.setCursor(8, y + 28);
     tft.println(g_client);
-    tft.setCursor(8, y + 36);
+    tft.setCursor(8, y + 42);
     tft.println(g_last);
-    tft.setCursor(8, y + 60);
+    tft.setCursor(8, y + 62);
     tft.setTextColor(TFT_DARKGREY, bruceConfig.bgColor);
     tft.println("mode ds4|keyboard|mouse");
     tft.setCursor(8, y + 74);
@@ -531,10 +650,68 @@ void status(const String &client, const String &last) {
 
 // ---------------------------------------------------------------- actions
 
-void padApply() {
-    if (!g_dev) return;
-    g_dev->sendDs4(g_hat, g_buttons);
-    g_lastDs4Ms = millis();
+bool padApply() {
+    if (!g_dev) return false;
+    bool ok = g_dev->sendDs4(g_hat, g_buttons);
+    if (ok) g_lastDs4Ms = millis();
+    return ok;
+}
+
+// A command must not be acknowledged before its state actually reached the
+// host: right after startUsb() the console may still be enumerating, so the
+// first report (notably the PS press needed to register the pad) could be
+// dropped. Retry until the HID pipe accepts it.
+bool padApplyWait(uint32_t timeoutMs) {
+    uint32_t start = millis();
+    bool ok = false;
+    do {
+        if (!g_usbStarted) break;
+        if (tud_mounted() && padApply()) { ok = true; break; }
+        // The 4 ms DS4 stream keeps the IN endpoint busy almost all the time;
+        // a 5 ms poll can lock onto the busy phase and miss the short ready
+        // window until the timeout. Check every millisecond instead.
+        delay(1);
+    } while (millis() - start < timeoutMs);
+    g_lastPadWaitMs = millis() - start;
+    g_lastPadWaitOk = ok;
+    return ok;
+}
+
+bool sendKeyboardWait(uint8_t mod, uint8_t key, uint32_t timeoutMs = 15000) {
+    uint32_t start = millis();
+    do {
+        if (!g_usbStarted || !g_dev) return false;
+        if (tud_mounted() && g_dev->sendKeyboard(mod, key)) return true;
+        delay(1);
+    } while (millis() - start < timeoutMs);
+    return false;
+}
+
+bool mouseSendWait(int8_t x, int8_t y, int8_t wheel, uint32_t timeoutMs = 15000) {
+    uint32_t start = millis();
+    do {
+        if (!g_usbStarted || !g_dev) return false;
+        if (tud_mounted() && g_dev->sendMouse(g_mouseButtons, x, y, wheel)) return true;
+        delay(1);
+    } while (millis() - start < timeoutMs);
+    return false;
+}
+
+// Register the pad with the console: after a (re)connect the PS4 only claims
+// the DualShock once it sees the PS button. Used on startup in DS4 mode and
+// after switching back from keyboard/mouse.
+void registerDs4() {
+    if (!g_dev || g_mode != MODE_DS4) return;
+    g_buttons = 0;
+    g_hat = PAD_HAT_CENTER;
+    g_buttons |= (1u << PAD_BUTTON_PS);
+    if (!padApplyWait(15000)) {
+        g_buttons = 0;
+        return;
+    }
+    pumpDelay(200);
+    g_buttons &= ~(1u << PAD_BUTTON_PS);
+    padApplyWait(15000);
 }
 
 void releaseActive() {
@@ -569,29 +746,37 @@ void startUsb() {
 void switchMode(WifiHidMode next) {
     if (next == g_mode && g_usbStarted) return;
     releaseActive();
+    // Let the final release report complete before dropping the bus: tearing
+    // the connection down with an IN transfer still in flight leaves TinyUSB's
+    // HID endpoint busy after the next connect, so SendReport fails.
+    delay(100);
     g_mode = next;
     if (!g_usbStarted) {
         startUsb();
+        if (g_mode == MODE_DS4) registerDs4();
         return;
     }
     applyIdentity(g_mode);
+    tinyusb_hid_reload_descriptors();
     tud_disconnect();
-    delay(80);
-    tud_connect();
+    // Give the host time to notice the unplug; a short glitch can make it keep
+    // the previous identity and descriptors without re-enumerating.
     uint32_t start = millis();
-    while (!tud_mounted() && millis() - start < 1500) delay(5);
+    while (tud_mounted() && millis() - start < 500) delay(5);
+    delay(500);
+    tud_connect();
+    start = millis();
+    while (!tud_mounted() && millis() - start < 3000) delay(5);
+    delay(200);
+    if (next == MODE_DS4) registerDs4();
 }
 
-void keyboardTap(uint8_t key, uint8_t mod, uint16_t ms) {
-    if (!g_dev) return;
-    g_dev->sendKeyboard(mod, key);
+bool keyboardTap(uint8_t key, uint8_t mod, uint16_t ms) {
+    if (!g_dev) return false;
+    if (!sendKeyboardWait(mod, key)) return false;
     pumpDelay(ms ? ms : WIFIHID_TAP_MS);
-    g_dev->sendKeyboard(0, 0);
-}
-
-void mouseSend(int8_t x, int8_t y, int8_t wheel) {
-    if (!g_dev) return;
-    g_dev->sendMouse(g_mouseButtons, x, y, wheel);
+    sendKeyboardWait(0, 0);
+    return true;
 }
 
 String keyList() {
@@ -636,10 +821,13 @@ String handlePadCommand(const String &cmd, const String &rest) {
         int8_t hat = padHat(rest);
         if (hat < 0) return "err unknown hat " + rest;
         g_hat = (uint8_t)hat;
-        padApply();
+        if (!padApplyWait(5000)) {
+            g_hat = PAD_HAT_CENTER;
+            return "err pad not ready";
+        }
         pumpDelay(WIFIHID_PAD_TAP_MS);
         g_hat = PAD_HAT_CENTER;
-        padApply();
+        padApplyWait(5000);
         return "ok pad hat " + rest;
     }
     if (cmd == "press" || cmd == "release" || cmd == "hold") {
@@ -655,40 +843,54 @@ String handlePadCommand(const String &cmd, const String &rest) {
         if (bit < 0) return "err unknown button " + name;
         if (cmd == "press") {
             g_buttons |= (1u << bit);
-            padApply();
+            if (!padApplyWait(5000)) {
+                g_buttons &= ~(1u << bit);
+                return "err pad not ready";
+            }
             return "ok pad press " + name;
         }
         if (cmd == "release") {
             g_buttons &= ~(1u << bit);
-            padApply();
+            if (!padApplyWait(5000)) return "err pad not ready";
             return "ok pad release " + name;
         }
         long ms = arg.length() ? arg.toInt() : 400;
         if (ms < 1) ms = 1;
         if (ms > WIFIHID_MAX_DELAY) ms = WIFIHID_MAX_DELAY;
         g_buttons |= (1u << bit);
-        padApply();
+        if (!padApplyWait(5000)) {
+            g_buttons &= ~(1u << bit);
+            return "err pad not ready";
+        }
         pumpDelay((uint16_t)ms);
         g_buttons &= ~(1u << bit);
-        padApply();
+        padApplyWait(5000);
         return "ok pad hold " + name + " " + String(ms);
     }
     int8_t bit = padBit(cmd);
     if (bit >= 0) {
         g_buttons |= (1u << bit);
-        padApply();
-        pumpDelay(WIFIHID_PAD_TAP_MS);
+        if (!padApplyWait(5000)) {
+            g_buttons &= ~(1u << bit);
+            return "err pad not ready";
+        }
+        // The PS press that registers the pad with the console needs a little
+        // longer than a normal UI tap.
+        pumpDelay(bit == PAD_BUTTON_PS ? 200 : WIFIHID_PAD_TAP_MS);
         g_buttons &= ~(1u << bit);
-        padApply();
+        padApplyWait(5000);
         return "ok pad tap " + cmd;
     }
     int8_t hat = padHat(cmd);
     if (hat >= 0) {
         g_hat = (uint8_t)hat;
-        padApply();
+        if (!padApplyWait(5000)) {
+            g_hat = PAD_HAT_CENTER;
+            return "err pad not ready";
+        }
         pumpDelay(WIFIHID_PAD_TAP_MS);
         g_hat = PAD_HAT_CENTER;
-        padApply();
+        padApplyWait(5000);
         return "ok pad hat " + cmd;
     }
     return "err unknown pad command " + cmd;
@@ -697,7 +899,7 @@ String handlePadCommand(const String &cmd, const String &rest) {
 String handleMouseCommand(const String &sub, const String &args) {
     if (sub == "releaseall") {
         g_mouseButtons = 0;
-        mouseSend(0, 0, 0);
+        if (!mouseSendWait(0, 0, 0)) return "err mouse not ready";
         return "ok mouse releaseall";
     }
     if (sub == "move") {
@@ -727,15 +929,15 @@ String handleMouseCommand(const String &sub, const String &args) {
         if (dy > 127) dy = 127;
         if (wheel < -127) wheel = -127;
         if (wheel > 127) wheel = 127;
-        mouseSend((int8_t)dx, (int8_t)dy, (int8_t)wheel);
+        if (!mouseSendWait((int8_t)dx, (int8_t)dy, (int8_t)wheel)) return "err mouse not ready";
         return "ok mouse move " + String(dx) + " " + String(dy) + " " + String(wheel);
     }
     if (sub == "click") {
         uint8_t mask = args.length() ? mouseMask(args) : 0x01;
         if (!mask) return "err unknown button " + args;
-        g_dev->sendMouse((uint8_t)(g_mouseButtons | mask), 0, 0, 0);
+        if (!mouseSendWait((uint8_t)(g_mouseButtons | mask), 0, 0, 0)) return "err mouse not ready";
         pumpDelay(30);
-        g_dev->sendMouse(g_mouseButtons, 0, 0, 0);
+        mouseSendWait(g_mouseButtons, 0, 0, 0);
         return "ok mouse click " + String(mouseButtonName(args.length() ? args : String("left")));
     }
     if (sub == "down" || sub == "up") {
@@ -743,14 +945,14 @@ String handleMouseCommand(const String &sub, const String &args) {
         if (!mask) return "err unknown button " + args;
         if (sub == "down") g_mouseButtons |= mask;
         else g_mouseButtons &= (uint8_t)~mask;
-        mouseSend(0, 0, 0);
+        if (!mouseSendWait(0, 0, 0)) return "err mouse not ready";
         return "ok mouse " + sub + " " + String(mouseButtonName(args));
     }
     if (sub == "scroll") {
         long wheel = args.toInt();
         if (wheel < -127) wheel = -127;
         if (wheel > 127) wheel = 127;
-        mouseSend(0, 0, (int8_t)wheel);
+        if (!mouseSendWait(0, 0, (int8_t)wheel)) return "err mouse not ready";
         return "ok mouse scroll " + String(wheel);
     }
     return "err unknown mouse command " + sub;
@@ -763,9 +965,9 @@ String handleKeyboardCommand(const String &cmd, const String &rest) {
         for (size_t i = 0; i < rest.length(); i++) {
             uint8_t key = 0, mod = 0;
             if (!asciiToKey(rest.charAt(i), key, mod)) continue;
-            g_dev->sendKeyboard(mod, key);
+            if (!sendKeyboardWait(mod, key)) return "err keyboard not ready";
             pumpDelay(12);
-            g_dev->sendKeyboard(0, 0);
+            sendKeyboardWait(0, 0);
             delay(8);
             typed++;
         }
@@ -786,27 +988,27 @@ String handleKeyboardCommand(const String &cmd, const String &rest) {
             long ms = arg.length() ? arg.toInt() : 400;
             if (ms < 1) ms = 1;
             if (ms > WIFIHID_MAX_DELAY) ms = WIFIHID_MAX_DELAY;
-            keyboardTap(key, mod, (uint16_t)ms);
+            if (!keyboardTap(key, mod, (uint16_t)ms)) return "err keyboard not ready";
             return "ok hold " + name + " " + String(ms);
         }
         if (!k) return "err unknown key " + name;
         long ms = arg.length() ? arg.toInt() : 400;
         if (ms < 1) ms = 1;
         if (ms > WIFIHID_MAX_DELAY) ms = WIFIHID_MAX_DELAY;
-        g_dev->sendKeyboard(k->mod, k->key);
+        if (!sendKeyboardWait(k->mod, k->key)) return "err keyboard not ready";
         pumpDelay((uint16_t)ms);
-        g_dev->sendKeyboard(0, 0);
+        sendKeyboardWait(0, 0);
         return "ok hold " + name + " " + String(ms);
     }
     String name = (cmd == "key" || cmd == "tap") ? rest : cmd;
     const KeyName *k = findKey(name);
     uint8_t key = 0, mod = 0;
     if (!k && name.length() == 1 && asciiToKey(name.charAt(0), key, mod)) {
-        keyboardTap(key, mod, WIFIHID_TAP_MS);
+        if (!keyboardTap(key, mod, WIFIHID_TAP_MS)) return "err keyboard not ready";
         return "ok tap " + name;
     }
     if (!k) return "err unknown key " + name;
-    keyboardTap(k->key, k->mod, WIFIHID_TAP_MS);
+    if (!keyboardTap(k->key, k->mod, WIFIHID_TAP_MS)) return "err keyboard not ready";
     return "ok tap " + name;
 }
 
@@ -827,6 +1029,32 @@ String handleCommand(const String &raw) {
 
     if (cmd == "ping") return "pong";
     if (cmd == "keys") return keyList();
+    if (cmd == "reboot") {
+        g_rebootRequested = true;
+        return "ok reboot";
+    }
+    if (cmd == "usb") {
+        String out = String("ok usb mounted=") + (tud_mounted() ? "1" : "0") +
+                     " ready=" + (tud_ready() ? "1" : "0") +
+                     " susp=" + (tud_suspended() ? "1" : "0") +
+                     " hid=" + (tud_hid_n_ready(0) ? "1" : "0") +
+                     " wait=" + String((unsigned long)g_lastPadWaitMs) +
+                     (g_lastPadWaitOk ? "ok" : "fail") +
+                     " events=" + String((unsigned long)g_usbEventCount);
+        uint8_t count = g_usbEventCount > 16 ? 16 : g_usbEventCount;
+        uint8_t first = (uint8_t)(g_usbEventCount - count);
+        for (uint8_t i = 0; i < count; i++) {
+            const UsbEvent &ev = g_usbEvents[(first + i) & 15];
+            out += " ";
+            out += (char)ev.kind;
+            out += ":";
+            out += String(ev.id, HEX);
+            out += "(";
+            out += String((unsigned long)ev.len);
+            out += ")";
+        }
+        return out;
+    }
     if (cmd == "exit") return "ok bye";
 
     if (cmd == "delay") {
@@ -835,6 +1063,37 @@ String handleCommand(const String &raw) {
         if (ms > WIFIHID_MAX_DELAY) ms = WIFIHID_MAX_DELAY;
         pumpDelay((uint32_t)ms);
         return "ok delay " + String(ms);
+    }
+
+    if (cmd == "usbreset" || cmd == "reconnect") {
+        if (!g_usbStarted || !g_dev) return "err usb not started";
+        long ms = rest.length() ? rest.toInt() : 2500;
+        if (ms < 300) ms = 300;
+        if (ms > 8000) ms = 8000;
+        g_buttons = 0;
+        g_hat = PAD_HAT_CENTER;
+        releaseActive();
+        // Let the release report land, then drop the D+ pull-up so the host
+        // sees a real unplug for long enough to forget the old session.
+        delay(120);
+        tud_disconnect();
+        uint32_t start = millis();
+        while (tud_mounted() && millis() - start < 1200) delay(5);
+        delay((uint32_t)ms);
+        applyIdentity(g_mode);
+        // Do NOT reload the HID report descriptor here: the mode has not
+        // changed, and freeing it makes TinyUSB rebuild/reparse it during the
+        // console's GET_DESCRIPTOR(report) request, which the PS4 times out on
+        // (usb_hid_attach: Get Report Descriptor failed) so the pad is never
+        // polled again. Only switchMode() needs the reload.
+        tud_connect();
+        start = millis();
+        while (!tud_mounted() && millis() - start < 4000) delay(5);
+        delay(250);
+        if (g_mode == MODE_DS4) registerDs4();
+        status(g_client, "usbreset done");
+        return String("ok usbreset mounted=") + (tud_mounted() ? "1" : "0") +
+               " ms=" + String(ms);
     }
 
     if (cmd == "mode") {
@@ -936,6 +1195,7 @@ void wifihid_run() {
         delay(1500);
         return;
     }
+    registerDs4();
 
     WiFiServer server(WIFIHID_PORT);
     server.begin();
@@ -969,6 +1229,13 @@ void wifihid_run() {
             String reply = handleCommand(line);
             client.println(reply);
             client.flush();
+            if (g_rebootRequested) {
+                client.stop();
+                server.end();
+                delay(150);
+                ESP.restart();
+                return;
+            }
             String shown = line;
             shown.trim();
             if (shown.length() > 22) shown = shown.substring(0, 22);

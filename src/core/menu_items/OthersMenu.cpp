@@ -67,7 +67,7 @@ void OthersMenu::badUsbHidMenu() {
         {"HID Settings",   [=]() { setBadUSBBLEMenu(); }           },
         {"BadUSB",        [=]() { ducky_setup(hid_usb, false); }    },
         {"USB Keyboard",  [=]() { ducky_keyboard(hid_usb, false); } },
-        // Keyboard or DualShock over USB, commanded over WiFi: the board's one
+        // Gamepad, keyboard or mouse over USB, commanded over WiFi: the board's one
         // USB port is in the console, so the command channel has to be network.
         {"Wifi HID",      wifihid_setup                            },
 #endif

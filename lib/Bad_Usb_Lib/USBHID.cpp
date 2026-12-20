@@ -88,12 +88,17 @@ USBHIDDevice *tinyusb_get_device_by_report_id(uint8_t report_id) {
 
 static uint16_t tinyusb_on_get_feature(uint8_t report_id, uint8_t *buffer, uint16_t reqlen) {
     USBHIDDevice *device = tinyusb_get_device_by_report_id(report_id);
+    // Reports in a second top-level collection (DS4 auth reports F0-F3) can be
+    // missing from the parsed report_ids list; the project has one HID device,
+    // so route unknown feature IDs to it.
+    if (!device && tinyusb_loaded_hid_devices_num > 0) { device = tinyusb_hid_devices[0].device; }
     if (device) { return device->_onGetFeature(report_id, buffer, reqlen); }
     return 0;
 }
 
 static bool tinyusb_on_set_feature(uint8_t report_id, const uint8_t *buffer, uint16_t reqlen) {
     USBHIDDevice *device = tinyusb_get_device_by_report_id(report_id);
+    if (!device && tinyusb_loaded_hid_devices_num > 0) { device = tinyusb_hid_devices[0].device; }
     if (device) {
         device->_onSetFeature(report_id, buffer, reqlen);
         return true;
@@ -195,6 +200,13 @@ static bool tinyusb_load_enabled_hid_devices() {
     }
 
     return true;
+}
+
+void tinyusb_hid_reload_descriptors(void) {
+    if (tinyusb_hid_device_descriptor != NULL) {
+        free(tinyusb_hid_device_descriptor);
+        tinyusb_hid_device_descriptor = NULL;
+    }
 }
 
 extern "C" uint16_t tusb_hid_load_descriptor(uint8_t *dst, uint8_t *itf) {
@@ -406,10 +418,13 @@ bool USBHID::SendReport(uint8_t id, const void *data, size_t len, uint32_t timeo
         if (!res) {
             log_e("report %u failed", id);
         } else {
-            if (xSemaphoreTake(tinyusb_hid_device_input_sem, timeout_ms / portTICK_PERIOD_MS) != pdTRUE) {
-                log_e("report %u wait failed", id);
-                res = false;
-            }
+            // Accepted by TinyUSB into the endpoint. Report-complete pacing is
+            // best-effort: some hosts (Linux when nothing reads hidraw) delay
+            // the IN completion past any timeout even though the report is
+            // delivered, so a missed completion must not mark an accepted send
+            // as failed. Clear any stale signal for the next send.
+            (void)timeout_ms;
+            xSemaphoreTake(tinyusb_hid_device_input_sem, 0);
         }
     }
 

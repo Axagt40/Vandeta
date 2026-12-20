@@ -4,13 +4,16 @@
 #include "core/display.h"
 #include "core/i18n.h"       // i18n() for the update prompt
 #include "core/mykeyboard.h" // check()/SelPress/EscPress for the update prompt
+#include "core/radio_mem.h"
 #include "core/sd_functions.h"
 #include "core/wifi/wifi_common.h"
+#include "modules/ble/ble_common.h"
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <esp_heap_caps.h>
+#include <esp_wifi.h>
 #include <esp_ota_ops.h>
 #include <globals.h>
 #include <mbedtls/sha256.h>
@@ -232,9 +235,12 @@ static const size_t UPD_TLS_MIN_INTERNAL_FREE = 12 * 1024;
 static const size_t UPD_TLS_MIN_INTERNAL_BLOCK = 4 * 1024;
 // The handshake needs more than the floor to actually succeed: measured on this
 // board, TLS completed with 26,356 B free and failed inside esp-aes with
-// "Failed to allocate memory" (HTTPClient -5) at 16,560 B. Below this the error
-// says RAM, not "GitHub answered -5".
-static const size_t UPD_TLS_COMFORT_INTERNAL_FREE = 24 * 1024;
+// "Failed to allocate memory" (HTTPClient -5) at 16,560 B. The old comfort
+// threshold sat at 24 KB, which is ABOVE the normal post-association heap
+// (measured 19,871 B at `TLS start` on a successful fetch), so every transient
+// fetch failure on an associated board was reported as "Not enough RAM to
+// update". Only the measured floor decides the message now; anything above it
+// is reported as what it is - a release list that could not be read.
 
 /// Release BLE / a stale WebUI / a promiscuous capture, then decide from the
 /// numbers this path needs.
@@ -250,8 +256,22 @@ static const size_t UPD_TLS_COMFORT_INTERNAL_FREE = 24 * 1024;
 static bool updEnsureRadioMem() {
     const size_t freeBefore = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     const bool wifiGate = wifiEnsureRadioMem();
-    const size_t freeNow = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
-    const size_t blockNow = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    size_t freeNow = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    size_t blockNow = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    // wifiEnsureRadioMem() returns at once when the Wi-Fi driver is already up,
+    // so a board that reached the updater over an association never had BLE, the
+    // WebUI or a promiscuous capture released here. Those are the usual holders
+    // of the last internal blocks the TLS handshake needs, so reclaim them when
+    // the numbers are below what TLS actually needs before refusing the update.
+    if (freeNow < UPD_TLS_MIN_INTERNAL_FREE || blockNow < UPD_TLS_MIN_INTERNAL_BLOCK) {
+        stopBLEStack();
+        cleanlyStopWebUiForWiFiFeature();
+        esp_wifi_set_promiscuous(false);
+        esp_wifi_set_promiscuous_rx_cb(NULL);
+        vTaskDelay(pdMS_TO_TICKS(200));
+        freeNow = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+        blockNow = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    }
     Serial.printf(
         "[UPD] mem: wifiGate=%d internal free=%u (was %u) largest=%u psram=%u\n",
         (int)wifiGate,
@@ -780,9 +800,16 @@ static bool updFetchRelease(ReleaseInfo &out) {
         if (attempt < 3) {
             displayTextLine(i18n("Retrying the release list..."));
             delay(1500);
+            // Reclaim before the next TLS attempt: a failed handshake can leave
+            // fragments, and releasing BLE/WebUI here gives the retry the best
+            // chance without a reboot.
+            updEnsureRadioMem();
         }
     }
-    if (updLastHttpCode < 0 && heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < UPD_TLS_COMFORT_INTERNAL_FREE) {
+    const bool belowFloor =
+        heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < UPD_TLS_MIN_INTERNAL_FREE ||
+        heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) < UPD_TLS_MIN_INTERNAL_BLOCK;
+    if (updLastHttpCode < 0 && belowFloor) {
         displayError(i18n("Not enough RAM to update"), true);
     } else {
         displayError("Cannot read the release list", true);

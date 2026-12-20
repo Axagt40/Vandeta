@@ -206,14 +206,21 @@ record, per script and per board run, is in [docs/VERIFIED.md](docs/VERIFIED.md)
 
 ## What this build does not do
 
-* A DHCPv6-provided resolver is not retired; its IPv6 data path is blocked.
+* A resolver learned only from stateful DHCPv6 is not retired with a Router
+  Advertisement; its IPv6 DNS queries are answered over IPv6 once the board
+  claims the address the client sends them to. iOS and stateful-DHCPv6 networks
+  are untested.
 * The DoH reset needs the TLS SNI, so ECH and DoH-by-IP stay invisible.
 * Android Private DNS in strict mode shows a notification when 853 is blocked.
-* The HTTPS endpoint is self-signed, so a strict client warns.
-* A randomised MAC breaks a single-target ARP pair, and the takeover wants a
-  warm ARP entry, so the first run after a reboot can miss.
-* Resolver answers are pinned for 300 s, so a client can keep the board's answer
-  for up to five minutes after `mitm stop`.
+* The HTTPS endpoint presents a fixed self-signed identity, so a strict client
+  warns; it cannot be made a trusted certificate for arbitrary hostnames.
+* A target that changes its MAC is followed once the board's neighbour table
+  learns the new address; a client that never answers the board's ARP probe can
+  still be missed. The ARP pair is pre-warmed, so the first run after a reboot no
+  longer needs a warm victim cache.
+* Resolver answers use the `mitm.dns_ttl` tunable (default 5 s, maximum 300 s),
+  so a client may keep the board's answer until that TTL expires after
+  `mitm stop`; stopping forces TTL 0 on answers still queued.
 * The BLE MITM relay proxy is not implemented; PEAP stays the passive subset.
 * The CC1101 and the nRF24 cannot demodulate 802.11 - there is no client list,
   probe or deauth from either one.
