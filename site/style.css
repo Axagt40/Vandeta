@@ -1112,128 +1112,32 @@ details > *:not(summary) {
   color: var(--muted);
 }
 
+/* ---------- Seasonal Christmas theme (Dec 1-29 local, automatic) ---------- */
 
-/* ---------- Christmas theme on the browser flasher ---------- */
-
-.flash-festive {
-  --snow: #f4f9ff;
-  --festive-red: #d7263d;
-  --festive-green: #2f9e6e;
-}
-
-.brand-crown {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 27px;
-  height: 24px;
-  flex: none;
-}
-
-.brand-crown .brand-mark {
-  width: 25px;
-  height: 21px;
-  margin-top: 3px;
-}
-
-.brand-santa {
-  position: absolute;
-  width: 18px;
-  height: 14px;
-  top: -8px;
-  left: 1px;
-  transform: rotate(-14deg);
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
-  pointer-events: none;
-}
-
-.flash-festive .site-header {
-  border-bottom-color: rgba(215, 38, 61, 0.25);
-  box-shadow: 0 1px 0 rgba(47, 158, 110, 0.12);
-}
-
-.page-head-festive {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.festive-crown {
-  position: relative;
-  flex: none;
-  width: clamp(150px, 20vw, 240px);
-  padding: 18px 10px 6px;
-}
-
-.festive-crown img {
-  width: 100%;
-  filter: drop-shadow(0 0 26px rgba(255, 47, 135, 0.35)) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
-}
-
-.festive-santa {
-  position: absolute;
-  width: 46%;
-  top: -4px;
-  left: 22%;
-  transform: rotate(-16deg);
-  filter: drop-shadow(0 7px 7px rgba(0, 0, 0, 0.4));
-}
-
-.festive-sparkle {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff7d6;
-  box-shadow: 0 0 12px 3px rgba(255, 226, 140, 0.8);
-  animation: festive-twinkle 2.4s ease-in-out infinite;
-}
-
-.festive-sparkle.s1 { top: 6%; right: 4%; animation-delay: 0.1s; }
-.festive-sparkle.s2 { top: 42%; left: -2%; width: 5px; height: 5px; animation-delay: 0.9s; }
-.festive-sparkle.s3 { bottom: 2%; right: 18%; width: 4px; height: 4px; animation-delay: 1.5s; }
-
-@keyframes festive-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.7); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-#snowfall {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10;
-  pointer-events: none;
-}
-
+/* Decorations exist on every page but stay hidden outside the season. */
+.brand-santa,
+.festive-crown,
+#snowfall,
 .snow-pile {
   position: fixed;
-  bottom: -34px;
+  bottom: -3px;
   z-index: 0;
-  height: clamp(86px, 14vh, 150px);
-  width: clamp(170px, 26vw, 360px);
   pointer-events: none;
-  border-radius: 52% 48% 0 0 / 100% 100% 0 0;
-  background:
-    radial-gradient(120% 90% at 30% 70%, #ffffff 0%, #eef6ff 42%, #d4e6f7 74%, #bcd4ea 100%);
-  box-shadow:
-    inset 0 10px 18px rgba(255, 255, 255, 0.75),
-    inset 0 -16px 22px rgba(137, 173, 208, 0.35),
-    0 -12px 32px rgba(214, 235, 255, 0.18);
-  opacity: 0.92;
+  filter: drop-shadow(0 -6px 18px rgba(190, 220, 245, 0.2));
 }
 
-.snow-pile-left {
-  left: clamp(-110px, -5vw, -36px);
-  transform: rotate(7deg);
+html.christmas .snow-pile { display: block; }
+
+html.christmas .snow-pile-left {
+  left: clamp(-72px, -4vw, -20px);
+  width: clamp(250px, 37vw, 500px);
+  height: clamp(84px, 14vh, 150px);
 }
 
-.snow-pile-right {
-  right: clamp(-110px, -5vw, -36px);
-  transform: rotate(-7deg) scaleX(-1);
+html.christmas .snow-pile-right {
+  right: clamp(-54px, -3vw, -16px);
+  width: clamp(210px, 31vw, 420px);
+  height: clamp(76px, 12vh, 132px);
 }
 
 .festive-note {
@@ -1243,17 +1147,14 @@ details > *:not(summary) {
   color: var(--muted);
 }
 
-.flash-festive .page-head .eyebrow {
-  color: #ff7b8a;
-}
-
 @media (max-width: 640px) {
   .page-head-festive { align-items: flex-start; }
-  .festive-crown { width: 108px; padding-top: 12px; }
-  .snow-pile { width: 140px; height: 76px; bottom: -24px; }
+  html.christmas .festive-crown { width: 108px; padding-top: 12px; }
+  html.christmas .snow-pile-left { width: 190px; height: 74px; }
+  html.christmas .snow-pile-right { width: 160px; height: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #snowfall { display: none; }
+  html.christmas #snowfall { display: none; }
   .festive-sparkle { animation: none; opacity: 0.7; }
 }

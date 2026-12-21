@@ -10,6 +10,7 @@
 <meta property="og:description" content="Install, SD layout, console reference, features, build and troubleshooting for Vandeta firmware.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
+<script src="festive.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -27,6 +28,30 @@
     </nav>
   </div>
 </header>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
+  <svg class="snow-pile snow-pile-left" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGradLeft" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.5" stop-color="#eef7ff"/>
+        <stop offset="1" stop-color="#c7def1"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 150 L0 108 C22 97 44 90 70 86 C102 81 130 86 154 101 C172 112 190 118 210 112 C236 104 260 84 294 82 C334 80 378 100 420 120 L420 150 Z" fill="url(#snowGradLeft)"/>
+    <path d="M0 112 C22 101 44 94 70 90 C102 85 130 90 154 105 C172 116 190 122 210 116 C236 108 260 88 294 86 C334 84 378 104 420 124" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </svg>
+  <svg class="snow-pile snow-pile-right" viewBox="0 0 380 140" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGradRight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.55" stop-color="#eef7ff"/>
+        <stop offset="1" stop-color="#c9dff2"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 140 L0 128 C62 126 120 118 176 102 C238 84 302 60 380 52 L380 140 Z" fill="url(#snowGradRight)"/>
+    <path d="M0 130 C62 128 120 120 176 104 C238 86 302 62 380 54" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </svg>
+
 
 <main id="main">
   <section class="page-head">

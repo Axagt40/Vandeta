@@ -10,13 +10,14 @@
 <meta property="og:description" content="Custom firmware for the LilyGo T-Embed CC1101 Plus, built on Bruce 1.16.1, with a full USB console.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
+<script src="festive.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Vandeta</a>
+    <a class="brand" href="index.html"><span class="brand-crown"><span class="brand-mark" aria-hidden="true"></span><svg class="brand-santa" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 33 Q11 8 34 8 Q52 8 54 25 Q44 31 36 35 Z" fill="#d7263d"/><path d="M36 35 Q44 31 54 25 Q60 28 58 34 Q48 36 40 38 Z" fill="#b01c30"/><rect x="5" y="29" width="39" height="9" rx="4.5" fill="#f7fbff" transform="rotate(-4 24 33)"/><circle cx="57" cy="30" r="7" fill="#f7fbff"/></svg></span>Vandeta</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="index.html">Overview</a>
@@ -27,6 +28,30 @@
     </nav>
   </div>
 </header>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
+  <svg class="snow-pile snow-pile-left" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGradLeft" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.5" stop-color="#eef7ff"/>
+        <stop offset="1" stop-color="#c7def1"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 150 L0 108 C22 97 44 90 70 86 C102 81 130 86 154 101 C172 112 190 118 210 112 C236 104 260 84 294 82 C334 80 378 100 420 120 L420 150 Z" fill="url(#snowGradLeft)"/>
+    <path d="M0 112 C22 101 44 94 70 90 C102 85 130 90 154 105 C172 116 190 122 210 116 C236 108 260 88 294 86 C334 84 378 104 420 124" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </svg>
+  <svg class="snow-pile snow-pile-right" viewBox="0 0 380 140" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGradRight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.55" stop-color="#eef7ff"/>
+        <stop offset="1" stop-color="#c9dff2"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 140 L0 128 C62 126 120 118 176 102 C238 84 302 60 380 52 L380 140 Z" fill="url(#snowGradRight)"/>
+    <path d="M0 130 C62 128 120 120 176 104 C238 86 302 62 380 54" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </svg>
+
 
 <main id="main">
   <section class="hero">
