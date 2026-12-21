@@ -3,6 +3,29 @@
 Each entry was measured on the flashed image, not inferred from a build.
 Test scripts live in [`tools/tests/`](../tools/tests/).
 
+## Provenance of the PR #1 board checks
+
+All rows were measured on a **LilyGo T-Embed CC1101** (ESP32-S3, 16 MB flash,
+8 MB PSRAM) running a build based on **Bruce 1.16.1**. The 1.4 image was
+`nogit-20261116-131627` (4,993,424 B, sha256 `db660ae63353...`); the 2026-11-25
+image was `nogit-20261125-212403` (5,156,112 B, sha256 `15aaec874ad3...`).
+
+| Test | Date | Board | Base | Result |
+|------|------|-------|------|--------|
+| `t26_mitm_menus.py` | 2026-11-16 (re-run 2026-11-25) | T-Embed CC1101 | Bruce 1.16.1 | 36 pass / 0 fail / 0 skip |
+| `t50_ble_attacks.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 32 pass / 0 fail / 0 skip |
+| `t45_patch_overlay.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 35 pass / 0 fail |
+| `t48_tasks.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 21 pass / 0 fail |
+| `t44_tune.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 32 pass / 0 fail |
+| `t51_wardriver_mode.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 22 pass / 0 fail |
+| `t29_task1_settings.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 69 pass / 0 fail |
+| `t52_dhcp_starve.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | 14 pass / 0 fail / 1 declared skip (row not opened: live LAN) |
+| `t22_wardriver_identify.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | all checks passed |
+| `t23_wardriver_regressions.py` | 2026-11-16 | T-Embed CC1101 | Bruce 1.16.1 | all checks passed / 1 declared skip (needs second console) |
+
+The detailed logs for these runs are preserved in the section "Netwar
+(2026-11-25)" below and in `FREEBUFF/CHANGES.md` rows 223-227.
+
 ## WebUI mirror keeps every line (2026-12-06)
 
 Board `nogit-20261205-230134` (5,380,320 B, sha256 `874c0587696ac8ecd6a090c6389b247acef554688535119f2301ada20e5c08a6`), `webui -noAp` as a station on

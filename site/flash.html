@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#0a0a0f">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="flash-festive">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Vandeta</a>
+    <a class="brand" href="index.html"><span class="brand-crown"><span class="brand-mark" aria-hidden="true"></span><svg class="brand-santa" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 33 Q11 8 34 8 Q52 8 54 25 Q44 31 36 35 Z" fill="#d7263d"/><path d="M36 35 Q44 31 54 25 Q60 28 58 34 Q48 36 40 38 Z" fill="#b01c30"/><rect x="5" y="29" width="39" height="9" rx="4.5" fill="#f7fbff" transform="rotate(-4 24 33)"/><circle cx="57" cy="30" r="7" fill="#f7fbff"/></svg></span>Vandeta</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="index.html">Overview</a>
@@ -27,19 +27,37 @@
 
 <main id="main">
   <section class="page-head">
-    <div class="wrap">
-      <p class="eyebrow">Browser flasher</p>
-      <h1>Install Vandeta</h1>
-      <p>
-        Plug the board in, pick a channel, press one button. The page reads the
-        release list from GitHub and offers the newest <strong>official</strong>
-        release and the newest <strong>pre-release</strong>. The image is
-        downloaded, its SHA-256 is checked against
-        the published checksum, it is written at <code>0x0</code> and the board
-        is reset. Nothing is installed on your computer.
-      </p>
+    <div class="wrap page-head-festive">
+      <div>
+        <p class="eyebrow">Browser flasher</p>
+        <h1>Install Vandeta</h1>
+        <p>
+          Plug the board in, pick a channel, press one button. The page reads the
+          release list from GitHub and offers the newest <strong>official</strong>
+          release and the newest <strong>pre-release</strong>. The image is
+          downloaded, its SHA-256 is checked against
+          the published checksum, it is written at <code>0x0</code> and the board
+          is reset. Nothing is installed on your computer.
+        </p>
+      </div>
+      <div class="festive-crown" aria-hidden="true">
+        <img src="img/crown.png" alt="">
+        <svg class="festive-santa" viewBox="0 0 64 48">
+          <path d="M8 33 Q11 8 34 8 Q52 8 54 25 Q44 31 36 35 Z" fill="#d7263d"/>
+          <path d="M36 35 Q44 31 54 25 Q60 28 58 34 Q48 36 40 38 Z" fill="#b01c30"/>
+          <rect x="5" y="29" width="39" height="9" rx="4.5" fill="#f7fbff" transform="rotate(-4 24 33)"/>
+          <circle cx="57" cy="30" r="7" fill="#f7fbff"/>
+        </svg>
+        <span class="festive-sparkle s1"></span>
+        <span class="festive-sparkle s2"></span>
+        <span class="festive-sparkle s3"></span>
+      </div>
     </div>
   </section>
+
+  <canvas id="snowfall" aria-hidden="true"></canvas>
+  <div class="snow-pile snow-pile-left" aria-hidden="true"></div>
+  <div class="snow-pile snow-pile-right" aria-hidden="true"></div>
 
   <div class="wrap tool">
     <div>
@@ -160,6 +178,7 @@
         Flashing uses <a href="https://github.com/espressif/esptool-js" rel="noopener">esptool-js</a>
         0.7.0 from unpkg, pinned.
       </p>
+      <p class="festive-note" aria-hidden="true">Happy flashing &#10052;&#65039; &mdash; Vandeta</p>
     </div>
   </div>
 

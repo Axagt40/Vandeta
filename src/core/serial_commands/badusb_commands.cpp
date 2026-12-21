@@ -30,8 +30,7 @@ uint32_t badusbFileCallback(cmd *c) {
 #ifdef USB_as_HID
     ducky_startKb(hid_usb, false);
     key_input(*fs, filepath, hid_usb);
-    delete hid_usb;
-    hid_usb = nullptr;
+    badusbReleaseHid();
 
     // TODO: need to reinit serial when finished
     // Kb.end();
@@ -63,8 +62,7 @@ uint32_t badusbBufferCallback(cmd *c) {
 #ifdef USB_as_HID
     ducky_startKb(hid_usb, false);
     key_input(PSRamFS, tmpfilepath, hid_usb);
-    delete hid_usb;
-    hid_usb = nullptr;
+    badusbReleaseHid();
 
     PSRamFS.remove(tmpfilepath);
     return true;
@@ -87,6 +85,7 @@ static const char *badusbHidTypeNameCli(int t) {
     switch (t) {
         case 1: return "keyboard+mouse";
         case 2: return "mouse";
+        case 3: return "ds4";
         default: return "keyboard";
     }
 }
@@ -157,8 +156,10 @@ uint32_t badusbSetCallback(cmd *c) {
             bruceConfig.setBadUSBBLEHidType(1);
         else if (value == "mouse")
             bruceConfig.setBadUSBBLEHidType(2);
+        else if (value == "ds4" || value == "pad" || value == "ps4")
+            bruceConfig.setBadUSBBLEHidType(3);
         else {
-            serialDevice->println("expected keyboard|composite|mouse");
+            serialDevice->println("expected keyboard|composite|mouse|ds4");
             return false;
         }
     } else if (field == "layout") {
@@ -196,8 +197,8 @@ uint32_t badusbSetCallback(cmd *c) {
         if (value.length()) bruceConfigPins.setBleName(value);
     } else {
         serialDevice->println(
-            "fields: vid pid manufacturer product serial hid layout keydelay stringdelay "
-            "payloaddir defaultpayload layoutfile showoutput applepatch blename"
+            "fields: vid pid manufacturer product serial hid (keyboard|composite|mouse|ds4) layout "
+            "keydelay stringdelay payloaddir defaultpayload layoutfile showoutput applepatch blename"
         );
         return false;
     }
@@ -301,6 +302,28 @@ uint32_t badusbClickCallback(cmd *c) {
 #endif
 }
 
+uint32_t badusbPadCallback(cmd *c) {
+#ifndef LITE_VERSION
+#if defined(USB_as_HID)
+    Command cmd(c);
+    String action = cmd.getArgument("action").getValue();
+    String arg = cmd.getArgument("arg").getValue();
+    String arg2 = cmd.getArgument("arg2").getValue();
+    String line = action;
+    if (arg.length()) line += " " + arg;
+    if (arg2.length()) line += " " + arg2;
+    String reply = badusbDs4Command(line);
+    serialDevice->println(reply);
+    return !reply.startsWith("err");
+#else
+    serialDevice->println("USB HID not available on this board");
+    return false;
+#endif
+#else
+    return false;
+#endif
+}
+
 void createBadUsbCommands(SimpleCLI *cli) {
 #ifndef LITE_VERSION
     Command badusbCmd = cli->addCompositeCmd("bu,badusb");
@@ -334,5 +357,10 @@ void createBadUsbCommands(SimpleCLI *cli) {
 
     Command clickCmd = badusbCmd.addCommand("click", badusbClickCallback);
     clickCmd.addPosArg("button");
+
+    Command padCmd = badusbCmd.addCommand("pad", badusbPadCallback);
+    padCmd.addPosArg("action");
+    padCmd.addPosArg("arg", "");
+    padCmd.addPosArg("arg2", "");
 #endif
 }

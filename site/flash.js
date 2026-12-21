@@ -187,14 +187,12 @@ function channelFromRelease(data) {
     published: data.published_at,
     prerelease: pre,
     sources: [
-      // The bundled copy is the official image, so it is only a source for the
-      // official channel, and it is tried first there: it is served from this
-      // origin and is the copy kept in step with the release. A release newer
-      // than the bundle falls through to the tag and main below. A pre-release
-      // has to come from its own tag or main.
-      ...(pre ? [] : [{ url: LOCAL_BIN, label: "bundled with this site" }]),
+      // Resolve the image from the release tag at runtime. The bundled copy is
+      // only a last-resort mirror (and an offline fallback) so a stale build in
+      // this site can never shadow the published asset.
       { url: raw(tag, "vandeta.bin"), label: "release tag " + tag },
       { url: raw("main", "vandeta.bin") + "?t=" + Date.now(), label: "repository main" },
+      ...(pre ? [] : [{ url: LOCAL_BIN, label: "bundled with this site (fallback)" }]),
     ],
     local: false,
   };
@@ -345,6 +343,7 @@ async function sourceLength(url) {
 
 async function downloadAndVerify() {
   if (!release) throw new Error("no release loaded");
+  let lastActual = null;
   for (const source of release.sources) {
     try {
       if (release.size) {
@@ -362,9 +361,13 @@ async function downloadAndVerify() {
       progressNote.textContent = "verifying";
       const digest = await sha256(buffer);
       shaEl.textContent = digest;
+      lastActual = digest;
       log("downloaded " + humanSize(buffer.length) + " from " + source.label + ", sha256 " + digest);
       if (digest !== expectedSha) {
-        log("skipped " + source.label + ": hash does not match the release (" + expectedSha.slice(0, 12) + "…)");
+        log(
+          "skipped " + source.label + ": hash mismatch - expected " + (expectedSha || "unknown") +
+            ", actual " + digest
+        );
         continue;
       }
       if (release.size && buffer.length !== release.size) {
@@ -381,10 +384,12 @@ async function downloadAndVerify() {
     }
   }
   shaEl.className = "meta-bad";
-  const wanted = expectedSha ? expectedSha.slice(0, 12) + "…" : "unknown";
+  const wanted = expectedSha || "unknown";
+  const actual = lastActual || "none downloaded";
   throw new Error(
-    "no copy of " + release.tag + " matched its published hash " + wanted +
-      " — the mirrored copies (bundled, release tag, main) are a different build, so the site's image needs refreshing"
+    "no copy of " + release.tag + " matched its published hash: expected " + wanted +
+      ", actual " + actual +
+      " — the mirrored copies (release tag, main, bundled) are a different build, so the site's image needs refreshing"
   );
 }
 
@@ -578,3 +583,74 @@ if (!("serial" in navigator)) {
 }
 log("Ready. Install downloads the selected release, checks its SHA-256, writes it at 0x0 and resets the board.");
 loadReleases();
+
+
+// ---------- Christmas snowfall on the flasher page ----------
+function initSnowfall() {
+  const canvas = el("snowfall");
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = canvas.getContext("2d");
+  let flakes = [];
+  let width = 0;
+  let height = 0;
+  let running = true;
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(120, Math.round((width * height) / 15000)));
+    while (flakes.length < count) {
+      flakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1 + Math.random() * 2.6,
+        vy: 0.45 + Math.random() * 1.35,
+        vx: -0.35 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.35 + Math.random() * 0.85,
+        a: 0.45 + Math.random() * 0.45,
+      });
+    }
+    flakes.length = count;
+  }
+
+  function frame(now) {
+    if (!running) return;
+    ctx.clearRect(0, 0, width, height);
+    for (const f of flakes) {
+      const drift = Math.sin(now / 1500 + f.phase) * f.sway * 0.35;
+      f.x += f.vx + drift;
+      f.y += f.vy;
+      if (f.y - f.r > height) {
+        f.y = -f.r * 2;
+        f.x = Math.random() * width;
+      }
+      if (f.x < -8) f.x = width + 6;
+      if (f.x > width + 8) f.x = -6;
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(244, 249, 255, " + f.a.toFixed(2) + ")";
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      running = false;
+    } else if (!running) {
+      running = true;
+      window.requestAnimationFrame(frame);
+    }
+  });
+  window.requestAnimationFrame(frame);
+}
+
+initSnowfall();

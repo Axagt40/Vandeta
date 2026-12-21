@@ -12,6 +12,8 @@
 #include "tusb.h"
 #include "USB.h"
 #include "../../../lib/Bad_Usb_Lib/USBHIDMouse.h"
+#include "../../../lib/Bad_Usb_Lib/USBHIDDS4.h"
+#include "../../../lib/Bad_Usb_Lib/USBHIDDescriptors.h"
 #endif
 
 #define DEF_DELAY 100
@@ -155,7 +157,8 @@ enum DuckyCommandType {
     DuckyCommandType_AltChar,
     DuckyCommandType_AltString,
     DuckyCommandType_StringDelay,
-    DuckyCommandType_DefaultStringDelay
+    DuckyCommandType_DefaultStringDelay,
+    DuckyCommandType_Pad
 };
 
 struct DuckyCommandLookup {
@@ -277,6 +280,7 @@ const DuckyCommandLookup duckyCmds[] PROGMEM = {
     {"SPACE",                 KEY_SPACE,        DuckyCommandType_Cmd               },
     {"FN",                    KEYFN,            DuckyCommandType_Cmd               },
     {"GLOBE",                 KEYFN,            DuckyCommandType_Cmd               },
+    {"PAD",                   0,                DuckyCommandType_Pad               },
 };
 
 const uint8_t *keyboardLayouts[] PROGMEM = {
@@ -438,8 +442,7 @@ bool badusbRunPayload(const String &filepath) {
         }
     }
     key_input(*fs, filepath, hid_usb);
-    delete hid_usb;
-    hid_usb = nullptr;
+    badusbReleaseHid();
     return true;
 #else
     (void)filepath;
@@ -451,6 +454,7 @@ bool badusbRunPayload(const String &filepath) {
 // Tracked mouse endpoint, only created when the BadUSB HID device type asks
 // for it (composite = keyboard + mouse, mouse = mouse only).
 static USBHIDRelativeMouse *badusbMouse = nullptr;
+static USBHIDDS4 *badusbDs4 = nullptr;
 
 // TinyUSB builds its descriptors once, inside USB.begin(). After that the host
 // has already read them, so a footprint edited later cannot reach it until the
@@ -483,6 +487,108 @@ void badusbMouseMove(int8_t x, int8_t y, int8_t wheel) {
 
 void badusbMouseClick(uint8_t button) {
     if (badusbMouse != nullptr) badusbMouse->click(button);
+}
+
+bool badusbIsDs4Mode() { return badusbDs4 != nullptr; }
+
+static bool badusbDs4ApplyWait(uint8_t hat, uint32_t buttons, uint32_t timeoutMs = 5000) {
+    if (!badusbDs4) return false;
+    uint32_t start = millis();
+    do {
+        if (tud_mounted() && badusbDs4->send(hat, buttons)) return true;
+        delay(1);
+    } while (millis() - start < timeoutMs);
+    return false;
+}
+
+// Shared by the `PAD` Ducky command and the console `badusb pad` verb.
+// Grammar is the same one Wifi HID's pad command uses:
+//   releaseall | hat <dir> | press|release|hold <button> [ms] | <button>|<hat>
+String badusbDs4Command(const String &raw) {
+    if (!badusbDs4) return "err ds4 not started (set hid ds4 and start BadUSB)";
+    String line = raw;
+    line.trim();
+    if (!line.length()) return "err usage: pad <button|hat|press|release|hold|releaseall>";
+    String cmd = line, rest = "";
+    int sp = line.indexOf(' ');
+    if (sp > 0) {
+        cmd = line.substring(0, sp);
+        rest = line.substring(sp + 1);
+        rest.trim();
+    }
+    cmd.toLowerCase();
+
+    uint32_t buttons = badusbDs4->currentButtons();
+    uint8_t hat = badusbDs4->currentHat();
+
+    if (cmd == "releaseall") {
+        badusbDs4->releaseAll();
+        return "ok pad releaseall";
+    }
+    if (cmd == "hat") {
+        int8_t h = ds4HatCode(rest.c_str());
+        if (h < 0) return "err unknown hat " + rest;
+        if (!badusbDs4ApplyWait((uint8_t)h, buttons)) return "err pad not ready";
+        delay(60);
+        badusbDs4ApplyWait(PAD_HAT_CENTER, buttons);
+        return "ok pad hat " + rest;
+    }
+    if (cmd == "press" || cmd == "release" || cmd == "hold") {
+        String name = rest, arg = "";
+        int sp2 = rest.indexOf(' ');
+        if (sp2 > 0) {
+            name = rest.substring(0, sp2);
+            arg = rest.substring(sp2 + 1);
+            arg.trim();
+        }
+        int8_t bit = ds4ButtonBit(name.c_str());
+        if (bit < 0) return "err unknown button " + name;
+        if (cmd == "press") {
+            buttons |= (1u << bit);
+            if (!badusbDs4ApplyWait(hat, buttons)) return "err pad not ready";
+            return "ok pad press " + name;
+        }
+        if (cmd == "release") {
+            buttons &= ~(1u << bit);
+            if (!badusbDs4ApplyWait(hat, buttons)) return "err pad not ready";
+            return "ok pad release " + name;
+        }
+        long ms = arg.length() ? arg.toInt() : 400;
+        if (ms < 1) ms = 1;
+        if (ms > 10000) ms = 10000;
+        buttons |= (1u << bit);
+        if (!badusbDs4ApplyWait(hat, buttons)) return "err pad not ready";
+        delay((uint16_t)ms);
+        buttons &= ~(1u << bit);
+        badusbDs4ApplyWait(hat, buttons);
+        return "ok pad hold " + name + " " + String(ms);
+    }
+    int8_t bit = ds4ButtonBit(cmd.c_str());
+    if (bit >= 0) {
+        buttons |= (1u << bit);
+        if (!badusbDs4ApplyWait(hat, buttons)) return "err pad not ready";
+        delay(bit == PAD_BUTTON_PS ? 200 : 60);
+        buttons &= ~(1u << bit);
+        badusbDs4ApplyWait(hat, buttons);
+        return "ok pad tap " + cmd;
+    }
+    int8_t h = ds4HatCode(cmd.c_str());
+    if (h >= 0) {
+        if (!badusbDs4ApplyWait((uint8_t)h, buttons)) return "err pad not ready";
+        delay(60);
+        badusbDs4ApplyWait(PAD_HAT_CENTER, buttons);
+        return "ok pad hat " + cmd;
+    }
+    return "err unknown pad command " + cmd;
+}
+
+void badusbReleaseHid() {
+    if (hid_usb == badusbDs4) {
+        if (badusbDs4) badusbDs4->releaseAll();
+        hid_usb = nullptr;
+        return;
+    }
+    if (hid_usb) { delete hid_usb; hid_usb = nullptr; }
 }
 #endif // USB_as_HID
 
@@ -862,12 +968,28 @@ void ducky_startKb(HIDInterface *&hid, bool ble, int functionId) {
             return;
         } else {
 #if defined(USB_as_HID)
-            hid = new USBHIDKeyboard();
-            badusbStartHidExtraDevices();
+            if (bruceConfig.badUSBBLEHidType == 3) {
+                // BadUSB's DS4 personality is the same shared DS4 device the
+                // Wifi HID mode uses; it is a HIDInterface too, so script and
+                // console callers keep a non-null handle.
+                if (badusbDs4 == nullptr) badusbDs4 = new USBHIDDS4();
+                hid = badusbDs4;
+            } else {
+                hid = new USBHIDKeyboard();
+                badusbStartHidExtraDevices();
+            }
             // Descriptors can only be set before TinyUSB is started, so the
             // footprint is applied here and not when the menu changed it.
             if (!badusbUsbStarted) {
                 badusbApplyUsbFootprint();
+                if (bruceConfig.badUSBBLEHidType == 3) {
+                    usbHidUseDs4Identity();
+                } else {
+                    usbHidUseSimpleIdentity(
+                        USB.VID(), USB.PID(), USB.manufacturerName(), USB.productName(), USB.serialNumber(),
+                        usbHidReportDescriptorLength(), HID_ITF_PROTOCOL_KEYBOARD
+                    );
+                }
                 USB.begin();
                 badusbUsbStarted = true;
             } else {
@@ -1198,6 +1320,9 @@ void key_input(FS fs, const String &bad_script, HIDInterface *_hid) {
                 } else if (PriCmd->type == DuckyCommandType_DefaultStringDelay) {
                     int delayValue = Argument.toInt();
                     if (delayValue >= 0) { defaultStringDelay = delayValue; }
+                } else if (PriCmd->type == DuckyCommandType_Pad) {
+                    String reply = badusbDs4Command(Argument);
+                    if (reply.startsWith("err")) printTFTBadUSBBLE(reply, ALCOLOR, true);
                 } else if (PriCmd->type == DuckyCommandType_Cmd) {
                     _hid->press(PriCmd->key);
                 } else if (PriCmd->type == DuckyCommandType_Combination) {
@@ -1209,7 +1334,7 @@ void key_input(FS fs, const String &bad_script, HIDInterface *_hid) {
                     }
                 }
 
-                if (PriCmd->type != DuckyCommandType_Comment) {
+                if (PriCmd->type != DuckyCommandType_Comment && PriCmd->type != DuckyCommandType_Pad) {
                     if (ArgCmd != nullptr && PriCmd != nullptr && ArgCmd->type == DuckyCommandType_Cmd &&
                         PriCmd->type == DuckyCommandType_Cmd) {
                         _hid->press(ArgCmd->key);
@@ -1254,8 +1379,7 @@ EXIT:
 void key_input_from_string(const String &text) {
     ducky_startKb(hid_usb, false, 0);
     hid_usb->print(text.c_str());
-    delete hid_usb;
-    hid_usb = nullptr;
+    badusbReleaseHid();
 #if !defined(USB_as_HID)
     mySerial.end();
 #endif

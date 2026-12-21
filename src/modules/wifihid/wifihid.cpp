@@ -57,8 +57,9 @@
 #include "device/usbd_pvt.h"
 
 #include "../../../lib/Bad_Usb_Lib/USBHID.h"
-#include "../ps4pad/ds4_hid.h"
-#include "ds4_ps4_profile.h"
+#include "../../../lib/Bad_Usb_Lib/USBHIDDS4.h"
+#include "../../../lib/Bad_Usb_Lib/USBHIDDescriptors.h"
+#include "../../../lib/Bad_Usb_Lib/ds4_ps4_profile.h"
 
 #define WIFIHID_PORT 8099
 #define WIFIHID_HID_SETTLE_MS 1200
@@ -81,61 +82,23 @@ static const uint8_t kMouseReportDescriptor[] = {
 };
 static const size_t kCombinedDescriptorLen = 1024;
 
-// The device descriptor is ours, not the framework's: TinyUSB calls the weak
-// tud_descriptor_device_cb() defined below, and overriding it lets the identity
-// change on a mode switch without rebuilding the stack. A real DS4 and the
-// working third-party PS4 pad both report bDeviceClass 0 (not MISC/IAD).
-static tusb_desc_device_t g_usbDesc;
-static char g_usbMfg[64];
-static char g_usbProduct[64];
-static char g_usbSerial[32];
-
-struct Identity {
-    uint16_t vid;
-    uint16_t pid;
-    const char *mfg;
-    const char *product;
-};
-
-static const Identity kIdentityDs4 = {
-    0x1532, 0x0401, "Unknown", "Arduino Leonardo"
-};
-static const Identity kIdentityKeyboard = {
-    0x303A, 0x8001, "Vandeta", "Wifi HID Keyboard"
-};
-static const Identity kIdentityMouse = {
-    0x303A, 0x8002, "Vandeta", "Wifi HID Mouse"
-};
-
 enum WifiHidMode : uint8_t { MODE_DS4 = 0, MODE_KEYBOARD = 1, MODE_MOUSE = 2 };
 
 static WifiHidMode g_mode = MODE_DS4;
 static volatile bool g_rebootRequested = false;
 
-// DS4 profile lives in ds4_ps4_profile.h.
-
-static uint8_t g_simpleConfig[41];
-
-static const uint8_t *currentConfigDescriptor() {
-    if (g_mode == MODE_DS4) return kDs4Ps4ConfigDescriptor;
-    static const uint8_t kSimpleTemplate[41] = {
-        0x09, 0x02, 0x29, 0x00, 0x01, 0x01, 0x00, 0x80, 0x32,
-        0x09, 0x04, 0x00, 0x00, 0x02, 0x03, 0x00, 0x00, 0x00,
-        0x09, 0x21, 0x11, 0x01, 0x00, 0x01, 0x22, 0x00, 0x00,
-        0x07, 0x05, 0x81, 0x03, 0x40, 0x00, 0x01,
-        0x07, 0x05, 0x01, 0x03, 0x40, 0x00, 0x01,
-    };
-    memcpy(g_simpleConfig, kSimpleTemplate, sizeof(kSimpleTemplate));
-    size_t len = (g_mode == MODE_KEYBOARD) ? sizeof(kKeyboardReportDescriptor)
-                                            : sizeof(kMouseReportDescriptor);
-    g_simpleConfig[25] = (uint8_t)(len & 0xFF);
-    g_simpleConfig[26] = (uint8_t)(len >> 8);
-    return g_simpleConfig;
-}
-
-extern "C" uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
-    (void)index;
-    return currentConfigDescriptor();
+static void applyIdentity(WifiHidMode mode) {
+    if (mode == MODE_DS4) {
+        usbHidUseDs4Identity();
+    } else if (mode == MODE_KEYBOARD) {
+        usbHidUseSimpleIdentity(
+            0x303A, 0x8001, "Vandeta", "Wifi HID Keyboard", "", (uint16_t)sizeof(kKeyboardReportDescriptor)
+        );
+    } else {
+        usbHidUseSimpleIdentity(
+            0x303A, 0x8002, "Vandeta", "Wifi HID Mouse", "", (uint16_t)sizeof(kMouseReportDescriptor)
+        );
+    }
 }
 
 // TinyUSB fails SET_CONFIGURATION when it meets an interface class with no
@@ -182,70 +145,6 @@ extern "C" usbd_class_driver_t const *usbd_app_driver_get_cb(uint8_t *driver_cou
 }
 
 
-static void ensureUsbDescriptorBase() {
-    if (g_usbDesc.bLength == sizeof(tusb_desc_device_t)) return;
-    memset(&g_usbDesc, 0, sizeof(g_usbDesc));
-    g_usbDesc.bLength = sizeof(tusb_desc_device_t);
-    g_usbDesc.bDescriptorType = TUSB_DESC_DEVICE;
-    g_usbDesc.bcdUSB = 0x0200;
-    g_usbDesc.bDeviceClass = 0;
-    g_usbDesc.bDeviceSubClass = 0;
-    g_usbDesc.bDeviceProtocol = 0;
-    g_usbDesc.bMaxPacketSize0 = 64;
-    g_usbDesc.bcdDevice = 0x0100;
-    g_usbDesc.iManufacturer = 1;
-    g_usbDesc.iProduct = 2;
-    g_usbDesc.iSerialNumber = 0;
-    g_usbDesc.bNumConfigurations = 1;
-    uint64_t mac = ESP.getEfuseMac();
-    snprintf(g_usbSerial, sizeof(g_usbSerial), "%04X%08X",
-             (uint32_t)(mac >> 32), (uint32_t)mac);
-}
-
-static void applyIdentity(WifiHidMode mode) {
-    ensureUsbDescriptorBase();
-    const Identity *id = &kIdentityDs4;
-    if (mode == MODE_KEYBOARD) id = &kIdentityKeyboard;
-    else if (mode == MODE_MOUSE) id = &kIdentityMouse;
-    g_usbDesc.idVendor = id->vid;
-    g_usbDesc.idProduct = id->pid;
-    snprintf(g_usbMfg, sizeof(g_usbMfg), "%s", id->mfg);
-    snprintf(g_usbProduct, sizeof(g_usbProduct), "%s", id->product);
-}
-
-extern "C" uint8_t const *tud_descriptor_device_cb(void) {
-    return (uint8_t const *)&g_usbDesc;
-}
-
-extern "C" uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
-    (void)langid;
-    static uint16_t desc[64];
-    uint8_t count = 0;
-    if (index == 0) {
-        desc[1] = 0x0409;
-        count = 1;
-    } else {
-        const char *str = nullptr;
-        switch (index) {
-            case 1: str = g_usbMfg; break;
-            case 2: str = g_usbProduct; break;
-            case 3: str = g_usbSerial; break;
-            // The framework's config/interface descriptors point at these two
-            // strings, so they have to keep answering even though we took over
-            // the string callback.
-            case 4: str = "TinyUSB HID"; break;
-            case 5: str = "TinyUSB Device"; break;
-            default: return nullptr;
-        }
-        if (!str) return nullptr;
-        count = strlen(str);
-        if (count > 62) count = 62;
-        for (uint8_t i = 0; i < count; i++) desc[1 + i] = (uint8_t)str[i];
-    }
-    desc[0] = (uint16_t)((TUSB_DESC_STRING << 8) | (2 * count + 2));
-    return desc;
-}
-
 namespace {
 
 // ---------------------------------------------------------------- USB device
@@ -272,60 +171,16 @@ public:
             initialized = true;
             hid.addDevice(this, kCombinedDescriptorLen);
         }
-        memset(ds4, 0, sizeof(ds4));
-        ds4[0] = 0x80;
-        ds4[1] = 0x80;
-        ds4[2] = 0x80;
-        ds4[3] = 0x80;
-        ds4[4] = 0x08; // D-pad released
-        ds4[11] = 0x11; // battery: wired, charged
-        ds4[23] = 0x20; // accelerometer Z rest value
-        // Touchpad contact bytes (report bytes 35 and 39): bit 7 set means no
-        // finger. Left at 0 the PS4 reads a finger held down at (0,0), switches
-        // its on-screen keyboard to free touchpad-pointer mode and ignores the
-        // d-pad.
-        ds4[34] = 0x80;
-        ds4[38] = 0x80;
     }
 
     void begin() { hid.begin(); }
 
     bool sendDs4(uint8_t hat, uint32_t buttons) {
-        uint8_t b5 = ds4Hat(hat);
-        if (buttons & (1u << PAD_BUTTON_WEST)) b5 |= 0x10;
-        if (buttons & (1u << PAD_BUTTON_SOUTH)) b5 |= 0x20;
-        if (buttons & (1u << PAD_BUTTON_EAST)) b5 |= 0x40;
-        if (buttons & (1u << PAD_BUTTON_NORTH)) b5 |= 0x80;
-        ds4[4] = b5;
-
-        uint8_t b6 = 0;
-        if (buttons & (1u << PAD_BUTTON_L1)) b6 |= 0x01;
-        if (buttons & (1u << PAD_BUTTON_R1)) b6 |= 0x02;
-        if (buttons & (1u << PAD_BUTTON_L2)) b6 |= 0x04;
-        if (buttons & (1u << PAD_BUTTON_R2)) b6 |= 0x08;
-        if (buttons & (1u << PAD_BUTTON_SHARE)) b6 |= 0x10;
-        if (buttons & (1u << PAD_BUTTON_OPTION)) b6 |= 0x20;
-        if (buttons & (1u << PAD_BUTTON_L3)) b6 |= 0x40;
-        if (buttons & (1u << PAD_BUTTON_R3)) b6 |= 0x80;
-        ds4[5] = b6;
-
-        uint8_t b7 = (counter++ & 0x3F) << 2;
-        if (buttons & (1u << PAD_BUTTON_PS)) b7 |= 0x01;
-        if (buttons & (1u << PAD_BUTTON_TPAD)) b7 |= 0x02;
-        ds4[6] = b7;
-
-        ds4[7] = (buttons & (1u << PAD_BUTTON_L2)) ? 0xFF : 0x00;
-        ds4[8] = (buttons & (1u << PAD_BUTTON_R2)) ? 0xFF : 0x00;
-        timestamp++;
-        ds4[9] = (uint8_t)(timestamp & 0xFF);
-        ds4[10] = (uint8_t)(timestamp >> 8);
-        ds4[11] = 0x11;
-        ds4[22] = 0x00;
-        ds4[23] = 0x20;
+        ds4.build(hat, buttons);
         // Report-complete only fires after the host polls the interrupt IN
         // endpoint (Linux/PS4 poll every few ms); 6 ms raced the poll and made
         // SendReport() report failure even though the report was delivered.
-        return hid.SendReport(WIFIHID_RID_DS4, ds4, sizeof(ds4), 30);
+        return hid.SendReport(WIFIHID_RID_DS4, ds4.data(), ds4.size(), 30);
     }
 
     bool sendKeyboard(uint8_t modifier, uint8_t key1) {
@@ -352,28 +207,11 @@ public:
     }
 
     uint16_t _onGetFeature(uint8_t report_id, uint8_t *buffer, uint16_t len) override {
-        const uint8_t *src = nullptr;
-        uint16_t srcLen = 0;
-        if (g_mode == MODE_DS4) {
-            switch (report_id) {
-                case 0x02: src = kDs4Feat0x02; srcLen = sizeof(kDs4Feat0x02); break;
-                case 0x03: src = kDs4Feat0x03; srcLen = sizeof(kDs4Feat0x03); break;
-                case 0x12: src = kDs4Feat0x12; srcLen = sizeof(kDs4Feat0x12); break;
-                case 0xA3: src = kDs4Feat0xA3; srcLen = sizeof(kDs4Feat0xA3); break;
-                case 0xF3: src = kDs4FeatF3; srcLen = sizeof(kDs4FeatF3); break;
-                default: break;
-            }
-        }
-        if (!src) {
-            usbLog('G', report_id, 0xFFFF);
-            // Makes TinyUSB's 1 + returned length wrap to zero, which stalls
-            // GET_REPORT the same way the no-auth reference pad does.
-            return 0xFFFF;
-        }
-        if (srcLen > len) srcLen = len;
-        memcpy(buffer, src, srcLen);
-        usbLog('G', report_id, srcLen);
-        return srcLen;
+        uint16_t res = (g_mode == MODE_DS4) ? ds4GetFeatureReport(report_id, buffer, len) : 0xFFFF;
+        usbLog('G', report_id, res == 0xFFFF ? 0xFFFF : res);
+        // Makes TinyUSB's 1 + returned length wrap to zero, which stalls
+        // GET_REPORT the same way the no-auth reference pad does.
+        return res;
     }
 
     void _onSetFeature(uint8_t report_id, const uint8_t *buffer, uint16_t len) override {
@@ -387,14 +225,8 @@ public:
     }
 
 private:
-    static uint8_t ds4Hat(uint8_t hat) {
-        return hat == PAD_HAT_CENTER ? 0x08 : (uint8_t)(hat - 1);
-    }
-
     USBHID hid;
-    uint8_t ds4[DS4_REPORT_LEN];
-    uint8_t counter = 0;
-    uint16_t timestamp = 0;
+    Ds4Report ds4;
 };
 
 // ---------------------------------------------------------------- state
@@ -444,54 +276,9 @@ void ds4Tick() {
 
 // ---------------------------------------------------------------- DS4 buttons
 
-struct PadName {
-    const char *name;
-    uint8_t bit;
-};
+int8_t padBit(const String &name) { return ds4ButtonBit(name.c_str()); }
 
-const PadName kPadButtons[] = {
-    {"cross",    PAD_BUTTON_SOUTH },
-    {"circle",   PAD_BUTTON_EAST  },
-    {"triangle", PAD_BUTTON_NORTH },
-    {"square",   PAD_BUTTON_WEST  },
-    {"l1",       PAD_BUTTON_L1    },
-    {"r1",       PAD_BUTTON_R1    },
-    {"l2",       PAD_BUTTON_L2    },
-    {"r2",       PAD_BUTTON_R2    },
-    {"share",    PAD_BUTTON_SHARE },
-    {"options",  PAD_BUTTON_OPTION},
-    {"ps",       PAD_BUTTON_PS    },
-    {"l3",       PAD_BUTTON_L3    },
-    {"r3",       PAD_BUTTON_R3    },
-    {"tpad",     PAD_BUTTON_TPAD  },
-};
-
-struct HatName {
-    const char *name;
-    uint8_t hat;
-};
-
-const HatName kHats[] = {
-    {"up",     PAD_HAT_UP   },
-    {"down",   PAD_HAT_DOWN },
-    {"left",   PAD_HAT_LEFT },
-    {"right",  PAD_HAT_RIGHT},
-    {"center", PAD_HAT_CENTER},
-};
-
-int8_t padBit(const String &name) {
-    for (const auto &b : kPadButtons) {
-        if (name.equalsIgnoreCase(b.name)) return (int8_t)b.bit;
-    }
-    return -1;
-}
-
-int8_t padHat(const String &name) {
-    for (const auto &h : kHats) {
-        if (name.equalsIgnoreCase(h.name)) return (int8_t)h.hat;
-    }
-    return -1;
-}
+int8_t padHat(const String &name) { return ds4HatCode(name.c_str()); }
 
 // ---------------------------------------------------------------- keyboard
 
@@ -782,14 +569,14 @@ bool keyboardTap(uint8_t key, uint8_t mod, uint16_t ms) {
 String keyList() {
     if (g_mode == MODE_DS4) {
         String out = "ok mode ds4:";
-        for (const auto &b : kPadButtons) {
+        for (uint8_t i = 0; i < kDs4ButtonCount; i++) {
             out += " ";
-            out += b.name;
+            out += kDs4Buttons[i].name;
         }
         out += " | hat:";
-        for (const auto &h : kHats) {
+        for (uint8_t i = 0; i < kDs4HatCount; i++) {
             out += " ";
-            out += h.name;
+            out += kDs4Hats[i].name;
         }
         out += " | modes: ds4 keyboard mouse";
         return out;

@@ -1217,7 +1217,7 @@ void BruceConfig::setBadUSBBLEHidType(int value) {
 
 void BruceConfig::validateBadUSBBLEHidType() {
     if (badUSBBLEHidType < 0) badUSBBLEHidType = 0;
-    if (badUSBBLEHidType > 2) badUSBBLEHidType = 2;
+    if (badUSBBLEHidType > 3) badUSBBLEHidType = 3;
 }
 
 void BruceConfig::setBadUSBBLEVid(uint16_t value) {

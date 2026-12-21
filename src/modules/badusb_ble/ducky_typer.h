@@ -100,6 +100,9 @@ bool badusbUsbNeedsReset();
 void badusbStartHidExtraDevices();
 void badusbMouseMove(int8_t x, int8_t y, int8_t wheel);
 void badusbMouseClick(uint8_t button);
+bool badusbIsDs4Mode();
+String badusbDs4Command(const String &args);
+void badusbReleaseHid();
 #endif
 
 // Double cleanup with cooling delay

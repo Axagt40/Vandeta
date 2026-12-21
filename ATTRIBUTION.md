@@ -30,3 +30,10 @@ worth more than a note buried in a source file or a commit message.
 And two things sit outside the code licence: a modified build must not be
 released **under** the Vandeta name or crown (`TRADEMARK.md`), and using the
 firmware privately, without passing it on, needs no credit at all.
+
+## Third-party data
+
+The Universal IR remote libraries under `sd_files/infrared/Universal/` are the
+Flipper-IRDB data set (CC0 1.0 Universal), obtained via Sor3nt's
+Flipper-Zero-ESP32-Port. Details and the exact licence note are in
+`THIRD_PARTY.md`.

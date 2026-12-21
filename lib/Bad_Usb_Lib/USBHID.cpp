@@ -202,6 +202,8 @@ static bool tinyusb_load_enabled_hid_devices() {
     return true;
 }
 
+uint16_t usbHidReportDescriptorLength(void) { return tinyusb_hid_device_descriptor_len; }
+
 void tinyusb_hid_reload_descriptors(void) {
     if (tinyusb_hid_device_descriptor != NULL) {
         free(tinyusb_hid_device_descriptor);

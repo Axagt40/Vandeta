@@ -138,7 +138,7 @@ public:
     bool badUSBBLEShowOutput = true;
 
     // BadUSB extended configuration (menu: Others > BadUSB & HID > HID Settings)
-    int badUSBBLEHidType = 0;                 // 0 keyboard, 1 keyboard+mouse, 2 mouse
+    int badUSBBLEHidType = 0;                 // 0 keyboard, 1 keyboard+mouse, 2 mouse, 3 DS4
     uint16_t badUSBBLEVid = 0x303A;           // USB vendor id presented by BadUSB
     uint16_t badUSBBLEPid = 0x4004;           // USB product id presented by BadUSB
     String badUSBBLEManufacturer = "Bruce";   // USB manufacturer string

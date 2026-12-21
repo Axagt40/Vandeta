@@ -933,8 +933,7 @@ String loopSD(FS &fs, bool filePicker, const String &allowed_ext, String rootPat
                         options.push_back({"BadUSB Run", [&]() {
                                                ducky_startKb(hid_usb, false);
                                                key_input(fs, filepath, hid_usb);
-                                               delete hid_usb;
-                                               hid_usb = nullptr;
+                                               badusbReleaseHid();
                                                // TODO: reinit serial port
                                            }});
                         options.push_back({"USB HID Type", [&]() {

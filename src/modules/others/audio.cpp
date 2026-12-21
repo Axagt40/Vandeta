@@ -819,39 +819,13 @@ void playCueSequence(const AudioCueNote *notes, int count, float level, float pi
     }
     if (used == 0 || total <= 0.0) return;
 
-    // Queue 100 ms of silence after the last note. AudioGeneratorWAV::stop()
-    // calls output->stop() the moment it reaches EOF, and AudioOutputI2S::stop()
-    // disables + deletes the channel immediately - whatever is still in the DMA
-    // ring is discarded. That ring is 3 x 1536 B = 26 ms here, so without a tail
-    // every cue lost its last 26 ms (most of a 12 ms NAV_TICK, all of the release
-    // of a 50 ms blip), and the 80 ms delay that used to follow the loop could
-    // not help because I2S was already off by then. With the tail, EOF only
-    // throws away silence.
-    // 60 ms, not 100: the ring is 26-52 ms deep (see the buffer count below),
-    // so 60 ms still covers the last buffer twice, while a shorter tail keeps a
-    // cue from owning the speaker for the next cue's whole window - the reason
-    // fast navigation dropped most of the Momentum ticks (each dropped cue is
-    // heard as a missing click, i.e. "buggy").
-    static const uint32_t CUE_TAIL_MS = 60;
-    total += CUE_TAIL_MS / 1000.0;
-
     // Same DMA preflight as before (3 x 768 B + 1 KB), NOT a larger one: with
     // Wi-Fi up and the driver holding its DMA, `mem` measured a largest free
     // block of 5,364 B on this board, and a cue that refuses to play because it
     // wants 5,632 B is a silent device - the exact failure this pass is fixing.
-    // 768 bytes is 192 stereo frames = 8.7 ms per descriptor, 26 ms in total at
-    // 22.05 kHz, which is 2x the 13 ms the 44.1 kHz change had left and 2.7x the
-    // old 8 kHz's data rate removed as a source of aliasing. The tail below, not
-    // the ring, is what guarantees the last samples are heard.
+    // 768 bytes is 192 stereo frames = 8.7 ms per descriptor at 22.05 kHz.
     static const int CUE_DMA_BYTES = 768;
     size_t dmaHave = heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-    // Three buffers were chosen when the largest free DMA block on the board was
-    // 5,364 B, and 3 x 768 is only 26 ms of audio: with Wi-Fi up a delayed 1 ms
-    // poll starves the ring and the cue comes out long and choppy. Measured on
-    // the phone-era image with 31.7 KB free: ERROR took 403 ms for 360 ms,
-    // TRACKER 370 for 314, SUSPECT 509 for 420 - audible gaps in every multi-note
-    // cue, which is the "broken" Momentum report. Take the deepest ring the pool
-    // allows, and fall back on the old 3 when it does not.
     int dmaBuffers = 3;
     if (dmaHave >= (size_t)6 * CUE_DMA_BYTES + 1024) dmaBuffers = 6;
     else if (dmaHave >= (size_t)5 * CUE_DMA_BYTES + 1024) dmaBuffers = 5;
@@ -861,6 +835,17 @@ void playCueSequence(const AudioCueNote *notes, int count, float level, float pi
         Serial.printf("[AUDIO] cue skipped: DMA block %u < %u bytes\n", (unsigned)dmaHave, (unsigned)dmaNeed);
         return;
     }
+
+    // Queue silence after the last note. AudioGeneratorWAV::stop() calls
+    // output->stop() the moment it reaches EOF, and AudioOutputI2S::stop()
+    // disables + deletes the channel immediately - whatever is still in the DMA
+    // ring is discarded. One descriptor holds CUE_DMA_BYTES/4 stereo frames, so
+    // the real ring is dmaBuffers * (CUE_DMA_BYTES/4) / 22050 seconds: 52 ms at
+    // 6 buffers, 26 ms at 3. The old fixed 60 ms left only 8 ms of margin at 6
+    // buffers and cut the tail of the last Momentum note when the task was held
+    // off by Wi-Fi; make the tail cover the ring plus 20 ms.
+    const uint32_t ringMs = (uint32_t)(((uint64_t)dmaBuffers * (CUE_DMA_BYTES / 4) * 1000ULL) / 22050ULL);
+    total += (ringMs + 20) / 1000.0;
 
     _setup_codec_speaker(true);
 
@@ -888,66 +873,64 @@ void playCueSequence(const AudioCueNote *notes, int count, float level, float pi
         return;
     }
 
-    file->addAudioGenerators([notes, used, level, pitch](const float time) -> float {
+    // Precompute each note's starting phase so a legato run (gap 0) is one
+    // continuous tone whose frequency steps, like Flipper's piezo, instead of
+    // resetting the phase and dipping to silence at every note boundary. That
+    // per-note dip was what made Momentum sound like a broken/chirpy version of
+    // the Flipper melody.
+    double phaseStart[8] = {0};
+    double phaseAcc = 0.0;
+    for (int i = 0; i < used && i < 8; i++) {
+        phaseStart[i] = phaseAcc;
+        const double hz = notes[i].freq * (pitch > 0.0f ? pitch : 1.0f);
+        phaseAcc += TWO_PI * hz * (notes[i].ms / 1000.0);
+    }
+
+    file->addAudioGenerators([notes, used, level, pitch, phaseStart](const float time) -> float {
         double t = time;
         for (int i = 0; i < used; i++) {
             const double dur = notes[i].ms / 1000.0;
             if (t < dur) {
                 const double hz = notes[i].freq * (pitch > 0.0f ? pitch : 1.0f);
-                const double phase = TWO_PI * hz * t;
-                // A piezo square is the Momentum voice, but a raw sign(sin)
-                // aliases on a 44.1 kHz DAC and sounds like static. Keep the
-                // odd harmonics that fit under 16 kHz and normalise the sum.
+                const double phase = phaseStart[i] + TWO_PI * hz * t;
+                // Band-limited square = the Momentum/Flipper piezo voice. Keep
+                // every odd partial under 10 kHz (the generator runs at 22.05 kHz
+                // so anything above 11 kHz would fold back), and normalise by
+                // the partials actually present.
                 float v = sinf(phase);
-                // Divide by the sum of the partials actually added. The old
-                // `v *= 0.75f` did not normalise anything: four partials peak at
-                // 1.676, so the low notes (which keep all of them) came out
-                // clipped and harsh while the high ones stayed quiet.
-                // 10 kHz, not 16 kHz: the source is generated at 22.05 kHz, so
-                // a partial above 11 kHz would alias back into the band - a
-                // 2.6 kHz note's 5th harmonic would land at 2 kHz as a phantom.
-                // Everything kept here is below Nyquist at 22.05 kHz.
-                // Softer partials than a pure sawtooth: on the T-Embed's
-                // speaker the 5th and 7th at 1/5 and 1/7 are the part that is
-                // heard as grit, not pitch (the "broken Momentum" report
-                // survived the timing fix, which left the voice as the cause).
-                // The 3rd stays (it is what gives the blip an edge); the upper
-                // two are halved.
                 float norm = 1.0f;
                 if (hz * 3.0 <= 10000.0) {
-                    v += sinf(3.0 * phase) / 3.5f;
-                    norm += 1.0f / 3.5f;
+                    v += sinf(3.0 * phase) / 3.0f;
+                    norm += 1.0f / 3.0f;
                 }
                 if (hz * 5.0 <= 10000.0) {
-                    v += sinf(5.0 * phase) / 10.0f;
-                    norm += 1.0f / 10.0f;
+                    v += sinf(5.0 * phase) / 5.0f;
+                    norm += 1.0f / 5.0f;
                 }
                 if (hz * 7.0 <= 10000.0) {
-                    v += sinf(7.0 * phase) / 20.0f;
-                    norm += 1.0f / 20.0f;
+                    v += sinf(7.0 * phase) / 7.0f;
+                    norm += 1.0f / 7.0f;
                 }
-                // No makeup gain. Dividing by the partial sum already puts the
-                // worst case (all partials at their peak together) at exactly
-                // 1.0; the old x1.15 pushed that into the clamp below, which
-                // flattened the top of every loud note into a hard clip - a
-                // square-wave buzz that 44.1 kHz now reproduces faithfully.
                 v = v / norm;
                 if (v > 1.0f) v = 1.0f;
                 if (v < -1.0f) v = -1.0f;
-                // Attack/release keep the speaker from clicking, but they must
-                // scale with the note: a fixed 3 ms + 8 ms envelope eats 11 of
-                // a 50 ms Momentum note (a dip between every note, so the chirp
-                // sounded chopped and "broken") and all but 1 ms of the 12 ms
-                // NAV_TICK, which turned the click into a faint pop. 20 % of
-                // the note on each side, capped, leaves the melody intact and
-                // still starts and ends every note at zero.
+
+                // Only fade the edges of a run (or a note surrounded by a real
+                // pause), never between two legato notes.
+                const bool prevLegato = (i > 0 && notes[i - 1].gap == 0);
+                const bool nextLegato = (i + 1 < used && notes[i].gap == 0);
                 const double tms = t * 1000.0;
                 const double dms = dur * 1000.0;
-                const double att = fmin(2.5, dms * 0.2);
-                const double rel = fmin(2.5, dms * 0.2);
-                if (att > 0.0 && tms < att) v *= (float)(tms / att);
-                else if (rel > 0.0 && dms - tms < rel) v *= (float)((dms - tms) / rel);
-                return v * level * (notes[i].level / 100.0f) * AUDIO_CUE_SCALE;
+                float env = 1.0f;
+                if (!prevLegato) {
+                    const double att = fmin(3.0, dms * 0.2);
+                    if (att > 0.0 && tms < att) env *= (float)(tms / att);
+                }
+                if (!nextLegato) {
+                    const double rel = fmin(3.0, dms * 0.2);
+                    if (rel > 0.0 && dms - tms < rel) env *= (float)((dms - tms) / rel);
+                }
+                return v * env * level * (notes[i].level / 100.0f) * AUDIO_CUE_SCALE;
             }
             t -= dur;
             const double gap = notes[i].gap / 1000.0;

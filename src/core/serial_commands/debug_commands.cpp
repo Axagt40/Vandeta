@@ -5,6 +5,7 @@
 #include "core/sd_functions.h"
 #include "core/usb_debug/usbdebug.h"
 #include "core/display.h" // activeMenuOptions()
+#include "core/massStorage.h"
 #include "core/utils.h"    // getOptionsJSON()
 #include "core/packet_view.h" // pktPcap* - live PCAP over USB
 #include "esp_heap_caps.h"
@@ -314,6 +315,38 @@ static uint32_t logCallback(cmd *c) {
         return true;
     }
     serialDevice->println("log: error stream " + String(UsbDebug::errorStream() ? "ON" : "OFF") + " (log on|off|show|clear)");
+    return true;
+}
+
+ // --------------------------------------------------------------------------
+// usb exit - leave USB storage/HID mode and come back on the serial console
+ // --------------------------------------------------------------------------
+// Entering Mass Storage or a USB HID personality hands the USB peripheral to
+// TinyUSB, which disconnects this console; the board then needs either a
+// physical BACK press or a reset to return. This verb is deliberately just a
+// restart: it changes nothing in the USB stack, so it cannot regress the
+// working HID/MSC code, and any live command channel (the console before the
+// OTG takeover, or the WebUI `/cm` bridge while MassStorage/Background WebUI
+// is running) can use it to come straight back to USB-Serial-JTAG.
+static uint32_t usbExitCallback(cmd *c) {
+    if (!requireDebug()) return false;
+    Command cmd(c);
+    String what = cmd.getArgument(0).getValue();
+    what.trim();
+    what.toLowerCase();
+    if (what.length() && what != "exit" && what != "leave" && what != "storage" && what != "hid") {
+        serialDevice->println("usage: usb exit [storage|hid]  - restart out of USB storage/HID mode");
+        return false;
+    }
+#ifdef SOC_USB_OTG_SUPPORTED
+    MassStorage::setShouldStop(true);
+#endif
+    returnToMenu = true;
+    EscPress = true;
+    serialDevice->println("usb: leaving USB mode and restarting to restore the serial console");
+    serialDevice->flush();
+    delay(120);
+    ESP.restart();
     return true;
 }
 
@@ -1433,6 +1466,9 @@ void createDebugCommands(SimpleCLI *cli) {
     Command pcap = cli->addCommand("pcap", pcapCallback);
     pcap.addPosArg("action", "status");
     pcap.addPosArg("channel", "");
+
+    Command usbExit = cli->addCommand("usb", usbExitCallback);
+    usbExit.addPosArg("action", "exit");
 
     Command ui = cli->addCommand("ui,screen,where,uiinfo", uiCallback);
     ui.addPosArg("action", "dump");

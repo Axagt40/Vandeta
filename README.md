@@ -26,9 +26,13 @@ analyzer, the wardriver, the capture layer and the nRF24 tap repeat.
 > **[Docs](https://axagt40.github.io/Vandeta/docs.html)** ·
 > **[Discord](https://discord.gg/dhPXgVerqD)**
 
-1.4 is the newest official release and the flasher opens on it. Release
-history: [CHANGELOG.md](CHANGELOG.md). The source for
-every build is published in this repository, per release, from 1.4 onward.
+> **1.6-pre is the build to run; 1.5 is behind.**
+> [Download 1.6-pre](https://github.com/Axagt40/Vandeta/releases/tag/vandeta-1.6-pre) ·
+> [What's new in 1.6-pre](https://github.com/Axagt40/Vandeta/releases/tag/vandeta-1.6-pre)
+
+1.5 is the newest official release and the flasher opens on it; 1.6-pre is the
+newer pre-release. Release history: [CHANGELOG.md](CHANGELOG.md). The source
+for every build is published in this repository, per release, from 1.4 onward.
 
 Every screen below was captured from the board over USB, at 320 x 170.
 

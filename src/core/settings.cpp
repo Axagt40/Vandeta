@@ -1598,6 +1598,7 @@ static String badUsbHidTypeName(int t) {
     switch (t) {
         case 1: return "Keyboard + Mouse";
         case 2: return "Mouse only";
+        case 3: return "DS4 (PS4 pad)";
         default: return "Keyboard";
     }
 }
@@ -1777,6 +1778,7 @@ static void badUsbHidTypeMenu() {
         {"Keyboard",        []() { bruceConfig.setBadUSBBLEHidType(0); }, cur == 0},
         {"Keyboard + Mouse", []() { bruceConfig.setBadUSBBLEHidType(1); }, cur == 1},
         {"Mouse only",      []() { bruceConfig.setBadUSBBLEHidType(2); }, cur == 2},
+        {"DS4 (PS4 pad)",   []() { bruceConfig.setBadUSBBLEHidType(3); }, cur == 3},
         {"Back",            []() {}}                                         ,
     };
     loopOptions(localOptions, MENU_TYPE_SUBMENU, "HID Device Type");

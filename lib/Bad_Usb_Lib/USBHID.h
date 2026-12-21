@@ -78,5 +78,7 @@ public:
 };
 
 void tinyusb_hid_reload_descriptors(void);
+// Total HID report descriptor length currently registered by USBHID devices.
+uint16_t usbHidReportDescriptorLength(void);
 
 #endif /* CONFIG_TINYUSB_HID_ENABLED */

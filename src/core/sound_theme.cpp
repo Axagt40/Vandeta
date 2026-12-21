@@ -28,32 +28,25 @@ static const AudioCueNote VANDETA_CUES[CUE_COUNT][4] = {
     /* READ       */ {{2200, 26, 3, 80}, {3000, 38, 0, 90}, {0, 0, 0, 0}, {0, 0, 0, 0}},
 };
 
-// MOMENTUM is the Flipper/Momentum notification voice, not a set of invented
-// high clicks. These are the notes from Momentum's notification_messages.c:
-// success = C5 E5 G5 C6 at 50 ms each, error = C5 twice at 100 ms separated by
-// a 100 ms pause, semi-success = C4 E4 G4 C5. The cue player sends one waveform
-// per cue now, so those 50 ms notes really are 50 ms: the old 120 ms floor
-// stretched the 200 ms success chirp to about 640 ms, which is why it sounded
-// like a different device.
-//
-// Second pass on the "sounds broken" report: the notes were right, the joins
-// were not. Four 50 ms notes with no gap are one continuous tone to this
-// speaker - the phase restarts, the envelope closes and opens again 50 times a
-// second, and the result reads as a buzz with dropped notes rather than a
-// chirp. 60 ms notes with an 8 ms gap make each note a separate, audible blip,
-// and the level is pulled back ~10 % because the small speaker distorts near
-// full scale (which is heard as "buggy", not "loud").
+// MOMENTUM is the Flipper/Momentum notification voice. These are the exact
+// sequences from Momentum's notification_messages.c: success = C5 E5 G5 C6 at
+// 50 ms each with the tone held on between notes, semi-success = C4 E4 G4, a
+// 50 ms pause, then C5, and error = C5 twice at 100 ms with a 100 ms pause.
+// The gaps here are only the real pauses in those sequences: the 50 ms notes
+// with gap 0 are played as one continuous legato run (no per-note attack/
+// release dip), which is what the Flipper piezo does and what makes it sound
+// like Momentum instead of four separate blips.
 static const AudioCueNote MOMENTUM_CUES[CUE_COUNT][4] = {
-    /* SELECT     */ {{523, 60, 8, 78}, {659, 60, 8, 78}, {784, 60, 8, 82}, {1047, 60, 0, 84}}, // success
-    /* BACK       */ {{262, 60, 8, 72}, {330, 60, 8, 72}, {392, 60, 8, 76}, {523, 60, 0, 80}},  // semi-success
+    /* SELECT     */ {{523, 50, 0, 74}, {659, 50, 0, 74}, {784, 50, 0, 78}, {1047, 50, 0, 82}}, // success
+    /* BACK       */ {{262, 50, 0, 70}, {330, 50, 0, 70}, {392, 50, 50, 74}, {523, 50, 0, 78}},  // semi-success
     /* NAV_TICK   */ {{1047, 14, 0, 62}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}},             // click
-    /* ERROR      */ {{523, 110, 90, 78}, {523, 110, 0, 82}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
-    /* REC_START  */ {{523, 60, 8, 78}, {659, 60, 8, 78}, {784, 60, 8, 82}, {1047, 60, 0, 84}}, // success
-    /* REC_STOP   */ {{1047, 60, 8, 78}, {784, 60, 8, 78}, {523, 80, 0, 80}, {0, 0, 0, 0}},     // G5 E5 C5
-    /* TRACKER    */ {{523, 60, 8, 78}, {659, 60, 8, 78}, {784, 60, 8, 82}, {1047, 60, 0, 84}}, // success
-    /* REMOTE_ID  */ {{1047, 65, 25, 74}, {784, 65, 25, 74}, {1047, 95, 0, 80}, {0, 0, 0, 0}},  // C6 G5 C6
-    /* SUSPECT    */ {{523, 110, 90, 78}, {523, 110, 0, 82}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
-    /* READ       */ {{523, 60, 8, 78}, {659, 60, 0, 82}, {0, 0, 0, 0}, {0, 0, 0, 0}},          // C5 E5
+    /* ERROR      */ {{523, 100, 100, 76}, {523, 100, 0, 80}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
+    /* REC_START  */ {{523, 50, 0, 74}, {659, 50, 0, 74}, {784, 50, 0, 78}, {1047, 50, 0, 82}}, // success
+    /* REC_STOP   */ {{1047, 50, 0, 76}, {784, 50, 0, 76}, {523, 50, 0, 80}, {0, 0, 0, 0}},     // G5 E5 C5
+    /* TRACKER    */ {{523, 50, 0, 74}, {659, 50, 0, 74}, {784, 50, 0, 78}, {1047, 50, 0, 82}}, // success
+    /* REMOTE_ID  */ {{1047, 50, 0, 74}, {784, 50, 0, 74}, {1047, 70, 0, 80}, {0, 0, 0, 0}},    // C6 G5 C6
+    /* SUSPECT    */ {{523, 100, 100, 76}, {523, 100, 0, 80}, {0, 0, 0, 0}, {0, 0, 0, 0}},      // error
+    /* READ       */ {{523, 50, 0, 76}, {659, 50, 0, 80}, {0, 0, 0, 0}, {0, 0, 0, 0}},          // C5 E5
 };
 
 // CLASSIC is the blip this firmware made before the theme existed: a single
@@ -156,18 +149,16 @@ const char *soundThemeName(int theme) {
 // tables above stay the written melody (their values are the Flipper notes and
 // the old 5 kHz blip), and a pack is lowered as a set so the intervals between
 // its notes do not change. CLASSIC was a 5 kHz blip: it is the top of the
-// speaker's range and reads as a hiss more than a note, so it plays an octave-
-// and-a-bit lower. VANDETA sits a little lower too - the high 2.6/3.2 kHz pips
-// were the ones that sounded thin on the T-Embed's small speaker. MOMENTUM stays
-// as it is: those are the actual Flipper notes.
+// speaker's range and reads as a hiss more than a note, so it plays much lower
+// now. VANDETA sits a little lower too - the high 2.6/3.2 kHz pips were the
+// ones that sounded thin on the T-Embed's small speaker. MOMENTUM stays close
+// to the actual Flipper notes.
 static float cuePitchTrim(int theme) {
     switch (theme) {
-        // Measured by ear on the T-Embed speaker: 0.70 still read as a hiss
-        // rather than a note, 0.55 (5000 -> 2750 Hz) is the same blip an
-        // octave lower and sits in the band the little speaker actually
-        // reproduces. Vandeta drops a little further too (0.85 -> 0.72, ~4.5
-        // semitones): its 2.6/3.2 kHz pips were the thin ones.
-        case SOUND_THEME_CLASSIC: return 0.55f;  // 5000 -> 2750 Hz
+        // Lowered again on request: 0.55 (5000 -> 2750 Hz) was still high and
+        // thin on the T-Embed speaker; 0.30 puts the classic blip at 1.5 kHz,
+        // solidly in the range the little speaker reproduces.
+        case SOUND_THEME_CLASSIC: return 0.30f;  // 5000 -> 1500 Hz
         case SOUND_THEME_MOMENTUM: return 0.95f;
         default: return 0.72f;                   // Vandeta pack, ~4.5 semitones down
     }
