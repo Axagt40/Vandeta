@@ -583,3 +583,74 @@ if (!("serial" in navigator)) {
 }
 log("Ready. Install downloads the selected release, checks its SHA-256, writes it at 0x0 and resets the board.");
 loadReleases();
+
+
+// ---------- Christmas snowfall on the flasher page ----------
+function initSnowfall() {
+  const canvas = el("snowfall");
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = canvas.getContext("2d");
+  let flakes = [];
+  let width = 0;
+  let height = 0;
+  let running = true;
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(38, Math.min(120, Math.round((width * height) / 15000)));
+    while (flakes.length < count) {
+      flakes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1 + Math.random() * 2.6,
+        vy: 0.45 + Math.random() * 1.35,
+        vx: -0.35 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.35 + Math.random() * 0.85,
+        a: 0.45 + Math.random() * 0.45,
+      });
+    }
+    flakes.length = count;
+  }
+
+  function frame(now) {
+    if (!running) return;
+    ctx.clearRect(0, 0, width, height);
+    for (const f of flakes) {
+      const drift = Math.sin(now / 1500 + f.phase) * f.sway * 0.35;
+      f.x += f.vx + drift;
+      f.y += f.vy;
+      if (f.y - f.r > height) {
+        f.y = -f.r * 2;
+        f.x = Math.random() * width;
+      }
+      if (f.x < -8) f.x = width + 6;
+      if (f.x > width + 8) f.x = -6;
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(244, 249, 255, " + f.a.toFixed(2) + ")";
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      running = false;
+    } else if (!running) {
+      running = true;
+      window.requestAnimationFrame(frame);
+    }
+  });
+  window.requestAnimationFrame(frame);
+}
+
+initSnowfall();
