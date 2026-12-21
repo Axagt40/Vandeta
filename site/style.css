@@ -1119,14 +1119,180 @@ details > *:not(summary) {
 .festive-crown,
 #snowfall,
 .snow-pile {
+  display: none;
+}
+
+.brand-crown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 24px;
+  flex: none;
+}
+
+.brand-crown .brand-mark {
+  width: 25px;
+  height: 21px;
+  margin-top: 3px;
+}
+
+html.christmas {
+  --snow: #f4f9ff;
+  --festive-red: #d7263d;
+  --festive-green: #2f9e6e;
+  --festive-gold: #ffd166;
+  --accent: #ff5c7a;
+  --accent-soft: rgba(215, 38, 61, 0.14);
+  --accent-line: rgba(255, 92, 122, 0.45);
+}
+
+html.christmas .brand-santa {
+  display: block;
+  position: absolute;
+  width: 23px;
+  height: auto;
+  top: -5px;
+  left: -5px;
+  transform: rotate(-13deg);
+  transform-origin: 50% 60%;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+html.christmas .brand-mark {
+  background: linear-gradient(135deg, #ffd166 8%, #2f9e6e 52%, #d7263d 100%);
+  filter: drop-shadow(0 0 5px rgba(215, 38, 61, 0.55)) drop-shadow(0 0 14px rgba(47, 158, 110, 0.35));
+}
+
+html.christmas body::before {
+  background:
+    radial-gradient(760px 520px at 50% 22%, rgba(215, 38, 61, 0.12), transparent 72%),
+    radial-gradient(600px 320px at 12% -6%, rgba(47, 158, 110, 0.16), transparent 70%),
+    radial-gradient(520px 280px at 92% 0%, rgba(255, 209, 102, 0.10), transparent 70%);
+}
+
+html.christmas .site-header {
+  border-bottom-color: rgba(215, 38, 61, 0.28);
+  box-shadow: 0 1px 0 rgba(47, 158, 110, 0.14);
+}
+
+html.christmas .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 5px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255, 209, 102, 0.92) 0 1.4px, transparent 1.8px) 0 0 / 18px 5px,
+    radial-gradient(circle, rgba(215, 38, 61, 0.88) 0 1.4px, transparent 1.8px) 9px 0 / 18px 5px;
+  opacity: 0.65;
+  filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.45));
+}
+
+html.christmas .site-nav a:hover,
+html.christmas .site-nav a[aria-current="page"] {
+  background: rgba(215, 38, 61, 0.13);
+}
+
+html.christmas .site-nav .nav-cta {
+  border-color: rgba(47, 158, 110, 0.45);
+}
+
+html.christmas .site-footer {
+  border-top-color: rgba(47, 158, 110, 0.25);
+}
+
+html.christmas .page-head,
+html.christmas .hero {
+  position: relative;
+}
+
+html.christmas .page-head::before,
+html.christmas .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(500px 220px at 88% 12%, rgba(215, 38, 61, 0.10), transparent 72%),
+    radial-gradient(420px 200px at 6% 88%, rgba(47, 158, 110, 0.08), transparent 72%);
+}
+
+html.christmas .panel {
+  border-color: rgba(47, 158, 110, 0.22);
+}
+
+.page-head-festive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+html.christmas .festive-crown {
+  display: block;
+  position: relative;
+  flex: none;
+  width: clamp(150px, 20vw, 240px);
+  padding: 18px 10px 6px;
+}
+
+.festive-crown img {
+  width: 100%;
+  filter: drop-shadow(0 0 26px rgba(255, 47, 135, 0.35)) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
+}
+
+html.christmas .festive-santa {
+  display: block;
+  position: absolute;
+  width: 52%;
+  top: 4px;
+  left: 16%;
+  transform: rotate(-15deg);
+  filter: drop-shadow(0 7px 7px rgba(0, 0, 0, 0.4));
+}
+
+.festive-sparkle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff7d6;
+  box-shadow: 0 0 12px 3px rgba(255, 226, 140, 0.8);
+  animation: festive-twinkle 2.4s ease-in-out infinite;
+}
+
+.festive-sparkle.s1 { top: 6%; right: 4%; animation-delay: 0.1s; }
+.festive-sparkle.s2 { top: 42%; left: -2%; width: 5px; height: 5px; animation-delay: 0.9s; }
+.festive-sparkle.s3 { bottom: 2%; right: 18%; width: 4px; height: 4px; animation-delay: 1.5s; }
+
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+html.christmas #snowfall {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+html.christmas .snow-pile {
+  display: block;
   position: fixed;
   bottom: -3px;
   z-index: 0;
   pointer-events: none;
   filter: drop-shadow(0 -6px 18px rgba(190, 220, 245, 0.2));
 }
-
-html.christmas .snow-pile { display: block; }
 
 html.christmas .snow-pile-left {
   left: clamp(-72px, -4vw, -20px);
