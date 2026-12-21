@@ -7,13 +7,14 @@
 <meta name="description" content="Install the latest Vandeta release on a LilyGo T-Embed CC1101 from Chrome or Edge. One button: the image is downloaded, checksum-verified and written at 0x0.">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="stylesheet" href="style.css">
+<script src="festive.js"></script>
 </head>
-<body class="flash-festive">
+<body>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-crown"><span class="brand-mark" aria-hidden="true"></span><svg class="brand-santa" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 33 Q11 8 34 8 Q52 8 54 25 Q44 31 36 35 Z" fill="#d7263d"/><path d="M36 35 Q44 31 54 25 Q60 28 58 34 Q48 36 40 38 Z" fill="#b01c30"/><rect x="5" y="29" width="39" height="9" rx="4.5" fill="#f7fbff" transform="rotate(-4 24 33)"/><circle cx="57" cy="30" r="7" fill="#f7fbff"/></svg></span>Vandeta</a>
+    <a class="brand" href="index.html"><span class="brand-crown"><span class="brand-crown"><span class="brand-mark" aria-hidden="true"></span><svg class="brand-santa" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 33 Q11 8 34 8 Q52 8 54 25 Q44 31 36 35 Z" fill="#d7263d"/><path d="M36 35 Q44 31 54 25 Q60 28 58 34 Q48 36 40 38 Z" fill="#b01c30"/><rect x="5" y="29" width="39" height="9" rx="4.5" fill="#f7fbff" transform="rotate(-4 24 33)"/><circle cx="57" cy="30" r="7" fill="#f7fbff"/></svg></span><svg class="brand-santa" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 33 Q11 8 34 8 Q52 8 54 25 Q44 31 36 35 Z" fill="#d7263d"/><path d="M36 35 Q44 31 54 25 Q60 28 58 34 Q48 36 40 38 Z" fill="#b01c30"/><rect x="5" y="29" width="39" height="9" rx="4.5" fill="#f7fbff" transform="rotate(-4 24 33)"/><circle cx="57" cy="30" r="7" fill="#f7fbff"/></svg></span>Vandeta</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="index.html">Overview</a>
@@ -56,8 +57,28 @@
   </section>
 
   <canvas id="snowfall" aria-hidden="true"></canvas>
-  <div class="snow-pile snow-pile-left" aria-hidden="true"></div>
-  <div class="snow-pile snow-pile-right" aria-hidden="true"></div>
+  <svg class="snow-pile snow-pile-left" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGradLeft" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.5" stop-color="#eef7ff"/>
+        <stop offset="1" stop-color="#c7def1"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 150 C28 145 54 131 82 112 C106 96 132 87 160 91 C182 94 200 107 216 121 C232 133 250 135 270 125 C298 109 322 87 356 85 C386 83 406 112 420 150 Z" fill="url(#snowGradLeft)"/>
+    <path d="M0 147 C28 142 54 128 82 109 C106 93 132 84 160 88 C182 91 200 104 216 118 C232 130 250 132 270 122 C298 106 322 84 356 82 C386 80 406 109 420 147" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </svg>
+  <svg class="snow-pile snow-pile-right" viewBox="0 0 380 140" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="snowGradRight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.55" stop-color="#eef7ff"/>
+        <stop offset="1" stop-color="#c9dff2"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 140 C44 140 92 134 146 118 C206 100 252 76 306 72 C342 70 366 96 380 140 Z" fill="url(#snowGradRight)"/>
+    <path d="M0 137 C44 137 92 131 146 115 C206 97 252 73 306 69 C342 67 366 93 380 137" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </svg>
 
   <div class="wrap tool">
     <div>
