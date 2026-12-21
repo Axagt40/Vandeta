@@ -1151,10 +1151,10 @@ html.christmas {
 html.christmas .brand-santa {
   display: block;
   position: absolute;
-  width: 23px;
+  width: 28px;
   height: auto;
   top: -5px;
-  left: -5px;
+  left: -6px;
   transform: rotate(-13deg);
   transform-origin: 50% 60%;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
@@ -1249,9 +1249,9 @@ html.christmas .festive-crown {
 html.christmas .festive-santa {
   display: block;
   position: absolute;
-  width: 52%;
-  top: 4px;
-  left: 16%;
+  width: 62%;
+  top: 5px;
+  left: 11%;
   transform: rotate(-15deg);
   filter: drop-shadow(0 7px 7px rgba(0, 0, 0, 0.4));
 }
