@@ -14,7 +14,7 @@
 #define RMT_MIN_BLOCK_SYMBOLS 48
 #define RMT_DEFAULT_BLOCK_SYMBOLS 64
 #define RMT_MAX_BLOCK_SYMBOLS 128
-rmt_channel_handle_t setup_rf_rx(int memSymbols = 64);
+rmt_channel_handle_t setup_rf_rx(int memSymbols = 64, float frequency = 0);
 
 // Console diagnostic: CC1101 state (MARCSTATE / PKTCTRL0 / IOCFG0 / CS / RSSI)
 // plus a 2 s GDO0 pulse count. Splits a silent receiver into "radio not in RX",

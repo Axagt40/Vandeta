@@ -125,7 +125,7 @@ void RfRxSession::arm() {
     if (err != ESP_OK) RF_DBG("rmt_receive failed: %d", (int)err);
 }
 
-bool RfRxSession::begin(bool radioReady, size_t captureSymbols) {
+bool RfRxSession::begin(bool radioReady, size_t captureSymbols, float frequency) {
     end();
     _bufferFull = false;
     if (captureSymbols < 64 || captureSymbols > 8192) return false;
@@ -157,7 +157,7 @@ bool RfRxSession::begin(bool radioReady, size_t captureSymbols) {
     // driver refuses - so begin() returned false and Scan/copy, `subghz rx` and
     // the JS subghzRead() silently captured nothing. setup_rf_rx() clamps the
     // value now as well, so a wrong argument can no longer kill the receiver.
-    _ch = setup_rf_rx((int)captureSymbols);
+    _ch = setup_rf_rx((int)captureSymbols, frequency);
     if (_ch == nullptr) return false;
     _queue = xQueueCreate(1, sizeof(rmt_rx_done_event_data_t));
     if (_queue == nullptr) {

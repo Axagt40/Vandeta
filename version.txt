@@ -1,1 +1,1 @@
-vandeta 1.6-pre
+vandeta 1.6

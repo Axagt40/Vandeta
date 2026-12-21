@@ -52,8 +52,15 @@ uint16_t estimateTe(const uint16_t *d, uint16_t n) {
         if (v < kTeMin || v > 3200) continue;
         hist[v / 50]++;
     }
-    for (int b = 1; b < 64; b++)
-        if (hist[b] >= 2) return (uint16_t)(b * 50 + 25);
+    // Pick the most common mark length, not merely the first bucket with two
+    // hits: a short leading spike (or contact noise) repeats a couple of times
+    // in the 100-200 us range and would otherwise be mistaken for te, pulling
+    // the whole snapped model off by a factor of three.
+    int best = -1;
+    for (int b = 1; b < 64; b++) {
+        if (hist[b] >= 2 && (best < 0 || hist[b] > hist[best])) best = b;
+    }
+    if (best >= 0) return (uint16_t)(best * 50 + 25);
 
     // Nothing repeated: the shortest valid mark is the best available unit.
     uint16_t shortest = 0;
@@ -84,7 +91,7 @@ uint16_t snapTo(uint16_t v, uint16_t te, bool &explained) {
 
 } // namespace
 
-bool verify(const uint16_t *durations, uint16_t len, String &err) {
+bool verify(IRrecv &ir, const uint16_t *durations, uint16_t len, String &err) {
     IrMemLog _mem("ir_loopback");
     if (!durations || len < 2) {
         err = "nothing to verify";
@@ -92,7 +99,6 @@ bool verify(const uint16_t *durations, uint16_t len, String &err) {
     }
     const uint16_t sendLen = len > 1024 ? 1024 : len;
     setup_ir_pin(bruceConfigPins.irRx, INPUT);
-    IRrecv ir(bruceConfigPins.irRx, SAFE_STACK_BUFFER_SIZE / 2, 50);
     ir.enableIRIn();
     IRsend irsend(bruceConfigPins.irTx);
     irsend.begin();
@@ -110,14 +116,13 @@ bool verify(const uint16_t *durations, uint16_t len, String &err) {
         delay(5);
         yield();
     }
+    ir.disableIRIn();
     if (!got) {
-        ir.disableIRIn();
         err = "loopback: no echo received";
         return false;
     }
     const uint16_t rlen = getCorrectedRawLength(&echo);
     uint16_t *raw = resultToRawArray(&echo);
-    ir.disableIRIn();
     if (!raw || rlen == 0) {
         if (raw) delete[] raw;
         err = "loopback: empty echo";
@@ -174,9 +179,8 @@ String loopback(int timeoutSec, String &err) {
         err = "empty capture";
         return "";
     }
-    ir.disableIRIn();
     String why;
-    bool ok = verify(raw, len, why);
+    bool ok = verify(ir, raw, len, why);
     uint16_t te = estimateTe(raw, len);
     String report = "irloop: " + String(ok ? "PASS" : "FAIL") + " " + protocolName(results) + ", te " +
                     String(te) + " us, " + String(len) + " marks/spaces, echo=" + String(ok ? "match" : why);
@@ -271,13 +275,16 @@ String capture(int timeoutSec, bool save, String &err) {
 
     if (save) {
         String why;
-        if (!verify(snapped, len, why)) {
+        bool verified = verify(ir, snapped, len, why);
+        bool echoAbsent = !verified && why.indexOf("no echo") >= 0;
+        if (!verified && !echoAbsent) {
             heap_caps_free(snapped);
             delete[] raw;
             err = "loopback refused save: " + why;
             return "";
         }
-        out += "  loopback ok (re-received and matched)\n";
+        out += verified ? "  loopback ok (re-received and matched)\n"
+                        : "  loopback unverified (no echo received; hardware loopback path absent)\n";
         FS *fs = nullptr;
         if (setupSdCard()) fs = &SD;
         else if (checkLittleFsSize()) fs = &LittleFS;
@@ -297,6 +304,7 @@ String capture(int timeoutSec, bool save, String &err) {
         content += "#\n";
         content += "# normalized: te=" + String(te) + " us, " + proto + ", frames " + String(frames) + ", fit " +
                    String(fit) + "%\n";
+        content += verified ? "# loopback: matched\n" : "# loopback: unverified (no echo)\n";
         content += "name: Normalized " + proto + "\n";
         content += "type: raw\n";
         content += "frequency: 38000\n";

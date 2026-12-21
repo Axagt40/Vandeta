@@ -719,7 +719,7 @@ static bool rf_diag_rx_cb(rmt_channel_handle_t, const rmt_rx_done_event_data_t *
     return wake == pdTRUE;
 }
 
-rmt_channel_handle_t setup_rf_rx(int memSymbols) {
+rmt_channel_handle_t setup_rf_rx(int memSymbols, float frequency) {
     // The RMT driver only accepts a block count that is even and at least 48
     // ("mem_block_symbols must be even and at least 48"). A caller that handed
     // over anything else used to get NULL here, and NULL is the same answer as
@@ -733,8 +733,9 @@ rmt_channel_handle_t setup_rf_rx(int memSymbols) {
     // 128 (3 hardware blocks) is the most this board's RMT pool gives a single
     // channel; a bigger request is clamped rather than refused.
     if (memSymbols > RMT_MAX_BLOCK_SYMBOLS) memSymbols = RMT_MAX_BLOCK_SYMBOLS;
-    if (!initRfModule("rx", bruceConfigPins.rfFreq)) return NULL;
-    setMHZ(bruceConfigPins.rfFreq);
+    const float freq = frequency > 0 ? frequency : bruceConfigPins.rfFreq;
+    if (!initRfModule("rx", freq)) return NULL;
+    setMHZ(freq);
     rmt_rx_channel_config_t rx_channel_cfg = {};
     rx_channel_cfg.gpio_num = bruceConfigPins.rfModule == CC1101_SPI_MODULE
                                   ? gpio_num_t(bruceConfigPins.CC1101_bus.io0)

@@ -512,12 +512,14 @@ void drawLines(const String &title, const String &body) {
     drawMainBorderWithTitle(title);
     tft.setTextSize(1);
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
-    int y = 32;
+    // Title sits at BORDER_PAD_Y (28) with size FM (16 px tall); start the body
+    // below it so page text never paints over the title.
+    int y = 48;
     int start = 0;
-    while (start < (int)body.length() && y < tftHeight - 18) {
+    while (start < (int)body.length() && y < tftHeight - 24) {
         int nl = body.indexOf('\n', start);
         String line = nl < 0 ? body.substring(start) : body.substring(start, nl);
-        tft.drawString(line.substring(0, 48), 8, y);
+        tft.drawString(line.substring(0, 48), BORDER_PAD_X, y);
         y += 12;
         if (nl < 0) break;
         start = nl + 1;
@@ -1008,7 +1010,7 @@ bool v16PosStatus(String &out) {
 // ============================================================================
 // nRF24 waterfall + proximity
 // ============================================================================
-static uint8_t wfColor(uint8_t level) {
+static uint16_t wfColor(uint8_t level) {
     if (level >= 65) return TFT_RED;
     if (level >= 35) return TFT_YELLOW;
     if (level >= 15) return TFT_GREEN;
@@ -1026,25 +1028,28 @@ int v16NrfWaterfall(uint32_t seconds, bool draw) {
     cfg.dataRate = NRF_RATE_1MBPS;
     cfg.promiscuous = true;
     if (!nrfCaptureInit(cfg) && !nrfCaptureReady()) {
-        serialDevice->println("nrf24 water ok=0 error=NRF24 not connected");
+        serialDevice->println("RESULT nrf24 water ok=0 error=NRF24 not connected");
                 return -1;
     }
     NRFradio.startListening();
 
     // Waterfall chart is drawn directly to the panel; samples are processed as
     // they are read, so no pixel-histogram buffer is needed. One sample per
-    // channel is taken every frame (126 channels x time).
+    // channel is taken every frame (126 channels x time). Keep the chart below
+    // the title (y 28..44) and above the frame-rate footer (y 154).
     const int chartX = 10;
-    const int chartY = 36;
+    const int chartY = 48;
     const int chartW = tftWidth - 20;
-    const int chartH = tftHeight - chartY - 22;
+    const int chartH = (tftHeight - 24) - chartY;
     if (chartH < 20) {
         NRFradio.stopListening();
-                return -1;
+        return -1;
     }
     if (draw) {
         drawMainBorderWithTitle("NRF24 WATERFALL");
         tft.setTextSize(1);
+        tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
+        tft.fillRect(chartX, chartY, chartW, chartH, bruceConfig.bgColor);
         tft.drawFastHLine(chartX, chartY + chartH + 2, chartW, bruceConfig.priColor);
     }
 
@@ -1089,6 +1094,7 @@ int v16NrfWaterfall(uint32_t seconds, bool draw) {
                 }
             }
             cursor = (cursor + plotsPerFrame) % chartW;
+            tft.fillRect(chartX, tftHeight - 18, chartW, 12, bruceConfig.bgColor);
             tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
             tft.drawCentreString(
                 "frames " + String((unsigned long)frames) + "  fps " + String((float)frames * 1000.0f / max(1UL, millis() - start)),
@@ -1166,7 +1172,10 @@ bool v16NrfProx(const char *addrStr, uint32_t seconds, String &outSummary) {
     tft.setTextSize(1);
     tft.setTextColor(bruceConfig.priColor, bruceConfig.bgColor);
     String addrHex = hexBytes(addr, 5, false);
-    tft.drawCentreString("addr " + addrHex, tftWidth / 2, 30, 1);
+    // Below the title band (BORDER_PAD_Y=28, size FM=16 px tall), not over it.
+    tft.drawCentreString("addr " + addrHex, tftWidth / 2, 48, 1);
+    tft.setTextColor(bruceConfig.secColor, bruceConfig.bgColor);
+    tft.drawCentreString("BACK exit", tftWidth / 2, tftHeight - 16, 1);
 
     uint32_t start = millis();
     uint32_t end = start + seconds * 1000UL;
@@ -1283,7 +1292,7 @@ bool v16SubghzRelay(float fromMhz, float toMhz, int reps, String &outSummary) {
                 return false;
     }
     RfRxSession rx;
-    if (!rx.begin(true, 1024)) {
+    if (!rx.begin(true, 1024, fromMhz)) {
         deinitRfModule();
         outSummary = "subghz relay ok=0 error=RMT RX failed";
         serialDevice->println("RESULT " + outSummary);
@@ -1359,7 +1368,7 @@ bool v16Recgate(float thresholdDb, uint32_t seconds, String &outSummary) {
                 return false;
     }
     RfRxSession rx;
-    if (!rx.begin(true, 512)) {
+    if (!rx.begin(true, 512, freq)) {
         deinitRfModule();
         outSummary = "subghz recgate ok=0 error=RMT RX failed";
         serialDevice->println("RESULT " + outSummary);
@@ -1630,8 +1639,8 @@ void v16SessionMenu() {
         displayError("Session start failed", true);
         return;
     }
-    options.clear();
-    options.push_back({"Stop + save", [=]() {
+    std::vector<Option> localOptions;
+    localOptions.push_back({"Stop + save", [=]() {
                           String path;
                           v16SessionStop(path);
                           String dir, sum, err;
@@ -1643,7 +1652,7 @@ void v16SessionMenu() {
                               waitMenuKey();
                           }
                       }});
-    options.push_back({"Bundle now", [=]() {
+    localOptions.push_back({"Bundle now", [=]() {
                           String dir, sum, err;
                           if (v16SessionBundle(dir, sum, err))
                               drawLines("BUNDLE", sum);
@@ -1651,17 +1660,17 @@ void v16SessionMenu() {
                               drawLines("BUNDLE", "ERR: " + err);
                           waitMenuKey();
                       }});
-    options.push_back({"Status", [=]() {
+    localOptions.push_back({"Status", [=]() {
                           drawLines("SESSION", v16SessionStatus());
                           waitMenuKey();
                       }});
-    options.push_back({"Back", [=]() {}});
-    loopOptions(options, MENU_TYPE_SUBMENU, "Session Log");
+    localOptions.push_back({"Back", [=]() {}});
+    loopOptions(localOptions, MENU_TYPE_SUBMENU, "Session Log");
 }
 
 void v16PosMenu() {
-    options.clear();
-    options.push_back({"Manual lat/lon", [=]() {
+    std::vector<Option> localOptions;
+    localOptions.push_back({"Manual lat/lon", [=]() {
                           String la = keyboard("52.5200", 16, "Latitude:");
                           if (la == "\x1B") return;
                           String lo = keyboard("13.4050", 16, "Longitude:");
@@ -1669,30 +1678,33 @@ void v16PosMenu() {
                           String al = num_keyboard("0", 6, "Alt (m):");
                           v16PosManual(la.toFloat(), lo.toFloat(), al.toFloat());
                       }});
-    options.push_back({"Feed NMEA now", [=]() {
+    localOptions.push_back({"Feed NMEA now", [=]() {
                           String sum, err;
                           bool ok = v16PosFeed(8000, sum, err);
                           drawLines("POS FEED", ok ? sum : "ERR: " + err);
                           waitMenuKey();
                       }});
-    options.push_back({"I2C QWIIC on/off", [=]() {
+    localOptions.push_back({"I2C QWIIC on/off", [=]() {
                           v16PosI2c(!posI2cOn);
                           v16PosTick();
                       }});
-    options.push_back({"Status", [=]() {
+    localOptions.push_back({"Status", [=]() {
                           String s;
                           v16PosStatus(s);
                           drawLines("POSITION", s);
                           waitMenuKey();
                       }});
-    options.push_back({"Back", [=]() {}});
-    loopOptions(options, MENU_TYPE_SUBMENU, "Position Source");
+    localOptions.push_back({"Back", [=]() {}});
+    loopOptions(localOptions, MENU_TYPE_SUBMENU, "Position Source");
 }
 
 void v16NrfWaterfallMenu() {
     String sec = num_keyboard("15", 3, "Seconds:");
     if (sec == "\x1B") return;
-    v16NrfWaterfall((uint32_t)sec.toInt(), true);
+    if (v16NrfWaterfall((uint32_t)sec.toInt(), true) < 0) {
+        displayError("NRF24 not connected", true);
+        return;
+    }
     waitMenuKey();
 }
 
@@ -1702,7 +1714,10 @@ void v16NrfProxMenu() {
     String sec = num_keyboard("15", 3, "Seconds:");
     if (sec == "\x1B") return;
     String sum;
-    v16NrfProx(addr.c_str(), (uint32_t)sec.toInt(), sum);
+    if (!v16NrfProx(addr.c_str(), (uint32_t)sec.toInt(), sum)) {
+        displayError(sum.length() ? sum : "NRF24 not connected", true);
+        return;
+    }
     waitMenuKey();
 }
 
@@ -1719,7 +1734,7 @@ void v16SubghzRelayMenu() {
     }
     String sum;
     bool ok = v16SubghzRelay(f, t, reps.toInt(), sum);
-    drawLines("SUBGHZ RELAY", ok ? sum : sum);
+    drawLines("SUBGHZ RELAY", ok ? sum : (sum.length() ? sum : "relay failed"));
     waitMenuKey();
 }
 
@@ -1735,8 +1750,8 @@ void v16RecgateMenu() {
 }
 
 void v16WifiPmkidMenu() {
-    options.clear();
-    options.push_back({"PMKID", [=]() {
+    std::vector<Option> localOptions;
+    localOptions.push_back({"PMKID", [=]() {
                            String bssid = keyboard("", 20, "BSSID:");
                            if (bssid == "\x1B") return;
                            String sum, err;
@@ -1744,7 +1759,7 @@ void v16WifiPmkidMenu() {
                            drawLines("WIFI PMKID", ok ? sum : "ERR: " + err);
                            waitMenuKey();
                        }});
-    options.push_back({"Harvest + deauth", [=]() {
+    localOptions.push_back({"Harvest + deauth", [=]() {
                            String bssid = keyboard("", 20, "BSSID:");
                            if (bssid == "\x1B") return;
                            String sum, err;
@@ -1752,14 +1767,14 @@ void v16WifiPmkidMenu() {
                            drawLines("WIFI HARVEST", ok ? sum : "ERR: " + err);
                            waitMenuKey();
                        }});
-    options.push_back({"Back", [=]() {}});
-    loopOptions(options, MENU_TYPE_SUBMENU, "PMKID / Harvest");
+    localOptions.push_back({"Back", [=]() {}});
+    loopOptions(localOptions, MENU_TYPE_SUBMENU, "PMKID / Harvest");
 }
 
 void v16BleCloneMenu() {
     String idx = keyboard("0", 3, "Packet index:");
     if (idx == "\x1B") return;
-    String rot = keyboard("rot", 4, "Mode fixed/rot:");
+    String rot = keyboard("rot", 8, "Mode fixed/rot:");
     if (rot == "\x1B") return;
     String sec = num_keyboard("10", 2, "Seconds:");
     if (sec == "\x1B") return;

@@ -40,7 +40,7 @@ public:
     // Create + enable the RMT RX channel (via setup_rf_rx) and arm a receive.
     // Returns false if the RF module / channel could not be initialised.
     // An already configured radio must not be reset to the default OOK preset.
-    bool begin(bool radioReady = false, size_t captureSymbols = 256);
+    bool begin(bool radioReady = false, size_t captureSymbols = 256, float frequency = 0);
     // Non-blocking: when a signal has been captured, fills `durations` with the
     // signed pulse lengths (HIGH > 0, LOW < 0, µs), re-arms the receiver and
     // returns true. Returns false when nothing is ready yet.
