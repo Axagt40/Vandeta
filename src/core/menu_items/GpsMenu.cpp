@@ -4,10 +4,12 @@
 #include "core/utils.h"
 #include "modules/gps/gps_tracker.h"
 #include "modules/gps/wardriving.h"
+#include "modules/v16/v16.h"
 #include <math.h>
 
 void GpsMenu::optionsMenu() {
     options = {
+        {"Position Source", []() { v16PosMenu(); }},
         {"Wardriving",  [this]() { wardrivingMenu(); }},
 #if !defined(LITE_VERSION)
         {"GPS Tracker", [=]() { GPSTracker(); }       },

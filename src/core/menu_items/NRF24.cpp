@@ -8,6 +8,7 @@
 #include "modules/NRF24/nrf_jammer.h"
 #include "modules/NRF24/nrf_mousejack.h"
 #include "modules/NRF24/nrf_spectrum.h"
+#include "modules/v16/v16.h"
 
 void NRF24Menu::optionsMenu() {
     // Rebuild this submenu after an entry returns, and leave it when the user
@@ -26,6 +27,8 @@ void NRF24Menu::optionsMenu() {
         options.push_back({"RGB Remote", nrfRawCaptureMenu});
  // address cycling census of the 2.4 GHz room.
         options.push_back({"Census", nrf_census});
+        options.push_back({"Waterfall", []() { v16NrfWaterfallMenu(); }});
+        options.push_back({"Prox RSSI", []() { v16NrfProxMenu(); }});
         options.push_back({"Packet Monitor", []() { packetMonitor(PKT_SRC_NRF24); }});
 
 #if defined(ARDUINO_M5STICK_C_PLUS) || defined(ARDUINO_M5STICK_C_PLUS2)

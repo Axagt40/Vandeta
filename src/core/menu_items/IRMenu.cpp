@@ -8,6 +8,7 @@
 #include "modules/ir/ir_read.h"
 #include "modules/ir/ir_suite.h"
 #include "modules/ir/ir_universal.h"
+#include "modules/v16/v16.h"
 
 void IRMenu::optionsMenu() {
 #if defined(ARDUINO_M5STICK_S3)
@@ -24,6 +25,7 @@ void IRMenu::optionsMenu() {
         {"Universal Remote", irUniversalMenu     }, // TV / AC / Fans / Audio / Projectors / LEDs
         {"Custom IR", otherIRcodes              },
         {"IR Read",   [=]() { IrRead(); }       },
+        {"IR Loopback", []() { v16IrLoopbackMenu(); }},
 #if !defined(LITE_VERSION)
         {"IR Jammer", startIrJammer             }, // Simple frequency-adjustable jammer
 #endif

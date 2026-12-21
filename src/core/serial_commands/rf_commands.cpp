@@ -11,6 +11,7 @@
 #include "modules/rf/rf_send.h"
 #include "modules/rf/rf_utils.h"
 #include "modules/rf/rf_wardriver.h"
+#include "modules/v16/v16.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include <globals.h>
@@ -567,6 +568,35 @@ uint32_t rfWardriverCallback(cmd *c) {
     return false;
 }
 
+uint32_t rfRelayCallback(cmd *c) {
+    Command cmd(c);
+    String from = cmd.getArgument("from").getValue();
+    String to = cmd.getArgument("to").getValue();
+    String repsArg = cmd.getArgument("reps").getValue();
+    float f = 0, t = 0;
+    if (!v16ParseBandMHz(from, f) || !v16ParseBandMHz(to, t)) {
+        serialDevice->println("usage: subghz relay <from_mhz> <to_mhz> [reps] (300-1000 MHz)");
+        return false;
+    }
+    int reps = repsArg.length() ? repsArg.toInt() : 2;
+    String sum;
+    bool ok = v16SubghzRelay(f, t, reps, sum);
+    if (!ok && sum.length() == 0) serialDevice->println("subghz relay ok=0");
+    return ok;
+}
+
+uint32_t rfRecgateCallback(cmd *c) {
+    Command cmd(c);
+    String thrArg = cmd.getArgument("thr").getValue();
+    String secArg = cmd.getArgument("sec").getValue();
+    float thr = thrArg.length() ? thrArg.toFloat() : 8.0f;
+    uint32_t sec = secArg.length() ? (uint32_t)secArg.toInt() : 10;
+    if (sec < 1) sec = 1;
+    if (sec > 300) sec = 300;
+    String sum;
+    return v16Recgate(thr, sec, sum);
+}
+
 void createRfCommands(SimpleCLI *cli) {
     Command cmd = cli->addCompositeCmd("rf,subghz");
 
@@ -586,6 +616,17 @@ void createRfCommands(SimpleCLI *cli) {
         Command wr = cmd.addCommand("wardriver", rfWardriverCallback);
         wr.addPosArg("action", "status");
         wr.addPosArg("path", "");
+    }
+    {
+        Command relay = cmd.addCommand("relay", rfRelayCallback);
+        relay.addPosArg("from");
+        relay.addPosArg("to");
+        relay.addPosArg("reps", "2");
+    }
+    {
+        Command rg = cmd.addCommand("recgate", rfRecgateCallback);
+        rg.addPosArg("thr", "8");
+        rg.addPosArg("sec", "10");
     }
 #if RF_DEBUG
     createRfSelftestCommand(&cmd);

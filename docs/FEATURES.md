@@ -335,4 +335,72 @@ extra layer on top of them.
 
 </details>
 
+
+<details>
+<summary><b>1.6 feature set — 2.4 GHz depth, session export, sub-GHz relay</b></summary>
+
+* **nRF24 HID injector (MouseJack class).** PTX send with a shipped protocol
+  table for Logitech Unifying, Microsoft, Dell and Lenovo dongles (address
+  source, data rate, payload width, HID report layout): `nrf24 jack scan
+  [sec]`, `nrf24 jack send <proto> "<text>"`, `nrf24 jack key <proto> <hex>`,
+  `nrf24 jack media <proto> <mute|volup|voldown|play|next|prev>` and
+  `nrf24 jack list`. Scan learns the dongle address from the ESB preamble and
+  fingerprints Microsoft and Logitech frames; injection runs on the NRF24
+  without pairing. Existing MouseJack menu page unchanged.
+* **Correlated multi-radio session log + bundle.** One monotonic `millis()`
+  timeline (t_ms never goes backwards) with columns
+  `t_ms,source,channel,rssi,lat,lon,alt,label,text` appended from WiFi, BLE,
+  nRF24 and Sub-GHz taps into a 512 KB PSRAM buffer (byte-capped, dropped rows
+  counted). `session start [label]`, `session stop`, `session bundle`,
+  `session status`. A mid-run ESC from Packet Monitor flushes the log; `bundle`
+  writes `session.log`, `settings.json`, `build.txt`, `bruce.conf` when
+  available, every capture recorded during the run under `captures/`, and a
+  `manifest.sha256` in `sha256sum -c` format. Menu row: Others > Session Log.
+* **nRF24 channel waterfall + RSSI proximity.** 126-channel occupancy waterfall
+  sampled at ~12 fps (`nrf24 water [sec]`, menu NRF24 > Waterfall) and a
+  per-address proximity bar (`nrf24 prox <addr> [sec]`, menu NRF24 > Prox RSSI)
+  that plays the rising tracker cue on the selected talker. Waterfall uses the
+  existing census/nRF24 engine and does not allocate a new DRAM buffer.
+* **Sub-GHz cross-band relay.** `subghz relay <from> <to> [reps]` (and
+  RF > RF Suite > SubGHz Relay) captures one full RMT burst on the source band
+  and retransmits it on the destination band (433/315/868/915 MHz family) for
+  the requested repeat count, saving the source burst as `.sub`. A capture
+  buffer seam hit is refused instead of sending a chopped burst. TX
+  configuration runs under `rf_spi_lock()` (which also holds the TFT bus lock).
+* **RSSI-gated recorder.** `subghz recgate <thr> <sec>` and RF > RF Suite >
+  RSSI Recorder record only bursts above adaptive noise floor + N dB, with an
+  RSSI pre-roll window so the burst head is kept intact (RMT starts at the first
+  edge). Files go to `/BruceRF/rec_*.sub`; accepted/rejected/floor counts are
+  reported.
+* **PMKID capture + handshake harvester.** `wifi pmkid <bssid>` passively
+  captures the AP’s EAPOL M1 and writes hashcat 22000 `WPA*01*...` form to
+  `/BrucePCAP/pmkid_<bssid>.22000`; `wifi harvest <bssid>` deauths, watches,
+  verifies M1+M2 (nonces and MIC present), writes `WPA*02*...` and stops on the
+  first valid capture. Menu row: WiFi > Attacks > PMKID / Harvest.
+* **Position input, three optional sources.** `pos manual <lat> <lon> [alt]`,
+  NMEA-0183 GGA/RMC over the console (`pos feed [line]` and `pos status`), and
+  NMEA on the QWIIC port on GPIO 17/18 polled at 1 Hz with the I2C bus
+  acquired and released on every read (`pos i2c on|off`) so the PN532 / Field
+  detector is not starved. No source is required; with no source position
+  columns stay empty and every other tap logs normally. Menu row:
+  GPS > Position Source.
+* **BLE advertisement clone.** `ble capture [sec]` then `ble clone <index>
+  [rot] [sec]` advertises the captured payload verbatim with its fixed address
+  or a rotated random-static address (menu Bluetooth > Tools > BLE Clone).
+* **IR loopback check.** Learn/`irnorm` save re-transmits the normalized
+  waveform and re-receives it; a timing mismatch (or no echo) refuses the save
+  instead of writing a broken code. Standalone `ir loopback [timeout]` and
+  IR > IR Loopback report PASS/FAIL. Menu row: Infrared > IR Loopback.
+* **Bench constraints.** New buffers are allocated from PSRAM; each feature
+  prints `mem <feature> before/after internal=... psram=...` lines and leaves
+  internal free heap unchanged after exit. Normalization stores its snapped
+  waveform in PSRAM. Existing jammer behaviour and the Enchanted map are
+  untouched. Every feature has a menu row, a console verb group and a `t53`
+  test (`FREEBUFF/tests/t53_v16_features.py`). Hardware-only acceptance cases
+  (real Unifying receiver, real AP PMKID, phone BLE clone, QWIIC GPS, RF
+  remote, physical IR loop) depend on those devices being present.
+
+</details>
+
+
 ---

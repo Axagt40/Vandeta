@@ -18,6 +18,7 @@
 #include "modules/wifi/scan_hosts.h"
 #include "modules/wifi/sniffer.h"
 #include "modules/wifi/wifi_atks.h"
+#include "modules/v16/v16.h"
 
 #ifndef LITE_VERSION
 #include "modules/pwnagotchi/pwnagotchi.h"
@@ -83,6 +84,7 @@ void WifiMenu::optionsMenu() {
 void WifiMenu::attacksMenu() {
     std::vector<Option> atks;
     atks.push_back({"Wifi Atks", wifi_atk_menu});
+    atks.push_back({"PMKID / Harvest", []() { v16WifiPmkidMenu(); }});
     atks.push_back({"Evil Portal", [=]() {
                         // WebUI cleanup now handled automatically inside EvilPortal constructor
                         EvilPortal();

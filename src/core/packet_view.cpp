@@ -9,6 +9,7 @@
 #include "modules/NRF24/nrf_capture.h"
 #include "modules/ble/ble_capture.h"
 #include "modules/rf/rf_utils.h"
+#include "modules/v16/v16.h"
 
 #include <NimBLEDevice.h>
 #include <algorithm>
@@ -162,6 +163,8 @@ static void pvFeed(
     if (cat < PV_CAT_COUNT) pvCatTotal[cat]++;
     if (ch >= 0 && ch < 128) pvChHist[ch]++;
     portEXIT_CRITICAL(&pvMux);
+    const char *sn = src == PKT_SRC_WIFI ? "WIFI" : (src == PKT_SRC_BLE ? "BLE" : (src == PKT_SRC_NRF24 ? "NRF24" : "SUBGHZ"));
+    v16SessionLog(sn, ch, rssi, label, text);
 }
 
 // Copy one logical entry (0 = oldest available) out of the ring.
@@ -1095,6 +1098,7 @@ void packetMonitor(PacketSource source) {
 
     while (true) {
         pvPollSource();
+        v16SessionTick();
 
         if (!pvPaused) {
             portENTER_CRITICAL(&pvMux);
@@ -1174,5 +1178,6 @@ void packetMonitor(PacketSource source) {
 
     pvStopSource(pvActive);
     pvActiveOn = false;
+    v16SessionFlush(); // a mid-run ESC keeps everything logged so far
     check(AnyKeyPress);
 }

@@ -21,6 +21,14 @@ build does about it is column three.
 | Board support | 18 devices | One: the LilyGo T-Embed CC1101 Plus; the other boards' pin-outs stay in `boards/`, untested |
 | Deliberately not | - | No new radios or protocols: the CC1101 and nRF24 cannot demodulate 802.11. No BLE relay proxy. No PEAP termination. No audio-modem receive (the SPM1423 microphone stays with the Microphone app). No account, cloud or telemetry. |
 
+| nRF24 HID / 2.4 GHz depth | Jammer, Spectrum, raw capture | Plus MouseJack-class HID injector with a Logitech Unifying / Dell / Microsoft / Lenovo protocol table (`nrf24 jack scan|send|list`), a 126-channel occupancy waterfall and per-address proximity bar with a rising cue |
+| Session export | Per-page tools with their own logs | One monotonic multi-radio session log (WiFi, BLE, nRF24, Sub-GHz) in PSRAM with `session start|stop|bundle`, a bundle folder with settings, build ID, every run capture and a per-file SHA-256 manifest |
+| Sub-GHz relay / recorder | Record RAW, replay | Cross-band relay (`subghz relay <from> <to> [reps]`), seam-checked RMT bursts, and an RSSI-gated recorder with adaptive noise floor and pre-roll (`subghz recgate <thr> <sec>`) |
+| WiFi PMKID / handshake | Deauth and attack pages | `wifi pmkid <bssid>` passive M1 PMKID capture and `wifi harvest <bssid>` deauth -> watch -> verify -> stop, writing hashcat 22000 files |
+| Position input | UART GPS only | Optional manual, console NMEA-0183 (GGA/RMC) and QWIIC I2C GPIO17/18 1 Hz sources with the bus released between reads; session rows and bundle carry Lat/Lon/Alt |
+| BLE clone | Capture and replay | `ble clone <index> [rot]` clones a captured advertisement payload with fixed or rotating address |
+| IR verification | Learn saves whatever was received | Loopback check re-transmits and compares timings; a bad capture or normalized mismatch is refused instead of saved |
+
 The screenshots at the top of the [README](../README.md) are captured from the
 board over USB; the site's
 [documentation](https://axagt40.github.io/Vandeta/docs.html) describes each page

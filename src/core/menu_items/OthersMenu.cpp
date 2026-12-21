@@ -14,11 +14,13 @@
 #include "modules/wifi/countersurv.h"
 #include "modules/wifihid/wifihid.h"
 #include "modules/wire/wire_i2c.h"
+#include "modules/v16/v16.h"
 // Removed: #include "modules/others/timer.h"
 
 void OthersMenu::optionsMenu() {
     options = {
         {"QRCodes",      qrcode_menu                  },
+        {"Session Log",  []() { v16SessionMenu(); }   },
         {"Megalodon",    shark_setup                  },
 
 #if defined(MIC_SPM1423) || defined(MIC_INMP441)

@@ -1,5 +1,6 @@
 #include "core/dev/iram_patch.h"
 #include "nrf_capture.h"
+#include "modules/v16/v16.h"
 
 #include "core/dev/tunables.h" // nrf.capture_variant
 #include "core/display.h"
@@ -304,6 +305,16 @@ static void nrfStorePacket(const uint8_t *data, uint8_t len, uint8_t channel) {
     p.len = len > NRF_CAP_MAX_PAYLOAD ? NRF_CAP_MAX_PAYLOAD : (len == 0 ? 1 : len);
     memset(p.data, 0, sizeof(p.data));
     memcpy(p.data, data, p.len);
+    if (v16SessionActive()) {
+        static const char *hh = "0123456789ABCDEF";
+        char hex[NRF_CAP_MAX_PAYLOAD * 2 + 1];
+        for (int i = 0; i < p.len; i++) {
+            hex[i * 2] = hh[(p.data[i] >> 4) & 0xF];
+            hex[i * 2 + 1] = hh[p.data[i] & 0xF];
+        }
+        hex[p.len * 2] = 0;
+        v16SessionLog("NRF24", channel, -70, "PKT", hex);
+    }
 }
 
 static uint8_t nrfReadOne(uint8_t *buf) {

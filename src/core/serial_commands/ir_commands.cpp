@@ -441,6 +441,24 @@ uint32_t irNormCallback(cmd *c) {
     return true;
 }
 
+uint32_t irLoopbackCallback(cmd *c) {
+    Command cmd(c);
+    int timeout = 10;
+    Argument timeoutArg = cmd.getArgument("timeout");
+    if (timeoutArg.isSet()) {
+        long v = timeoutArg.getValue().toInt();
+        if (v > 0) timeout = (int)(v > 60 ? 60 : v);
+    }
+    String err;
+    String report = IrNorm::loopback(timeout, err);
+    if (report.length() == 0) {
+        serialDevice->println("ir loopback ok=0 error=" + err);
+        return false;
+    }
+    serialDevice->println(report);
+    return report.indexOf("PASS") >= 0;
+}
+
 void createIrCommands(SimpleCLI *cli) {
     Command cmd = cli->addCompositeCmd("ir", irCallback);
 
@@ -459,4 +477,7 @@ void createIrCommands(SimpleCLI *cli) {
     Command norm = cli->addCommand("irnorm", irNormCallback);
     norm.addFlagArg("save");
     norm.addPosArg("timeout", "10");
+
+    Command lb = cmd.addCommand("loopback", irLoopbackCallback);
+    lb.addPosArg("timeout", "10");
 }

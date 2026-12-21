@@ -9,6 +9,7 @@
 #include "rf_field_meter.h"
 #include "rf_freq_analyzer.h"
 #include "rf_wardriver.h"
+#include "modules/v16/v16.h"
 
 #include <globals.h>
 
@@ -28,8 +29,8 @@
  // --------------------------------------------------------------------------
 
 #define SUITE_TITLE_H 26
-#define SUITE_ROW_TOP 34
-#define SUITE_ROW_H 18
+#define SUITE_ROW_TOP 30
+#define SUITE_ROW_H 14
 
 struct SuiteEntry {
     const char *label;
@@ -48,6 +49,8 @@ static const SuiteEntry SUITE_ENTRIES[] = {
 #ifndef LITE_VERSION
     {"Wardriver", rfWardriverMenu},
 #endif
+    {"SubGHz Relay", v16SubghzRelayMenu},
+    {"RSSI Recorder", v16RecgateMenu},
     {"Exit", nullptr},
 };
 #define SUITE_COUNT ((int)(sizeof(SUITE_ENTRIES) / sizeof(SUITE_ENTRIES[0])))

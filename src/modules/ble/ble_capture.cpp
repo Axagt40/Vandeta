@@ -1,4 +1,5 @@
 #include "ble_capture.h"
+#include "modules/v16/v16.h"
 
 #include "core/display.h"
 #include "core/mykeyboard.h"
@@ -97,6 +98,7 @@ class BleCaptureCallbacks : public NimBLEScanCallbacks {
         if (len > 0) memcpy(p.data, payload.data(), len);
 
         bleCapCount++;
+        if (v16SessionActive()) v16SessionLog("BLE", -1, p.rssi, "ADV", "");
     }
 };
 
@@ -329,6 +331,51 @@ bool bleCaptureReplay(const int *idx, int count, uint32_t durationMs, bool spoof
 
         i++;
     }
+    return true;
+}
+
+bool bleCaptureClone(int index, bool rotate, uint32_t durationMs) {
+    if (index < 0 || index >= bleCapCount || bleCapCount == 0) return false;
+    if (durationMs < 200) durationMs = 200;
+    if (durationMs > 60000) durationMs = 60000;
+
+    bool wasInit = BLEDevice::isInitialized();
+    if (!wasInit) {
+        if (bleCapInitFailed) return false;
+        if (!bleInit("")) {
+            bleCapInitFailed = true;
+            return false;
+        }
+    }
+    NimBLEAdvertising *adv = BLEDevice::getAdvertising();
+    adv->stop();
+
+    BleCapturedPacket &p = bleCap[index];
+    uint32_t end = millis() + durationMs;
+    uint32_t lastAddrRotate = 0;
+    while ((int32_t)(end - millis()) > 0) {
+        uint8_t addr[6];
+        memcpy(addr, p.addr, 6);
+        if (rotate && (millis() - lastAddrRotate >= 1000 || lastAddrRotate == 0)) {
+            lastAddrRotate = millis();
+            esp_fill_random(addr, 6);
+            // Random static address: top two bits of the most significant byte
+            // are 11 (NimBLE stores the address bytes in over-the-air order).
+            addr[5] = (uint8_t)((addr[5] & 0x3F) | 0xC0);
+            if (addr[5] == 0xC0) addr[5] = 0xC1;
+        }
+        NimBLEDevice::setOwnAddr(addr);
+        NimBLEDevice::setOwnAddrType(rotate ? BLE_OWN_ADDR_RANDOM : (p.addrType ? BLE_OWN_ADDR_RANDOM : BLE_OWN_ADDR_PUBLIC));
+
+        NimBLEAdvertisementData advData;
+        if (p.len > 0) advData.addData(p.data, p.len);
+        adv->setAdvertisementData(advData);
+        adv->start();
+        delay(100);
+        adv->stop();
+        if (check(EscPress)) break;
+    }
+    if (!wasInit) BLEDevice::deinit();
     return true;
 }
 

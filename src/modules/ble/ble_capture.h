@@ -82,6 +82,10 @@ int bleCaptureAddressCount();
 /// Advertise the selected packets (cyclically) for `durationMs`.
 bool bleCaptureReplay(const int *idx, int count, uint32_t durationMs, bool spoofAddress);
 
+/// Clone one captured advertisement with its captured address (rotate=false)
+/// or a freshly generated random static address every second (rotate=true).
+bool bleCaptureClone(int index, bool rotate, uint32_t durationMs);
+
  // --------------------------------------------------------------------------
 // Files
  // --------------------------------------------------------------------------

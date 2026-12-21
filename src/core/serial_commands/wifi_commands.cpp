@@ -1,6 +1,7 @@
 #include "wifi_commands.h"
 #include "core/wifi/webInterface.h"
 #include "core/wifi/wifi_common.h" //to return MAC addr
+#include "modules/v16/v16.h"
 #include <globals.h>
 #if !defined(LITE_VERSION)
 #include "esp_netif.h"
@@ -24,6 +25,20 @@ uint32_t wifiCallback(cmd *c) {
     String pwd = pwdArg.getValue();
     pwd.trim();
 
+    if (status == "pmkid" && ssid != "") {
+        String sum, err;
+        bool ok = v16WifiPmkid(ssid, sum, err);
+        serialDevice->println(sum);
+        if (!ok) serialDevice->println("ERR: " + err);
+        return ok;
+    }
+    if (status == "harvest" && ssid != "") {
+        String sum, err;
+        bool ok = v16WifiHarvest(ssid, sum, err);
+        serialDevice->println(sum);
+        if (!ok) serialDevice->println("ERR: " + err);
+        return ok;
+    }
     if (status == "off") {
         wifiDisconnect();
         return true;

@@ -28,6 +28,7 @@
 #include "storage_commands.h"
 #include "tune_commands.h"
 #include "util_commands.h"
+#include "v16_commands.h"
 #include "wifi_commands.h"
 #include <globals.h>
 
@@ -81,6 +82,7 @@ void SerialCli::setup() {
     createMitmCommands(&_cli); // DNS Inject / HTML Intercept (console driver)
 #endif
     createNrfCommands(&_cli); // NRF24 capture/replay console driver
+    createV16Commands(&_cli); // 1.6 session/pos/nrf24 feature verbs
 #ifdef HAS_SCREEN
     createScreenCommands(&_cli);
 #endif

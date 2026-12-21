@@ -23,7 +23,32 @@ enum MjDeviceType : uint8_t {
     MJ_DEVICE_MICROSOFT = 1,
     MJ_DEVICE_MS_CRYPT = 2, // Microsoft encrypted
     MJ_DEVICE_LOGITECH = 3,
+    MJ_DEVICE_DELL = 4,
+    MJ_DEVICE_LENOVO = 5,
 };
+
+// MouseJack-class dongle protocol table (address source, data rate, HID layout).
+// Addresses are learned by the ESB scan; the send path PTX-transmits to the
+// scanned target address on the target channel using the rate/layout below.
+struct MjProtocol {
+    const char *name;
+    const char *dongle;
+    const char *address;
+    uint8_t rateMbps;   // 1 or 2
+    uint8_t payloadLen; // over-the-air ESB payload width
+    const char *reportLayout;
+};
+extern const MjProtocol MJ_PROTOCOLS[];
+extern const int MJ_PROTOCOL_COUNT;
+
+const MjProtocol *mjFindProtocol(const char *name);
+void mjListProtocols();
+int mjGetTargetCount();
+bool mjGetTarget(int index, uint8_t addr[5], uint8_t *channel, MjDeviceType *type);
+int mjScanHeadless(uint32_t durationMs);
+bool mjSendTextHeadless(const char *proto, const char *text);
+bool mjSendKeyHeadless(const char *proto, uint8_t keycode, uint8_t modifier);
+bool mjSendMediaHeadless(const char *proto, uint8_t mediaUsage);
 
 // ── Target structure ──────────────────────────────────────────
 struct MjTarget {

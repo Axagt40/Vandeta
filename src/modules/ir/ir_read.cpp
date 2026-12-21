@@ -8,6 +8,7 @@
  */
 
 #include "ir_read.h"
+#include "ir_normalize.h"
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/sd_functions.h"
@@ -316,6 +317,21 @@ void IrRead::emulate_signal() {
 
 void IrRead::save_signal() {
     if (!_read_signal) return;
+    // Loopback check before accepting a learned signal: send what we just
+    // captured and compare the re-received timings; refuse a mismatch.
+    {
+        uint16_t *arr = resultToRawArray(&results);
+        uint16_t len = getCorrectedRawLength(&results);
+        String why;
+        irrecv.disableIRIn();
+        bool ok = arr && len && IrNorm::verify(arr, len, why);
+        irrecv.enableIRIn();
+        if (arr) delete[] arr;
+        if (!ok) {
+            displayError("IR loopback refused: " + String(why.length() ? why : "bad capture"), true);
+            return;
+        }
+    }
     if (!quickloop) {
         String btn_name = keyboard("Btn" + String(signals_read), 30, "Btn name:");
         if (btn_name == "\x1B") return;

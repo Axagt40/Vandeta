@@ -16,6 +16,7 @@
 #include "modules/ble/ble_sniffer.h"
 #endif
 #include <globals.h>
+#include "modules/v16/v16.h"
 
 void BleMenu::optionsMenu() {
     options.clear();
@@ -83,7 +84,9 @@ void BleMenu::hidMenu() {
 
 void BleMenu::toolsMenu() {
     std::vector<Option> tools;
-    tools.push_back({"Capture & Replay", [=]() { bleCaptureMenu(); }});        tools.push_back({"Ninebot", [=]() { BLENinebot(); }});
+    tools.push_back({"Capture & Replay", [=]() { bleCaptureMenu(); }});
+        tools.push_back({"BLE Clone", [=]() { v16BleCloneMenu(); }});
+        tools.push_back({"Ninebot", [=]() { BLENinebot(); }});
         // Speaks Flipper's BLE serial service; advertises as Vandeta.
         tools.push_back({"Flipper Link", [=]() { flipperLinkMenu(); }});
         tools.push_back({"Back", [this]() { optionsMenu(); }});

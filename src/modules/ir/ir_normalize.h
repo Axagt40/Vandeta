@@ -15,7 +15,15 @@ namespace IrNorm {
 
 // Capture one waveform (up to `timeoutSec`), normalise it and optionally save it
 // under /BruceIR. Returns a human report, or an empty string with `err` set.
+// Saving re-transmits the normalized waveform and re-receives it; a mismatch is
+// refused instead of writing a broken code.
 String capture(int timeoutSec, bool save, String &err);
+
+// Re-transmit and compare a raw timing list against what the receiver hears.
+bool verify(const uint16_t *durations, uint16_t len, String &err);
+
+// Standalone loopback check: capture, re-transmit and compare, no file saved.
+String loopback(int timeoutSec, String &err);
 
 // The panel wrapper: asks for the listen window, captures and shows the report.
 void menu();

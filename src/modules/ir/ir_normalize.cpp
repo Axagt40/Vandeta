@@ -7,7 +7,9 @@
 #include "ir_utils.h"
 #include "core/sound_theme.h"
 #include <IRrecv.h>
+#include <IRsend.h>
 #include <IRutils.h>
+#include <esp_heap_caps.h>
 #include <globals.h>
 
 namespace IrNorm {
@@ -16,6 +18,20 @@ namespace {
 
 constexpr int kTeMin = 40;
 constexpr int kTeMax = 5000;
+
+struct IrMemLog {
+    const char *name;
+    size_t inBefore;
+    size_t psBefore;
+    explicit IrMemLog(const char *n) : name(n), inBefore(ESP.getFreeHeap()), psBefore(ESP.getFreePsram()) {
+        Serial.printf("mem %s before internal=%u psram=%u\n", n, (unsigned)inBefore, (unsigned)psBefore);
+    }
+    ~IrMemLog() {
+        Serial.printf(
+            "mem %s after internal=%u psram=%u\n", name, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getFreePsram()
+        );
+    }
+};
 
 String protocolName(const decode_results &r) {
     if (r.decode_type == decode_type_t::UNKNOWN) return "RAW";
@@ -68,7 +84,112 @@ uint16_t snapTo(uint16_t v, uint16_t te, bool &explained) {
 
 } // namespace
 
+bool verify(const uint16_t *durations, uint16_t len, String &err) {
+    IrMemLog _mem("ir_loopback");
+    if (!durations || len < 2) {
+        err = "nothing to verify";
+        return false;
+    }
+    const uint16_t sendLen = len > 1024 ? 1024 : len;
+    setup_ir_pin(bruceConfigPins.irRx, INPUT);
+    IRrecv ir(bruceConfigPins.irRx, SAFE_STACK_BUFFER_SIZE / 2, 50);
+    ir.enableIRIn();
+    IRsend irsend(bruceConfigPins.irTx);
+    irsend.begin();
+    irsend.sendRaw(durations, sendLen, 38000);
+    digitalWrite(bruceConfigPins.irTx, LED_OFF);
+
+    const uint32_t end = millis() + 1500UL;
+    decode_results echo;
+    bool got = false;
+    while ((int32_t)(millis() - end) < 0) {
+        if (ir.decode(&echo)) {
+            got = true;
+            break;
+        }
+        delay(5);
+        yield();
+    }
+    if (!got) {
+        ir.disableIRIn();
+        err = "loopback: no echo received";
+        return false;
+    }
+    const uint16_t rlen = getCorrectedRawLength(&echo);
+    uint16_t *raw = resultToRawArray(&echo);
+    ir.disableIRIn();
+    if (!raw || rlen == 0) {
+        if (raw) delete[] raw;
+        err = "loopback: empty echo";
+        return false;
+    }
+    // Compare timings: length within a few transitions and each pulse within
+    // 35% or 100 us of the sent timing. Reject a mismatch instead of saving it.
+    int cmp = rlen < sendLen ? rlen : sendLen;
+    int bad = 0;
+    for (int i = 0; i < cmp; i++) {
+        int a = durations[i];
+        int b = raw[i];
+        int diff = a > b ? a - b : b - a;
+        int tol = (a * 35) / 100;
+        if (tol < 100) tol = 100;
+        if (diff > tol) bad++;
+    }
+    int lenDiff = rlen > sendLen ? rlen - sendLen : sendLen - rlen;
+    delete[] raw;
+    if (cmp < (int)sendLen * 3 / 4 || lenDiff > (int)sendLen / 3 + 4 || bad > (cmp * 20) / 100) {
+        err = "loopback mismatch: sent " + String(sendLen) + " got " + String(rlen) + " bad=" + String(bad);
+        return false;
+    }
+    return true;
+}
+
+String loopback(int timeoutSec, String &err) {
+    if (timeoutSec < 1) timeoutSec = 1;
+    if (timeoutSec > 60) timeoutSec = 60;
+    setup_ir_pin(bruceConfigPins.irRx, INPUT);
+    IRrecv ir(bruceConfigPins.irRx, SAFE_STACK_BUFFER_SIZE / 2, 50);
+    ir.enableIRIn();
+    const uint32_t end = millis() + (uint32_t)timeoutSec * 1000UL;
+    decode_results results;
+    bool got = false;
+    while ((int32_t)(millis() - end) < 0) {
+        if (ir.decode(&results)) {
+            got = true;
+            break;
+        }
+        delay(10);
+        yield();
+    }
+    if (!got) {
+        ir.disableIRIn();
+        err = "no IR signal in " + String(timeoutSec) + "s";
+        return "";
+    }
+    const uint16_t len = getCorrectedRawLength(&results);
+    uint16_t *raw = resultToRawArray(&results);
+    ir.disableIRIn();
+    if (!raw || len == 0) {
+        if (raw) delete[] raw;
+        err = "empty capture";
+        return "";
+    }
+    ir.disableIRIn();
+    String why;
+    bool ok = verify(raw, len, why);
+    uint16_t te = estimateTe(raw, len);
+    String report = "irloop: " + String(ok ? "PASS" : "FAIL") + " " + protocolName(results) + ", te " +
+                    String(te) + " us, " + String(len) + " marks/spaces, echo=" + String(ok ? "match" : why);
+    delete[] raw;
+    if (!ok) {
+        err = why;
+        return report;
+    }
+    return report;
+}
+
 String capture(int timeoutSec, bool save, String &err) {
+    IrMemLog _mem("irnorm");
     if (timeoutSec < 1) timeoutSec = 1;
     if (timeoutSec > 60) timeoutSec = 60;
 
@@ -110,7 +231,7 @@ String capture(int timeoutSec, bool save, String &err) {
     const String proto = protocolName(results);
     const uint16_t te = estimateTe(raw, len);
 
-    uint16_t *snapped = new uint16_t[len];
+    uint16_t *snapped = (uint16_t *)heap_caps_malloc((size_t)len * sizeof(uint16_t), MALLOC_CAP_SPIRAM);
     if (snapped == nullptr) {
         delete[] raw;
         err = "out of memory";
@@ -149,11 +270,19 @@ String capture(int timeoutSec, bool save, String &err) {
     out += "  carrier 38 kHz (receiver band, not measured)\n";
 
     if (save) {
+        String why;
+        if (!verify(snapped, len, why)) {
+            heap_caps_free(snapped);
+            delete[] raw;
+            err = "loopback refused save: " + why;
+            return "";
+        }
+        out += "  loopback ok (re-received and matched)\n";
         FS *fs = nullptr;
         if (setupSdCard()) fs = &SD;
         else if (checkLittleFsSize()) fs = &LittleFS;
         if (fs == nullptr) {
-            delete[] snapped;
+            heap_caps_free(snapped);
             delete[] raw;
             err = "no storage (SD card or LittleFS)";
             return "";
@@ -181,7 +310,7 @@ String capture(int timeoutSec, bool save, String &err) {
 
         File file = fs->open(path, FILE_WRITE);
         if (!file) {
-            delete[] snapped;
+            heap_caps_free(snapped);
             delete[] raw;
             err = "cannot write " + path;
             return "";
@@ -191,7 +320,7 @@ String capture(int timeoutSec, bool save, String &err) {
         out += "  saved " + path + " on " + String(fs == &SD ? "SD" : "LittleFS") + "\n";
     }
 
-    delete[] snapped;
+    heap_caps_free(snapped);
     delete[] raw;
     return out;
 }
