@@ -25,26 +25,16 @@ API, pulls the image from the repository and imports the pinned `esptool-js`
 0.7.0 bundle from unpkg. Its channel buttons follow GitHub's own flags:
 *Official* is the newest release that is not marked pre-release, *Pre-release*
 the newest one that is. With no connection it falls back to the bundled copy in
-`site/firmware/` - Vandeta 1.5, sha256 `1590d5ee...e999fcc` - labelled as an
-offline copy. A pre-release is never offered offline.
+`site/firmware/` - Vandeta 1.6-pre, sha256 `12a6aca0...93594f9` - labelled as an
+offline copy.
 
 The flasher always installs the newest release of the selected channel, so
 cutting a release needs no site edit. Keep `site/firmware/vandeta.bin` with its
 `.sha256` current anyway: that is what an offline visitor gets, and the page
 still refuses any image whose hash does not match the release digest.
 
-**The bundled copy is tried first for the official channel** (it is the exact
-release image and comes from this origin), then the release tag, then `main`.
-This matters because those two repository copies only match a release when the
-image was committed to the tree before the tag was cut: a release whose asset
-was replaced afterwards leaves them serving an older build, and the flasher
-skips them by size and then by hash. Every candidate is compared against the
-digest GitHub reports for the asset, so a stale mirror can never be flashed as
-the release.
-
-`vandeta-1.6-pre` was re-cut that way on 2026-12-12: its tree is the source
-published on `main` plus the 1.6-pre image, so
-`raw/vandeta-1.6-pre/vandeta.bin` is byte-identical to the asset (5,387,216 B,
-sha256 `d3301bb5...cc4a814`) and the Pre-release channel verifies again.
-`main`'s root image stays the official 1.5 build, because that is the copy the
-official channel reads first.
+**The bundled copy** is the Vandeta 1.6-pre image (5,410,592 B, sha256
+`12a6aca0...93594f9`), offered automatically when GitHub cannot be reached.
+When online, the release tag and `main` are tried first and every candidate is
+compared against the digest GitHub reports for the asset, so a stale mirror can
+never be flashed as the release.

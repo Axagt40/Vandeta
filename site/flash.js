@@ -12,6 +12,9 @@ const RELEASES_API = "https://api.github.com/repos/" + REPO + "/releases?per_pag
 const ESPTOOL_URL = "https://unpkg.com/esptool-js@0.7.0/bundle.js";
 const LOCAL_BIN = "firmware/vandeta.bin";
 const LOCAL_SHA = "firmware/vandeta.bin.sha256";
+const LOCAL_VERSION = "1.6-pre";
+const LOCAL_TAG = "vandeta-1.6-pre";
+const LOCAL_NAME = "Vandeta 1.6-pre (bundled copy)";
 const raw = (ref, file) => "https://raw.githubusercontent.com/" + REPO + "/" + ref + "/" + file;
 
 const el = (id) => document.getElementById(id);
@@ -246,10 +249,18 @@ async function selectChannel(name, quiet) {
 
 async function loadLocal() {
   channels = { official: null, prerelease: null };
-  // Only the official image is bundled; a pre-release is never offered offline,
-  // because no pre-release image ships with the site.
+  // The image bundled with this site is the current Vandeta 1.6-pre build.
+  // It is offered as the offline fallback when GitHub cannot be reached.
   const bundled = [
-    { path: LOCAL_BIN, sha: LOCAL_SHA, name: "Vandeta (bundled copy)", channel: "official" },
+    {
+      path: LOCAL_BIN,
+      sha: LOCAL_SHA,
+      name: LOCAL_NAME,
+      channel: "prerelease",
+      tag: LOCAL_TAG,
+      version: LOCAL_VERSION,
+      prerelease: true,
+    },
   ];
   for (const entry of bundled) {
     try {
@@ -258,12 +269,12 @@ async function loadLocal() {
       if (!head.ok) throw new Error("image is missing (" + head.status + ")");
       channels[entry.channel] = {
         name: entry.name,
-        tag: "bundled",
-        version: "bundled",
+        tag: entry.tag,
+        version: entry.version,
         size: Number(head.headers.get("content-length")) || 0,
         digest,
         published: "",
-        prerelease: entry.channel === "prerelease",
+        prerelease: entry.prerelease,
         sources: [{ url: entry.path, label: "bundled with this site" }],
         local: true,
       };
@@ -279,11 +290,15 @@ async function loadLocal() {
     setStatus("No firmware could be loaded. Check the connection and press Check for updates.", "meta-bad");
     return;
   }
-  channel = "official";
-  release = channels.official;
+  channel = channels.official ? "official" : "prerelease";
+  release = channels[channel];
   expectedSha = release.digest;
   renderRelease();
-  setStatus("Offline copy. GitHub could not be reached, so this is the image in this site.", "warn");
+  setStatus(
+    "Offline copy: GitHub could not be reached, so Vandeta " + release.version +
+      " is offered from this site.",
+    "warn"
+  );
 }
 
 function renderRelease() {
@@ -306,7 +321,9 @@ function renderRelease() {
 // official button is disabled only if GitHub and the bundled copy both failed.
 function renderChannels() {
   const label = (entry, name) =>
-    entry ? name + " " + (entry.local ? "(bundled)" : entry.version) : name + " — none";
+    entry
+      ? name + " " + (entry.local ? "(bundled " + entry.version + ")" : entry.version)
+      : name + " — none";
   if (chOfficialEl) {
     chOfficialEl.textContent = label(channels.official, "Official");
     chOfficialEl.disabled = !channels.official;
@@ -318,7 +335,7 @@ function renderChannels() {
     // Greyed out with a bare label while no pre-release is published: no
     // version number is shown for a build that does not exist.
     chPreEl.textContent = channels.prerelease
-      ? "Pre-release " + (channels.prerelease.local ? "(bundled)" : channels.prerelease.version)
+      ? "Pre-release " + (channels.prerelease.local ? "(bundled " + channels.prerelease.version + ")" : channels.prerelease.version)
       : "Pre-release";
     chPreEl.disabled = !channels.prerelease;
     chPreEl.setAttribute("aria-pressed", String(channel === "prerelease"));
