@@ -19,8 +19,8 @@
     the jammer runs - entering the page jams, Esc stops.
 
     Sequential and FHSS are stock Bruce: same lists, same retune loop, so they
-    jam exactly what they jam upstream. The 30 s safety cutoff is upstream's too
-    and can be turned off with the jammer timeout setting (`jamNoTimeout`).
+    jam exactly what they jam upstream. The page's run window is
+    `bruceConfig.safetyTimeout`, matching upstream's 30 s default.
 
     Why Enchanted exists: a sweep retunes RF_CH on every loop pass, i.e. every
     few microseconds. The nRF24 PLL needs ~130 us to settle after a channel
@@ -59,10 +59,8 @@
 // focused lists below are for.
 #define SEQ_DWELL_US 2000
 
-// Safety cutoff, same value as upstream Bruce: a run longer than this stops
-// itself, so a page left running does not keep radiating. The clock starts when
-// the carrier does, i.e. when the page opens, and restarts on every retarget.
-static constexpr unsigned long NRF_SAFETY_TIMEOUT_MS = 30000UL;
+// The run clock starts when the carrier does, i.e. when the page opens, and
+// restarts on every retarget; the window is bruceConfig.safetyTimeout.
 
 // Enchanted's own BLE coverage, swapped in for the two BLE rows only. BLE data
 // channel k sits at 2402 + 2k MHz, i.e. nRF24 channel 2 + 2k, so the 40 data
@@ -369,15 +367,11 @@ void nrf_jammer() {
                 redraw = true;
             }
 
-            // The cutoff is checked *after* the block above, because that block
-            // is the only place the clock is started. It used to sit before it,
-            // so on the first pass jamStartMs was still 0 and `millis() - 0` is
-            // the uptime: with the timeout enabled (jamNoTimeout = 0) the page
-            // hit "Safety timeout (30s) reached" the instant it opened and the
-            // carrier never came up, while turning the setting off skipped the
-            // check and worked. Checking after the restart also makes the
-            // documented behaviour true - the cap restarts on every retarget.
-            if (!bruceConfig.jamNoTimeout && (millis() - jamStartMs) >= NRF_SAFETY_TIMEOUT_MS) {
+            // The limit is checked after the block above, because that block
+            // is the only place the clock is started; the window restarts on
+            // every retarget.
+            if (bruceConfig.safetyTimeout > 0 &&
+                (millis() - jamStartMs) >= (unsigned long)bruceConfig.safetyTimeout) {
                 jamCarrierOff();
                 safetyTimeoutReached = true;
                 break;

@@ -79,7 +79,7 @@ JsonDocument BruceConfig::toJson() const {
     setting["usbDebug"] = usbDebug;
     setting["usbDebugDevMode"] = usbDebugDevMode;
     setting["usbDebugBinary"] = usbDebugBinary;
-    setting["jamNoTimeout"] = jamNoTimeout;
+    setting["safetyTimeout"] = safetyTimeout;
     setting["batterySaver"] = batterySaver;
     setting["chargeLimit"] = chargeLimit;
     setting["chargeOptimize"] = chargeOptimize;
@@ -483,7 +483,7 @@ void BruceConfig::fromFile(bool checkFS) {
     if (!setting["batterySaver"].isNull()) { batterySaver = setting["batterySaver"].as<int>(); }
     if (!setting["chargeLimit"].isNull()) { chargeLimit = setting["chargeLimit"].as<int>(); }
     if (!setting["chargeOptimize"].isNull()) { chargeOptimize = setting["chargeOptimize"].as<int>(); }
-    if (!setting["jamNoTimeout"].isNull()) { jamNoTimeout = setting["jamNoTimeout"].as<int>(); }
+    if (!setting["safetyTimeout"].isNull()) { safetyTimeout = setting["safetyTimeout"].as<int>(); }
     if (!setting["backHoldAction"].isNull()) { backHoldAction = setting["backHoldAction"].as<int>(); }
     if (!setting["uiGradient"].isNull()) { uiGradient = setting["uiGradient"].as<int>() != 0; }
     if (!setting["colorInverted"].isNull()) {
@@ -1107,15 +1107,14 @@ void BruceConfig::validateUsbDebugBinaryValue() {
     if (usbDebugBinary < 0) usbDebugBinary = 0;
 }
 
-void BruceConfig::setJamNoTimeout(int value) {
-    jamNoTimeout = value;
-    validateJamNoTimeoutValue();
+void BruceConfig::setSafetyTimeout(int value) {
+    safetyTimeout = value;
+    validateSafetyTimeoutValue();
     saveFile();
 }
 
-void BruceConfig::validateJamNoTimeoutValue() {
-    if (jamNoTimeout > 1) jamNoTimeout = 1;
-    if (jamNoTimeout < 0) jamNoTimeout = 0;
+void BruceConfig::validateSafetyTimeoutValue() {
+    if (safetyTimeout < 0) safetyTimeout = 0;
 }
 
 void BruceConfig::setBatterySaver(int value) {
