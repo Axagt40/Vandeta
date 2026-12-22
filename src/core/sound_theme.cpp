@@ -155,12 +155,13 @@ const char *soundThemeName(int theme) {
 // to the actual Flipper notes.
 static float cuePitchTrim(int theme) {
     switch (theme) {
-        // Lowered again on request: 0.55 (5000 -> 2750 Hz) was still high and
-        // thin on the T-Embed speaker; 0.30 puts the classic blip at 1.5 kHz,
-        // solidly in the range the little speaker reproduces.
-        case SOUND_THEME_CLASSIC: return 0.30f;  // 5000 -> 1500 Hz
+        // Lowered again on request: 0.30 (5000 -> 1500 Hz) still read as a
+        // high note on the T-Embed speaker; 0.20 puts the classic blip at
+        // 1 kHz and the Vandeta pack at 0.50 (900-1600 Hz), both in the band
+        // the little speaker reproduces cleanly.
+        case SOUND_THEME_CLASSIC: return 0.20f;  // 5000 -> 1000 Hz
         case SOUND_THEME_MOMENTUM: return 0.95f;
-        default: return 0.72f;                   // Vandeta pack, ~4.5 semitones down
+        default: return 0.50f;                   // Vandeta pack, lowered ~1 octave
     }
 }
 

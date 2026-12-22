@@ -8,7 +8,6 @@
  */
 
 #include "ir_read.h"
-#include "ir_normalize.h"
 #include "core/display.h"
 #include "core/mykeyboard.h"
 #include "core/sd_functions.h"
@@ -317,28 +316,12 @@ void IrRead::emulate_signal() {
 
 void IrRead::save_signal() {
     if (!_read_signal) return;
-    // Loopback check before accepting a learned signal: send what we just
-    // captured and compare the re-received timings. Reuse this page's receiver
-    // (IRremoteESP8266 has one shared capture buffer). A real mismatch is
-    // refused; if the board has no TX->RX echo path, note it and still save
-    // the capture as before instead of locking the user out.
-    {
-        uint16_t *arr = resultToRawArray(&results);
-        uint16_t len = getCorrectedRawLength(&results);
-        String why;
-        irrecv.disableIRIn();
-        bool ok = arr && len && IrNorm::verify(irrecv, arr, len, why);
-        if (arr) delete[] arr;
-        irrecv.enableIRIn();
-        if (!ok) {
-            if (why.indexOf("no echo") >= 0) {
-                Serial.println("IR loopback unavailable (" + why + "); saving capture unverified");
-            } else {
-                displayError("IR loopback refused: " + String(why.length() ? why : "bad capture"), true);
-                return;
-            }
-        }
-    }
+    // IR Read saves the learned code exactly as captured. It used to run the
+    // loopback check here, which sent the signal again before the name prompt
+    // and refused the save on any timing mismatch; a real remote capture is
+    // already decoded and a second echo is not a prerequisite for keeping it.
+    // The strict re-transmit/compare check stays in `irnorm save` and the
+    // standalone `ir loopback` / IR > IR Loopback page.
     if (!quickloop) {
         String btn_name = keyboard("Btn" + String(signals_read), 30, "Btn name:");
         if (btn_name == "\x1B") return;

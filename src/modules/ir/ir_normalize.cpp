@@ -98,6 +98,10 @@ bool verify(IRrecv &ir, const uint16_t *durations, uint16_t len, String &err) {
         return false;
     }
     const uint16_t sendLen = len > 1024 ? 1024 : len;
+    // The receiver may still be listening (standalone loopback). Detach it
+    // BEFORE setup_ir_pin(): gpio_reset_pin() on a pin owned by an active
+    // receiver detaches/asserts the interrupt the capture depends on.
+    ir.disableIRIn();
     setup_ir_pin(bruceConfigPins.irRx, INPUT);
     ir.enableIRIn();
     IRsend irsend(bruceConfigPins.irTx);

@@ -387,9 +387,11 @@ extra layer on top of them.
 * **BLE advertisement clone.** `ble capture [sec]` then `ble clone <index>
   [rot] [sec]` advertises the captured payload verbatim with its fixed address
   or a rotated random-static address (menu Bluetooth > Tools > BLE Clone).
-* **IR loopback check.** Learn/`irnorm` save re-transmits the normalized
-  waveform and re-receives it; a timing mismatch (or no echo) refuses the save
-  instead of writing a broken code. Standalone `ir loopback [timeout]` and
+* **IR loopback check.** `irnorm save` re-transmits the normalized waveform
+  and re-receives it; a timing mismatch refuses the save instead of writing a
+  broken code. If the board has no TX->RX echo path the save is marked
+  unverified instead of blocking the learned code. IR Read saves the decoded
+  capture directly, as before. Standalone `ir loopback [timeout]` and
   IR > IR Loopback report PASS/FAIL. Menu row: Infrared > IR Loopback.
 * **Bench constraints.** New buffers are allocated from PSRAM; each feature
   prints `mem <feature> before/after internal=... psram=...` lines and leaves

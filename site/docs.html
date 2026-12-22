@@ -89,9 +89,9 @@
       </div>
 
       <p class="file-meta">
-        The values below are <strong>Vandeta 1.5</strong>, the newest official
+        The values below are <strong>Vandeta 1.6</strong>, the newest official
         build; the same numbers are on the
-        <a href="https://github.com/Axagt40/Vandeta/releases/tag/vandeta-1.5">1.5
+        <a href="https://github.com/Axagt40/Vandeta/releases/tag/vandeta-1.6">1.6
         release page</a>.
       </p>
 
@@ -99,15 +99,15 @@
         <table>
           <tbody>
             <tr><th>File</th><td><code>vandeta.bin</code> and <code>vandeta.bin.sha256</code></td></tr>
-            <tr><th>Size</th><td>5,356,064 bytes</td></tr>
-            <tr><th>sha256</th><td><code>1590d5ee2882ffee4cebdac31290f999df2161c63c298e0edac600eb5e999fcc</code></td></tr>
+            <tr><th>Size</th><td>5,471,904 bytes</td></tr>
+            <tr><th>sha256</th><td><code>0c441710cbdef77b6e3f0cca04b977ed3d177456d696ebb367aa26082e8f011b</code></td></tr>
             <tr><th>Offset</th><td><code>0x0</code> &mdash; never another offset</td></tr>
             <tr><th>Chip</th><td>ESP32-S3, 16 MB flash</td></tr>
           </tbody>
         </table>
       </div>      <div class="callout warn">
-        <strong>1.5 is the newest official release.</strong> The values above are
-        its image &mdash; <code>1590d5ee&hellip;e999fcc</code>, 5,356,064
+        <strong>1.6 is the newest official release.</strong> The values above are
+        its image &mdash; <code>0c441710&hellip;8f011b</code>, 5,471,904
         bytes, written at <code>0x0</code>. 1.3 rewrote the partition table (the
         app slot is 5.5 MB), so updating from 1.2 or older needs a
         <strong>full-image</strong> flash, not an app-only write.
@@ -547,11 +547,11 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
       </p>
 
       <p>
-        The 1.6 pre-release image is built from the source published on
-        <code>main</code> today, and the <code>vandeta-1.6-pre</code> tag
+        The 1.6 official image is built from the source published on
+        <code>main</code> today, and the <code>vandeta-1.6</code> tag
         carries that same source tree together with the image it built: the
         tag's <code>vandeta.bin</code> is byte-identical to the release asset,
-        so the flasher's Pre-release channel verifies against it.
+        so the flasher's Official channel verifies against it.
       </p>
 
       <div class="callout">

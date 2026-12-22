@@ -92,12 +92,18 @@ void handleSerialCommands(SerialCli &serialCli) {
     setConsoleContext(false);
     serialDevice->print("# "); // prompt
 
-    // forced menu redrawn if the command is not "nav" or "option"
-    // it allows navigation commands to be executed without returning to the menu, while other commands will
-    // return to the menu after execution.
+    // forced menu redrawn if the command is not a UI-control command.
+    // `nav`/`option` and the console UI helpers (`ui`, `press`, `move`,
+    // `screen`) exist to drive the live screen; setting returnToMenu after
+    // them made a page opened from the console (IR Read, a capture page, ...)
+    // close on the next loop iteration, right after the command returned.
     String cmd_trimmed = cmd_str;
     cmd_trimmed.trim();
-    if (!cmd_trimmed.startsWith("nav") && !cmd_trimmed.startsWith("option")) { backToMenu(); }
+    if (!cmd_trimmed.startsWith("nav") && !cmd_trimmed.startsWith("option") &&
+        !cmd_trimmed.startsWith("ui") && !cmd_trimmed.startsWith("press") &&
+        !cmd_trimmed.startsWith("move") && !cmd_trimmed.startsWith("screen")) {
+        backToMenu();
+    }
 }
 
 // The console `webui` command runs startWebUi() on this very task, so while its

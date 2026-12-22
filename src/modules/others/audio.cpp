@@ -753,7 +753,9 @@ static void playToneInternal(
 
     if (waveType == 0) {
         file->addAudioGenerators([volumeScale, hz](const float time) {
-            float v = (sin(hz * time) >= 0) ? 1.0f : -1.0f;
+            // TWO_PI: sin() takes radians. Without it this square wave ran at
+            // hz/(2*pi) (880 Hz beep came out around 140 Hz).
+            float v = (sin(TWO_PI * hz * time) >= 0) ? 1.0f : -1.0f;
             v *= volumeScale;
             return v;
         });
@@ -898,39 +900,53 @@ void playCueSequence(const AudioCueNote *notes, int count, float level, float pi
                 // so anything above 11 kHz would fold back), and normalise by
                 // the partials actually present.
                 float v = sinf(phase);
+                // Softer upper partials: the 5th/7th at 1/5 and 1/7 were the
+                // part heard as grit on the T-Embed's small speaker.
                 float norm = 1.0f;
                 if (hz * 3.0 <= 10000.0) {
-                    v += sinf(3.0 * phase) / 3.0f;
-                    norm += 1.0f / 3.0f;
+                    v += sinf(3.0 * phase) / 3.5f;
+                    norm += 1.0f / 3.5f;
                 }
                 if (hz * 5.0 <= 10000.0) {
-                    v += sinf(5.0 * phase) / 5.0f;
-                    norm += 1.0f / 5.0f;
+                    v += sinf(5.0 * phase) / 10.0f;
+                    norm += 1.0f / 10.0f;
                 }
                 if (hz * 7.0 <= 10000.0) {
-                    v += sinf(7.0 * phase) / 7.0f;
-                    norm += 1.0f / 7.0f;
+                    v += sinf(7.0 * phase) / 20.0f;
+                    norm += 1.0f / 20.0f;
                 }
                 v = v / norm;
                 if (v > 1.0f) v = 1.0f;
                 if (v < -1.0f) v = -1.0f;
 
-                // Only fade the edges of a run (or a note surrounded by a real
-                // pause), never between two legato notes.
+                // Legato notes keep one continuous tone (phase is precomputed
+                // above), but two notes with different `level` values used to
+                // change gain in one sample at the boundary - a step at a
+                // non-zero sample is an audible click on every note change.
+                // Ramp between the previous note's gain and this note's gain
+                // over 2 ms instead, and only fade to/from silence at the
+                // edges of a real run or beside a real pause.
                 const bool prevLegato = (i > 0 && notes[i - 1].gap == 0);
                 const bool nextLegato = (i + 1 < used && notes[i].gap == 0);
                 const double tms = t * 1000.0;
                 const double dms = dur * 1000.0;
-                float env = 1.0f;
-                if (!prevLegato) {
-                    const double att = fmin(3.0, dms * 0.2);
-                    if (att > 0.0 && tms < att) env *= (float)(tms / att);
+                const float amp = level * (notes[i].level / 100.0f) * AUDIO_CUE_SCALE;
+                float gain = amp;
+                if (prevLegato) {
+                    const float prevAmp = level * (notes[i - 1].level / 100.0f) * AUDIO_CUE_SCALE;
+                    const double blend = fmin(2.0, dms * 0.2);
+                    if (blend > 0.0 && tms < blend) {
+                        gain = prevAmp + (amp - prevAmp) * (float)(tms / blend);
+                    }
+                } else {
+                    const double att = fmin(2.5, dms * 0.2);
+                    if (att > 0.0 && tms < att) gain *= (float)(tms / att);
                 }
                 if (!nextLegato) {
-                    const double rel = fmin(3.0, dms * 0.2);
-                    if (rel > 0.0 && dms - tms < rel) env *= (float)((dms - tms) / rel);
+                    const double rel = fmin(2.5, dms * 0.2);
+                    if (rel > 0.0 && dms - tms < rel) gain *= (float)((dms - tms) / rel);
                 }
-                return v * env * level * (notes[i].level / 100.0f) * AUDIO_CUE_SCALE;
+                return v * gain;
             }
             t -= dur;
             const double gap = notes[i].gap / 1000.0;
@@ -961,8 +977,12 @@ void playCueSequence(const AudioCueNote *notes, int count, float level, float pi
     // own length. One line only when that happens - a healthy cue stays silent,
     // and this is the measurement that says whether the DMA ring is deep enough
     // on a board whose largest free DMA block was 5,364 B at the time.
+    // AudioOutputI2S::begin() preloads the DMA ring with silence (ringMs) before
+    // the first generated sample is queued; that delay is part of the measured
+    // run but not starvation. Allow for it in the threshold so a healthy cue
+    // stays silent in the log while a real task hold-off still trips.
     const uint32_t tookMs = millis() - startedMs;
-    if (tookMs > (uint32_t)(total * 1000.0) + 40) {
+    if (tookMs > (uint32_t)(total * 1000.0) + ringMs + 40) {
         Serial.printf(
             "[AUDIO] cue late: %u ms for %u ms (dma block %u)\n",
             (unsigned)tookMs,

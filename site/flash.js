@@ -12,9 +12,9 @@ const RELEASES_API = "https://api.github.com/repos/" + REPO + "/releases?per_pag
 const ESPTOOL_URL = "https://unpkg.com/esptool-js@0.7.0/bundle.js";
 const LOCAL_BIN = "firmware/vandeta.bin";
 const LOCAL_SHA = "firmware/vandeta.bin.sha256";
-const LOCAL_VERSION = "1.6-pre";
-const LOCAL_TAG = "vandeta-1.6-pre";
-const LOCAL_NAME = "Vandeta 1.6-pre (bundled copy)";
+const LOCAL_VERSION = "1.6";
+const LOCAL_TAG = "vandeta-1.6";
+const LOCAL_NAME = "Vandeta 1.6 (bundled copy)";
 const raw = (ref, file) => "https://raw.githubusercontent.com/" + REPO + "/" + ref + "/" + file;
 
 const el = (id) => document.getElementById(id);
@@ -249,17 +249,17 @@ async function selectChannel(name, quiet) {
 
 async function loadLocal() {
   channels = { official: null, prerelease: null };
-  // The image bundled with this site is the current Vandeta 1.6-pre build.
+  // The image bundled with this site is the current Vandeta 1.6 build.
   // It is offered as the offline fallback when GitHub cannot be reached.
   const bundled = [
     {
       path: LOCAL_BIN,
       sha: LOCAL_SHA,
       name: LOCAL_NAME,
-      channel: "prerelease",
+      channel: "official",
       tag: LOCAL_TAG,
       version: LOCAL_VERSION,
-      prerelease: true,
+      prerelease: false,
     },
   ];
   for (const entry of bundled) {

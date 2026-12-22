@@ -27,7 +27,7 @@ build does about it is column three.
 | WiFi PMKID / handshake | Deauth and attack pages | `wifi pmkid <bssid>` passive M1 PMKID capture and `wifi harvest <bssid>` deauth -> watch -> verify -> stop, writing hashcat 22000 files |
 | Position input | UART GPS only | Optional manual, console NMEA-0183 (GGA/RMC) and QWIIC I2C GPIO17/18 1 Hz sources with the bus released between reads; session rows and bundle carry Lat/Lon/Alt |
 | BLE clone | Capture and replay | `ble clone <index> [rot]` clones a captured advertisement payload with fixed or rotating address |
-| IR verification | Learn saves whatever was received | Loopback check re-transmits and compares timings; a bad capture or normalized mismatch is refused instead of saved |
+| IR verification | Learn saves whatever was received | `irnorm save` re-transmits and compares timings; a timing mismatch is refused instead of saved, while a missing echo path is reported and marked unverified. IR Read still saves the decoded capture directly |
 
 The screenshots at the top of the [README](../README.md) are captured from the
 board over USB; the site's
