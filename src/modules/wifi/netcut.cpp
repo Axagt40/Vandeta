@@ -16,7 +16,9 @@
 #include "lwip/tcpip.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#include <esp_heap_caps.h>
 #include <esp_wifi.h>
+#include <new>
 
 // Forward declarations
 void netcutTrollTimingMenu();
@@ -25,7 +27,20 @@ static void _activeLoop();
 // ============================================
 // FILE-SCOPED STATE (no global collision)
 // ============================================
-static NetCutDevice s_devices[NETCUT_MAX_DEVICES];
+// The 64-entry device table (~4.3 KB with its String handles) used to sit in
+// internal DRAM for the whole boot even when NetCut was never opened. Allocate
+// it from PSRAM on first use so BLE and the updater keep that memory; the
+// internal heap is only the fallback.
+static NetCutDevice *s_devices = nullptr;
+static bool _ensureDeviceTable() {
+    if (s_devices) return true;
+    size_t bytes = sizeof(NetCutDevice) * NETCUT_MAX_DEVICES + 16; // room for the new[] cookie
+    void *mem = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!mem) mem = heap_caps_malloc(bytes, MALLOC_CAP_8BIT);
+    if (!mem) return false;
+    s_devices = new (mem) NetCutDevice[NETCUT_MAX_DEVICES];
+    return s_devices != nullptr;
+}
 static int s_deviceCount = 0;
 static uint8_t s_myMAC[6] = {0};
 static uint8_t s_gatewayMAC[6] = {0};
@@ -238,6 +253,10 @@ void netcutSaveVipList() {
 // ============================================
 int netcutScanDevices() {
     if (!WiFi.isConnected()) return 0;
+    if (!_ensureDeviceTable()) {
+        displayError("Not enough RAM for NetCut", true);
+        return 0;
+    }
 
     struct netif *iface = _getStaNetif();
     if (!iface) {

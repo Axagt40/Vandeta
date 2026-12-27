@@ -4,6 +4,7 @@
 #include "core/i18n.h"
 #include "core/dev/tunables.h" // Developer Options > Tunables
 #include "core/display.h"
+#include "core/dual_boot.h"
 #include "core/usb_debug/usbdebug.h"
 #include "core/i2c_finder.h"
 #include "core/main_menu.h"
@@ -62,6 +63,8 @@ void ConfigMenu::optionsMenu() {
         // One page for both: the update row first, then the backup rows. Sits
         // above About so it is one press from Config.
         localOptions.push_back({"Backup & Update", []() { backupUpdateMenu(); }});
+        // Switch between the two OTA application slots (app0 / app1).
+        localOptions.push_back({"Dual Boot", []() { dualBootMenu(); }});
         localOptions.push_back({"About", showDeviceInfo});
         localOptions.push_back({"Main Menu", []() {}});
 

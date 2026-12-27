@@ -305,6 +305,10 @@ extra layer on top of them.
 * Radio bring-up is memory-guarded: WiFi, BLE and the CC1101/nRF24 taps check
   the internal DRAM and DMA they need, release the other radio first, and fail
   with a readable message instead of a reboot.
+* Large feature tables live in PSRAM and are allocated on first use rather than
+  held in internal DRAM for the whole boot: the MITM engine's slot/flow/L4/frame
+  buffers, target/pair tables, capture ring and the NetCut device table. That
+  leaves the internal heap for BLE bring-up and the updater's TLS handshake.
 * Long files hash, print and copy in bounded chunks, so a large file cannot
   exhaust the heap or wedge the console.
 * Screen mirroring is safe to start/stop repeatedly, and `display dump` copies
@@ -332,6 +336,27 @@ extra layer on top of them.
   `/infrared/Universal/`.
 * Firmware internals keep Bruce's names — `/BruceJS`, the `bruce` verbs, the
   VndtNet AP — with AGPL-3.0 and upstream credit unchanged.
+
+</details>
+
+
+<details>
+<summary><b>Dual Boot — two OTA slots</b></summary>
+
+* The 16 MB partition table carries two application slots, `app0` (`ota_0`)
+  and `app1` (`ota_1`). `Config > Dual Boot` lists both with their firmware
+  version, marks which one is running and which one boots next, and switches
+  boot to the other valid slot (otadata via `esp_ota_set_boot_partition`) and
+  reboots. Selecting the running slot cancels a pending switch instead of
+  rebooting.
+* A slot with no readable application image is shown as `empty` and refused.
+  Selecting a slot never overwrites it: OTA updates still install into the
+  inactive slot, and the other firmware stays bootable from this page.
+* Console: `dual` / `dual status` prints the slots, addresses, sizes, versions
+  and flags; `dual set <0|1>` sets the next boot slot without rebooting.
+* Each build embeds a `VNDIMG1` identity block (version and build id) in its
+  flash read-only data, so the Dual Boot page can name a slot that is not
+  running. Images built before this tag fall back to `valid` / `empty`.
 
 </details>
 

@@ -228,7 +228,7 @@ static NetSpoofCapture *s_captures() {
 static int s_captureCount = 0;      // valid entries, newest at index 0
 static uint32_t s_captureTotal = 0; // monotonic; never wraps in practice
 
-static NetSpoofSlot s_slots[NETSPOOF_QUEUE_DEPTH];
+static NetSpoofSlot *s_slots = nullptr;
 static portMUX_TYPE s_slotMux = portMUX_INITIALIZER_UNLOCKED;
 
 static SemaphoreHandle_t s_mtx = NULL;      // guards pairs / rules / captures
@@ -308,7 +308,7 @@ struct NetSpoofFlow {
     uint16_t dport;
     uint32_t ts;
 };
-static NetSpoofFlow s_flows[NETSPOOF_FLOW_MAX];
+static NetSpoofFlow *s_flows = nullptr;
 static portMUX_TYPE s_flowMux = portMUX_INITIALIZER_UNLOCKED;
 
 static int _flowSlot(uint32_t srcIp, uint32_t dstIp, uint16_t sport, uint16_t dport) {
@@ -317,6 +317,7 @@ static int _flowSlot(uint32_t srcIp, uint32_t dstIp, uint16_t sport, uint16_t dp
 }
 
 static void _flowMark(uint32_t srcIp, uint32_t dstIp, uint16_t sport, uint16_t dport) {
+    if (!s_flows) return;
     int i = _flowSlot(srcIp, dstIp, sport, dport);
     portENTER_CRITICAL(&s_flowMux);
     s_flows[i].srcIp = srcIp;
@@ -328,6 +329,7 @@ static void _flowMark(uint32_t srcIp, uint32_t dstIp, uint16_t sport, uint16_t d
 }
 
 static bool _flowBridged(uint32_t srcIp, uint32_t dstIp, uint16_t sport, uint16_t dport) {
+    if (!s_flows) return false;
     int i = _flowSlot(srcIp, dstIp, sport, dport);
     bool hit = false;
     portENTER_CRITICAL(&s_flowMux);
@@ -344,10 +346,42 @@ static bool _flowBridged(uint32_t srcIp, uint32_t dstIp, uint16_t sport, uint16_
 static String s_passHosts[NETSPOOF_DNS_PASS_MAX];
 static int s_passCount = 0;
 
-/// Frames built in these buffers; internal RAM so they stay DMA-capable.
-static uint8_t s_txFrame[NETSPOOF_FRAME_MAX + 16];
-static uint8_t s_l4[NETSPOOF_FRAME_MAX];
-static uint8_t s_l4b[NETSPOOF_FRAME_MAX];
+// The engine's scratch buffers used to sit in .bss: ~14 KB of internal DRAM
+// held for the whole boot, which is the memory BLE bring-up and the updater
+// need. Allocate them on first use instead; everything except the TX frame can
+// live in PSRAM, and the TX frame (handed to esp_wifi_internal_tx) still asks
+// for internal RAM first and falls back to PSRAM only if that fails. The layer-2
+// hook path never allocates: _hookInstall() and _svcStart() call
+// _buffersEnsure() before they run.
+static uint8_t *s_txFrame = nullptr;
+static uint8_t *s_l4 = nullptr;
+static uint8_t *s_l4b = nullptr;
+static uint8_t *s_scratch = nullptr;
+static constexpr size_t NETSPOOF_TX_MAX = NETSPOOF_FRAME_MAX + 16;
+
+static void *_spoofCalloc(size_t bytes, bool internalFirst) {
+    void *p = nullptr;
+    if (internalFirst) p = heap_caps_calloc(1, bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (!p) p = heap_caps_calloc(1, bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!p) p = heap_caps_calloc(1, bytes, MALLOC_CAP_8BIT);
+    return p;
+}
+
+static bool _buffersEnsure() {
+    if (s_slots && s_flows && s_l4 && s_l4b && s_scratch && s_txFrame) return true;
+    if (!s_slots) s_slots = (NetSpoofSlot *)_spoofCalloc(sizeof(NetSpoofSlot) * NETSPOOF_QUEUE_DEPTH, false);
+    if (!s_flows) s_flows = (NetSpoofFlow *)_spoofCalloc(sizeof(NetSpoofFlow) * NETSPOOF_FLOW_MAX, false);
+    if (!s_l4) s_l4 = (uint8_t *)_spoofCalloc(NETSPOOF_FRAME_MAX, false);
+    if (!s_l4b) s_l4b = (uint8_t *)_spoofCalloc(NETSPOOF_FRAME_MAX, false);
+    if (!s_scratch) s_scratch = (uint8_t *)_spoofCalloc(2 * NETSPOOF_FRAME_MAX, false);
+    if (!s_txFrame) s_txFrame = (uint8_t *)_spoofCalloc(NETSPOOF_TX_MAX, true);
+    if (!s_slots || !s_flows || !s_l4 || !s_l4b || !s_scratch || !s_txFrame) {
+        Serial.println("[NETSPOOF] scratch buffer allocation failed");
+        return false;
+    }
+    return true;
+}
+
 static uint16_t s_ipId = 0;
 
 static void _lock() {
@@ -461,7 +495,7 @@ static bool _tx(const uint8_t *frame, size_t len) {
 static bool _txEth(
     const uint8_t dst[6], const uint8_t src[6], uint16_t etherType, const uint8_t *payload, size_t len
 ) {
-    if (14 + len > sizeof(s_txFrame)) return false;
+    if (!_buffersEnsure() || 14 + len > NETSPOOF_TX_MAX) return false;
     memcpy(s_txFrame, dst, 6);
     memcpy(s_txFrame + 6, src, 6);
     _put16(s_txFrame + 12, etherType);
@@ -1216,6 +1250,7 @@ bool netspoof_arp_pair_index(const IPAddress &ip, int *idx) {
 
 /// Claim a free slot. Called from the receive path: no allocation, no blocking.
 static NetSpoofSlot *_slotClaim() {
+    if (!s_slots) return NULL;
     NetSpoofSlot *found = NULL;
     portENTER_CRITICAL(&s_slotMux);
     for (int i = 0; i < NETSPOOF_QUEUE_DEPTH; i++) {
@@ -1237,6 +1272,7 @@ static void _slotPublish(NetSpoofSlot *s) {
 
 /// Claim the next ready slot (oldest first, which is just index order).
 static NetSpoofSlot *_slotTake() {
+    if (!s_slots) return NULL;
     NetSpoofSlot *found = NULL;
     portENTER_CRITICAL(&s_slotMux);
     for (int i = 0; i < NETSPOOF_QUEUE_DEPTH; i++) {
@@ -2305,8 +2341,9 @@ static bool _txUdp6Raw(
     const uint8_t *src6, const uint8_t *dst6, const uint8_t *dstMac, uint16_t srcPort,
     uint16_t dstPort, const uint8_t *payload, size_t payloadLen
 ) {
+    if (!s_txFrame) return false;
     size_t total = _buildUdp6Raw(
-        s_txFrame, sizeof(s_txFrame), src6, dst6, dstMac, srcPort, dstPort, payload, payloadLen
+        s_txFrame, NETSPOOF_TX_MAX, src6, dst6, dstMac, srcPort, dstPort, payload, payloadLen
     );
     return total && _tx(s_txFrame, total);
 }
@@ -2325,6 +2362,7 @@ static bool _txUdp6Raw(
  */
 static bool _handleIpv6Dns(const uint8_t *frame, size_t total) {
     if (!_mitmFallbackGuard()) return false; // recon / passthrough: leave IPv6 alone
+    if (!s_l4 || !s_txFrame) return false;
     if (!frame || total < 14 + 40 + 8 + 12) return false;
     const uint8_t *v6 = frame + 14;
     if ((v6[0] >> 4) != 6) return false;
@@ -2366,7 +2404,7 @@ static bool _handleIpv6Dns(const uint8_t *frame, size_t total) {
 
     if (qtype == 28 || qtype == 64 || qtype == 65) {
         uint8_t *d = s_l4;
-        if (qEnd > sizeof(s_l4)) return false;
+        if (qEnd > NETSPOOF_FRAME_MAX) return false;
         memcpy(d, q, qEnd);
         d[2] = 0x81; // QR=1, RD=1
         d[3] = 0x80; // RA=1, RCODE=NOERROR
@@ -2397,7 +2435,7 @@ static bool _handleIpv6Dns(const uint8_t *frame, size_t total) {
     if (!haveAnswer) return false;
 
     size_t len = wifi_build_dns_response(
-        s_l4, sizeof(s_l4), txid, name, answer.toString().c_str(), _dnsPinnedTtl()
+        s_l4, NETSPOOF_FRAME_MAX, txid, name, answer.toString().c_str(), _dnsPinnedTtl()
     );
     if (len == 0) return false;
     if (!_txUdp6Raw(resolver6, client6, clientMac, 53, sport, s_l4, len)) return false;
@@ -2459,8 +2497,8 @@ static err_t _nsInputHook(struct pbuf *p, struct netif *inp) {
     // Copy the frame into a scratch buffer: pbufs can be chained and the header
     // walk below needs contiguous bytes. One buffer per core keeps two receive
     // paths from overwriting each other.
-    static uint8_t scratchBuf[2][NETSPOOF_FRAME_MAX];
-    uint8_t *scratch = scratchBuf[xPortGetCoreID() & 1];
+    if (!s_scratch) return next ? next(p, inp) : ERR_OK;
+    uint8_t *scratch = s_scratch + (xPortGetCoreID() & 1) * NETSPOOF_FRAME_MAX;
     uint16_t total = p->tot_len;
     if (total > NETSPOOF_FRAME_MAX) total = NETSPOOF_FRAME_MAX;
     if (pbuf_copy_partial(p, scratch, total, 0) != total) return next ? next(p, inp) : ERR_OK;
@@ -2818,6 +2856,10 @@ static err_t _nsInputHook(struct pbuf *p, struct netif *inp) {
 
 static void _hookInstall() {
     if (s_hookedNetif) return;
+    if (!_buffersEnsure()) {
+        Serial.println("[NETSPOOF] hook buffers unavailable");
+        return;
+    }
     // Every forged frame is sent with s_myMac as its source. The ARP paths set
     // it, but a headless start that has no ARP pair yet used to leave it zero:
     // the AP then dropped each SYN-ACK/response and the client timed out while
@@ -2860,7 +2902,7 @@ static bool _txUdpRaw(
     const uint8_t *payload, size_t payloadLen
 ) {
     size_t l4Len = 8 + payloadLen;
-    if (20 + l4Len > sizeof(s_l4)) return false;
+    if (!s_l4 || 20 + l4Len > NETSPOOF_FRAME_MAX) return false;
 
     uint8_t *ip = s_l4;
     ip[0] = 0x45;
@@ -2904,7 +2946,7 @@ static bool _txTcpRaw(
     uint32_t seq, uint32_t ack, uint8_t flags, const uint8_t *payload, size_t payloadLen
 ) {
     size_t l4Len = 20 + payloadLen;
-    if (20 + l4Len > sizeof(s_l4)) return false;
+    if (!s_l4 || 20 + l4Len > NETSPOOF_FRAME_MAX) return false;
 
     uint8_t *ip = s_l4;
     ip[0] = 0x45;
@@ -3181,7 +3223,7 @@ static bool _resolveUpstream(const String &name, IPAddress &out) {
 /// Minimal DNS answer carrying an RCODE and no records (NXDOMAIN etc.).
 static bool _sendDnsStatus(NetSpoofSlot *slot, size_t qEnd, uint16_t txid, uint8_t rcode) {
     size_t qlen = (qEnd > 12 && qEnd <= NETSPOOF_HOOK_COPY) ? qEnd - 12 : 0;
-    if (12 + qlen > sizeof(s_l4b)) return false;
+    if (!s_l4b || 12 + qlen > NETSPOOF_FRAME_MAX) return false;
     uint8_t *d = s_l4b;
     memset(d, 0, 12 + qlen);
     d[0] = (uint8_t)(txid >> 8);
@@ -3194,6 +3236,7 @@ static bool _sendDnsStatus(NetSpoofSlot *slot, size_t qEnd, uint16_t txid, uint8
 }
 
 static void _handleDns(NetSpoofSlot *slot) {
+    if (!slot || !s_l4b || !s_l4) return;
     uint16_t txid = 0, qtype = 0, qclass = 0;
     char name[80];
     if (!_dnsQuestion(slot->data, slot->copyLen, &txid, name, sizeof(name), &qtype, &qclass)) return;
@@ -3222,7 +3265,7 @@ static void _handleDns(NetSpoofSlot *slot) {
         IPAddress real;
         if (_resolveUpstream(qname, real)) {
             size_t payloadLen =
-                wifi_build_dns_response(s_l4b, sizeof(s_l4b), txid, name, real.toString().c_str(), 60);
+                wifi_build_dns_response(s_l4b, NETSPOOF_FRAME_MAX, txid, name, real.toString().c_str(), 60);
             if (payloadLen &&
                 _txUdpRaw(slot->clientMac, slot->dstIp, slot->srcIp, 53, slot->srcPort, s_l4b, payloadLen)) {
                 s_dnsAnswers++;
@@ -3274,7 +3317,7 @@ static void _handleDns(NetSpoofSlot *slot) {
     // that the real resolver takes over when the engine stops. A stop forces 0
     // for anything still queued, so the last answer cannot be cached at all.
     size_t payloadLen = wifi_build_dns_response(
-        s_l4b, sizeof(s_l4b), txid, name, answer.toString().c_str(), _dnsPinnedTtl()
+        s_l4b, NETSPOOF_FRAME_MAX, txid, name, answer.toString().c_str(), _dnsPinnedTtl()
     );
     if (payloadLen == 0) return;
 
@@ -3489,6 +3532,7 @@ static bool _portalProbe(const String &host, const String &path) {
 
 /// Handle one queued HTTP request: match a rule and answer it.
 static void _handleHttp(NetSpoofSlot *slot) {
+    if (!slot || !s_l4b) return;
     s_httpRequests++;
 
     String method, path, host;
@@ -3873,6 +3917,7 @@ static void _svcLoop(void *arg) {
 
 static void _svcStart() {
     if (s_svcTask) return;
+    _buffersEnsure();
     s_svcRun = true;
     if (xTaskCreateUniversal(
             _svcLoop, "netspoofSvc", 4096, NULL, 1, &s_svcTask, ARDUINO_RUNNING_CORE

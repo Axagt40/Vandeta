@@ -25,6 +25,11 @@ const char *vndVersion();
 // "<git-sha8>[-dirty]-<YYYYMMDD-HHMMSS>", e.g. "1a2b3c4d-dirty-20261111-153000".
 const char *vndBuildId();
 
+// The same identity as a small tagged block that lives in flash with the
+// image, so a non-running OTA slot can be identified without booting it (the
+// Dual Boot page scans the slot for the "VNDIMG1" tag).
+const char *vndImageMeta();
+
 // The same ID folded to the 8 bytes a VNDP payload header carries. Stable for
 // one image, so `patch apply` and `devflash begin` can both refuse a blob that
 // was built for a different tree.

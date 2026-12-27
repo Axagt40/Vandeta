@@ -109,6 +109,9 @@ screen by screen, is in [docs/FEATURES.md](docs/FEATURES.md).
   cut together with every phone/laptop shard from the same button.
 * **Backup & Update** - settings and card snapshot to SD, restore, and a firmware
   download over WiFi.
+* **Dual Boot** - `Config > Dual Boot` lists both OTA slots (`app0`/`app1`) with
+  firmware version and switches the next boot slot; `dual` / `dual set <0|1>`
+  on the console.
 * **Ten UI languages, six keyboard layouts.**
 * **Developer loop** - `tune`, `patch`, `devflash`, `autotest`, live JS reload.
 

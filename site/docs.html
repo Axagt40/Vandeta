@@ -99,15 +99,15 @@
         <table>
           <tbody>
             <tr><th>File</th><td><code>vandeta.bin</code> and <code>vandeta.bin.sha256</code></td></tr>
-            <tr><th>Size</th><td>5,471,504 bytes</td></tr>
-            <tr><th>sha256</th><td><code>32b0ee92ad6a3ab4890804f0cbe9fcd7a4d0e7c82c51a91a355228fc54802038</code></td></tr>
+            <tr><th>Size</th><td>5,477,296 bytes</td></tr>
+            <tr><th>sha256</th><td><code>b6425a0eaa2f6453d6d6397e387220e21cf275a2e4b300409bbbbb62329d72db</code></td></tr>
             <tr><th>Offset</th><td><code>0x0</code> &mdash; never another offset</td></tr>
             <tr><th>Chip</th><td>ESP32-S3, 16 MB flash</td></tr>
           </tbody>
         </table>
       </div>      <div class="callout warn">
         <strong>1.6 is the newest official release.</strong> The values above are
-        its image &mdash; <code>32b0ee92&hellip;802038</code>, 5,471,504
+        its image &mdash; <code>b6425a0e&hellip;9d72db</code>, 5,477,296
         bytes, written at <code>0x0</code>. 1.3 rewrote the partition table (the
         app slot is 5.5 MB), so updating from 1.2 or older needs a
         <strong>full-image</strong> flash, not an app-only write.
@@ -271,6 +271,7 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
             <tr><td><code>log show|clear|on|off</code></td><td>The serial log ring.</td></tr>
             <tr><td><code>errors</code></td><td>The error ring: ESP-IDF, Arduino <code>log_x()</code> and plain <code>printf()</code> / NimBLE lines in one place.</td></tr>
             <tr><td><code>mem</code>, <code>proc</code>, <code>sys</code>, <code>info</code></td><td>Free memory, task list, system information and the firmware version.</td></tr>
+            <tr><td><code>dual</code> / <code>dual status</code>, <code>dual set &lt;0|1&gt;</code></td><td>Lists the two OTA application slots (<code>app0</code>/<code>app1</code>) with version, running and next-boot flags; sets which slot boots next (reboot to apply).</td></tr>
             <tr><td><code>md5</code>, <code>crc32</code>, <code>cat</code>, <code>storage read</code></td><td>Streamed in 512-byte chunks, so any file size works.</td></tr>
             <tr><td><code>help &lt;command&gt;</code></td><td>Usage for one command; bare <code>help</code> lists them.</td></tr>
           </tbody>
@@ -430,6 +431,15 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
       </details>
 
       <details>
+        <summary><b>Dual Boot &mdash; two OTA slots</b></summary>
+        <ul>
+          <li>The 16 MB partition table carries two application slots, <code>app0</code> (<code>ota_0</code>) and <code>app1</code> (<code>ota_1</code>). <strong>Config &rarr; Dual Boot</strong> lists both with firmware version, the running slot and the next-boot slot.</li>
+          <li>Selecting the other valid slot sets the boot partition and reboots into it; selecting the running slot cancels a pending switch. An empty slot is shown as <code>empty</code> and refused, and switching never overwrites either slot.</li>
+          <li>Each build embeds a <code>VNDIMG1</code> version/build marker so both slots can be named even when one is not running. Console: <code>dual [status]</code> and <code>dual set &lt;0|1&gt;</code>.</li>
+        </ul>
+      </details>
+
+      <details>
         <summary><b>Sub-GHz / CC1101</b></summary>
         <ul>
           <li>Serialized SPI access to the radio the display shares, so scans, reads, spectrum, the analyzer and the wardriver run reliably.</li>
@@ -519,6 +529,7 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
           <li>The CC1101 and the display share one SPI bus, guarded by a <code>TFT_eSPI</code> bus lock for whole radio operations.</li>
           <li>The WiFi tap brings the radio up directly and releases the driver when it closes; starting a WiFi feature frees BLE, the Web UI and stale captures first.</li>
           <li>BLE bring-up is checked against the full ~56 KB it needs, instead of the largest contiguous block alone.</li>
+          <li>Large MITM and NetCut tables and scratch buffers are allocated from PSRAM on first use, keeping the internal DRAM free for BLE bring-up and the updater's TLS handshake.</li>
         </ul>
       </details>
     </div>
