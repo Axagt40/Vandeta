@@ -271,6 +271,7 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
             <tr><td><code>log show|clear|on|off</code></td><td>The serial log ring.</td></tr>
             <tr><td><code>errors</code></td><td>The error ring: ESP-IDF, Arduino <code>log_x()</code> and plain <code>printf()</code> / NimBLE lines in one place.</td></tr>
             <tr><td><code>mem</code>, <code>proc</code>, <code>sys</code>, <code>info</code></td><td>Free memory, task list, system information and the firmware version.</td></tr>
+            <tr><td><code>dual</code> / <code>dual status</code>, <code>dual set &lt;0|1&gt;</code></td><td>Lists the two OTA application slots (<code>app0</code>/<code>app1</code>) with version, running and next-boot flags; sets which slot boots next (reboot to apply).</td></tr>
             <tr><td><code>md5</code>, <code>crc32</code>, <code>cat</code>, <code>storage read</code></td><td>Streamed in 512-byte chunks, so any file size works.</td></tr>
             <tr><td><code>help &lt;command&gt;</code></td><td>Usage for one command; bare <code>help</code> lists them.</td></tr>
           </tbody>
@@ -426,6 +427,15 @@ esptool.py --chip esp32s3 --port /dev/ttyACM0 --baud 115200 \
           <li>A single <strong>Developer Mode</strong> switch arms the console and the speed profile.</li>
           <li><code>ui</code>, <code>move</code> and <code>press</code> drive the menus and print the screen you land on, including pages that build a local option list.</li>
           <li>The error ring collects ESP-IDF, Arduino and plain <code>printf()</code> lines; turning Developer Mode off releases the console's queues and RX buffer.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary><b>Dual Boot &mdash; two OTA slots (1.7 pre-release)</b></summary>
+        <ul>
+          <li>The 16 MB partition table carries two application slots, <code>app0</code> (<code>ota_0</code>) and <code>app1</code> (<code>ota_1</code>). <strong>Config &rarr; Dual Boot</strong> lists both with firmware version, the running slot and the next-boot slot.</li>
+          <li>Selecting the other valid slot sets the boot partition and reboots into it; selecting the running slot cancels a pending switch. An empty slot is shown as <code>empty</code> and refused, and switching never overwrites either slot.</li>
+          <li>Each build embeds a <code>VNDIMG1</code> version/build marker so both slots can be named even when one is not running. Console: <code>dual [status]</code> and <code>dual set &lt;0|1&gt;</code>.</li>
         </ul>
       </details>
 

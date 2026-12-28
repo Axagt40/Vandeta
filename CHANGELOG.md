@@ -4,6 +4,20 @@ One entry per published release, newest first. The full notes with the image
 digest stay on the release page.
 
 
+## vandeta-1.7-pre - 2026-12-28 (pre-release)
+
+`vandeta.bin` 5,477,296 B, sha256
+`f2c0e63598cec7ebf63a6ccb4458e8f55864571ffd771aa9900bc65e4e7d2bb6`; app image
+5,411,760 B, sha256
+`8beec18bd339a0e0d583543332fa0af837925774297faf58dfc37305fd05d4dd`; build
+`nogit-20261228-002704`. Notes on the release page.
+
+- Dual Boot: `Config > Dual Boot` and `dual` / `dual set <0|1>` inspect and
+  switch the `app0`/`app1` OTA slots, with a `VNDIMG1` version/build marker for
+  a non-running slot.
+- Pre-release: more 1.7 features will be added before it goes official.
+
+
 ## vandeta-1.6 - 2026-12-21 (official, updated 2026-12-28)
 
 `vandeta.bin` 5,472,096 B, sha256

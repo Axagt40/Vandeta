@@ -9,6 +9,14 @@ const char *vndVersion() { return VND_VERSION_STR; }
 
 const char *vndBuildId() { return VND_BUILD_ID_STR; }
 
+// Scanned out of an OTA slot by core/dual_boot.cpp. Keep the "VNDIMG1" line
+// and the version=/build= keys stable: the writer is this build, the reader is
+// whatever firmware is currently running.
+static const char VND_IMAGE_META[] =
+    "VNDIMG1\nversion=" VND_VERSION_STR "\nbuild=" VND_BUILD_ID_STR "\n";
+
+const char *vndImageMeta() { return VND_IMAGE_META; }
+
 void vndBuildIdBytes(uint8_t out[8]) {
     const uint64_t h = VND_BUILD_ID_FNV;
     for (int i = 0; i < 8; i++) out[i] = (uint8_t)(h >> (8 * i));
