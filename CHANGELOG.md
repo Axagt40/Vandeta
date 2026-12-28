@@ -4,6 +4,28 @@ One entry per published release, newest first. The full notes with the image
 digest stay on the release page.
 
 
+## vandeta-1.6 - 2026-12-21 (official, updated 2026-12-28)
+
+`vandeta.bin` 5,472,096 B, sha256
+`722c8e267e933287b54f9bc2062d5347de2092f18da0a7fd2f351ca10dcd7a24`; app image
+5,406,560 B, sha256
+`956b5b1d750f62263542bafb920b43608962f316bda7326e228b42cde79f0a2e`; build
+`nogit-20261228-001730`. Notes on the release page.
+
+- IPv6 DNS, HTTPS MITM pages up to 6 KB, console BLE spam, aimed nRF24 carrier
+  and a WiFi 1/6/11 jammer list.
+- WebUI background mirror, working sub-GHz receive, nRF24 jammer/waterfall and
+  proximity view, Wifi HID single server with `usbreset`, shared DS4 BadUSB and
+  `usb exit`.
+- AutoClicker HOLD, power/LED fixes, stable Wi-Fi and updates, `selftest`.
+- Session log/bundle, position sources, nRF24 HID injector, sub-GHz relay and
+  gated recorder, WiFi PMKID/harvest, BLE clone and IR loopback.
+- IR Read saving, IR loopback order, cue quality and pitch, live console UI
+  pages, configurable jammer safety timeout.
+- Low-RAM fix for BLE and the updater: MITM and NetCut tables now allocate from
+  PSRAM on first use, leaving 79.7 KB internal DRAM free at boot.
+
+
 ## vandeta-1.6-pre - 2026-12-05 (pre-release, updated 2026-12-08)
 
 `vandeta.bin` 5,383,680 B, sha256

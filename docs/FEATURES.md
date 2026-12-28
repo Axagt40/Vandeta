@@ -341,27 +341,6 @@ extra layer on top of them.
 
 
 <details>
-<summary><b>Dual Boot — two OTA slots</b></summary>
-
-* The 16 MB partition table carries two application slots, `app0` (`ota_0`)
-  and `app1` (`ota_1`). `Config > Dual Boot` lists both with their firmware
-  version, marks which one is running and which one boots next, and switches
-  boot to the other valid slot (otadata via `esp_ota_set_boot_partition`) and
-  reboots. Selecting the running slot cancels a pending switch instead of
-  rebooting.
-* A slot with no readable application image is shown as `empty` and refused.
-  Selecting a slot never overwrites it: OTA updates still install into the
-  inactive slot, and the other firmware stays bootable from this page.
-* Console: `dual` / `dual status` prints the slots, addresses, sizes, versions
-  and flags; `dual set <0|1>` sets the next boot slot without rebooting.
-* Each build embeds a `VNDIMG1` identity block (version and build id) in its
-  flash read-only data, so the Dual Boot page can name a slot that is not
-  running. Images built before this tag fall back to `valid` / `empty`.
-
-</details>
-
-
-<details>
 <summary><b>1.6 feature set — 2.4 GHz depth, session export, sub-GHz relay</b></summary>
 
 * **nRF24 HID injector (MouseJack class).** PTX send with a shipped protocol

@@ -18,7 +18,6 @@ build does about it is column three.
 | MITM | ARP/DNS spoofing, Evil Portal | Plus a whole attack from the keypad with ARP restore on stop, a live event feed, plaintext HTTP on any port, HTTPS on 443 with a self-signed endpoint, and suppression of QUIC, DoT, IPv6 and AAAA/SVCB/HTTPS |
 | WiFi analysis | Attacks only, plus a raw sniffer to read them by hand | The Counter-Surv dashboard (deauth, evil-twin, KARMA, ARP and Remote ID events, BLE address rotation), EAPOL Harvest for 802.1X identities in `Target Atks`, and DHCP Starvation for a whole VLAN |
 | Developer loop | Rebuild and reflash | `tune` (19 range-checked values), `patch` (three variant tables plus an A/B code overlay), `devflash`, `autotest`, one-line `battery`/`buttons`/`clock`/`uptime` reporters, and a per-build ELF, map, app-only image and build ID |
-| Dual boot | One image; OTA writes the spare slot unseen | `Config > Dual Boot` lists `app0`/`app1` with version, running and next-boot flags, and switches the next boot slot; `dual [status]` / `dual set <0|1>` on the console |
 | Board support | 18 devices | One: the LilyGo T-Embed CC1101 Plus; the other boards' pin-outs stay in `boards/`, untested |
 | Deliberately not | - | No new radios or protocols: the CC1101 and nRF24 cannot demodulate 802.11. No BLE relay proxy. No PEAP termination. No audio-modem receive (the SPM1423 microphone stays with the Microphone app). No account, cloud or telemetry. |
 

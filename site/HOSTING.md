@@ -25,7 +25,7 @@ API, pulls the image from the repository and imports the pinned `esptool-js`
 0.7.0 bundle from unpkg. Its channel buttons follow GitHub's own flags:
 *Official* is the newest release that is not marked pre-release, *Pre-release*
 the newest one that is. With no connection it falls back to the bundled copy in
-`site/firmware/` - Vandeta 1.6, sha256 `b6425a0e...9d72db` - labelled as an
+`site/firmware/` - Vandeta 1.6, sha256 `722c8e26...dcd7a24` - labelled as an
 offline copy.
 
 The flasher always installs the newest release of the selected channel, so
@@ -33,8 +33,8 @@ cutting a release needs no site edit. Keep `site/firmware/vandeta.bin` with its
 `.sha256` current anyway: that is what an offline visitor gets, and the page
 still refuses any image whose hash does not match the release digest.
 
-**The bundled copy** is the Vandeta 1.6 image (5,477,296 B, sha256
-`b6425a0e...9d72db`), offered automatically when GitHub cannot be reached.
+**The bundled copy** is the Vandeta 1.6 image (5,472,096 B, sha256
+`722c8e26...dcd7a24`), offered automatically when GitHub cannot be reached.
 When online, the release tag and `main` are tried first and every candidate is
 compared against the digest GitHub reports for the asset, so a stale mirror can
 never be flashed as the release.

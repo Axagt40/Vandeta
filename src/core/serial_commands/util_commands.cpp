@@ -6,7 +6,6 @@
 #include "core/sd_functions.h"
 #include "core/settings.h" // chargeLimitPercent()
 #include "core/updates.h"   // updatesHeadless(), console `upd` verb
-#include "core/dual_boot.h" // console `dual` verb: OTA slot status / boot slot
 #include "core/utils.h" // to return optionsJSON
 #include "core/wifi/webInterface.h"
 #include "core/wifi/wifi_common.h" //to return MAC addr
@@ -160,7 +159,7 @@ static bool printCommandHelp(const String &topicRaw) {
     t.trim();
     t.toLowerCase();
     if (t == "move" || t == "press" || t == "file" || t == "log" || t == "js" || t == "livepatch" ||
-        t == "liveboot" || t == "ui" || t == "dual") {
+        t == "liveboot" || t == "ui") {
         if (t == "move") {
             serialDevice->println("move <direction>            - move the highlight; prints the new screen");
             serialDevice->println("  directions: up down left right prev next nextpage prevpage");
@@ -196,9 +195,6 @@ static bool printCommandHelp(const String &topicRaw) {
         } else if (t == "ui") {
             serialDevice->println("ui [up|down|select|back]    - live UI navigation + screen readback");
             serialDevice->println("ui select <n> / ui watch on|off");
-        } else if (t == "dual") {
-            serialDevice->println("dual [status]               - show the app0/app1 OTA slots, running and next");
-            serialDevice->println("dual set <0|1>              - choose which OTA slot boots next (reboot to apply)");
         }
         return true;
     }
@@ -267,10 +263,6 @@ uint32_t helpCallback(cmd *c) {
 
     serialDevice->println("\nPower Management:");
     serialDevice->println("  power <off/reboot/sleep>  - General power management.");
-
-    serialDevice->println("\nFirmware Slots:");
-    serialDevice->println("  dual [status]            - OTA slots app0/app1: version, running, next boot.");
-    serialDevice->println("  dual set <0|1>           - choose which OTA slot boots next (reboot to apply).");
 
     serialDevice->println("\nGPIO Commands:");
     serialDevice->println("  gpio mode <pin number> <0/1>  - Set GPIO pins mode (0=input, 1=output).");
@@ -652,36 +644,6 @@ uint32_t updCallback(cmd *c) {
     return 0;
 }
 
-// `dual` - inspect and choose the two OTA application slots (app0 / app1).
-uint32_t dualCallback(cmd *c) {
-    Command cmd(c);
-    String op = cmd.getArgument("op").getValue();
-    String slotArg = cmd.getArgument("slot").getValue();
-    op.trim();
-    op.toLowerCase();
-    slotArg.trim();
-    if (op.length() == 0 || op == "status") {
-        serialDevice->println(dualBootStatusText());
-        return true;
-    }
-    if (op == "set") {
-        if (slotArg != "0" && slotArg != "1") {
-            serialDevice->println("usage: dual [status] | dual set <0|1>");
-            return false;
-        }
-        const int slot = slotArg.toInt();
-        String err;
-        if (!dualBootSetNextSlot(slot, err)) {
-            serialDevice->println("ERR: " + err);
-            return false;
-        }
-        serialDevice->println("OK next boot: slot " + String(slot));
-        return true;
-    }
-    serialDevice->println("usage: dual [status] | dual set <0|1>");
-    return false;
-}
-
 void createUtilCommands(SimpleCLI *cli) {
     cli->addCommand("uptime", uptimeCallback);
     cli->addCommand("battery", batteryCallback);
@@ -692,9 +654,6 @@ void createUtilCommands(SimpleCLI *cli) {
     cli->addCommand("info,!,device_info", infoCallback);
     Command updCmd = cli->addCommand("upd,update", updCallback);
     updCmd.addPosArg("op", "");
-    Command dualCmd = cli->addCommand("dual,dualboot", dualCallback);
-    dualCmd.addPosArg("op", "status");
-    dualCmd.addPosArg("slot", "");
     Command help = cli->addCommand("help,?,halp", helpCallback);
     help.addPosArg("topic", "");
     cli->addCommand("optionsJSON", optionsJsonCallback);

@@ -37,7 +37,6 @@ modes when asked, so a mistyped command cannot leave the board unusable.
 | `log show\|clear\|on\|off` | The serial log ring. |
 | `errors` | The error ring: ESP-IDF, Arduino `log_x()` and plain `printf()` / NimBLE lines together. |
 | `mem`, `proc`, `sys`, `info` | Free memory, task list, system information, firmware version. |
-| `dual` / `dual status`, `dual set <0\|1>` | Lists the two OTA application slots (`app0`/`app1`) with version, running and next-boot flags; sets which slot boots next (reboot to apply). |
 | `md5`, `crc32`, `cat`, `storage read` | Streamed in 512-byte chunks, so any file size works. |
 | `help <command>` | Usage for one command; bare `help` lists them. |
 
