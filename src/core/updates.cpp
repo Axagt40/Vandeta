@@ -1292,7 +1292,19 @@ static bool updConfirmUpdate(const ReleaseInfo &rel, bool rebuild) {
     }
 }
 
+// True when we booted as the dual-boot "home" (the custom launcher's TEST
+// partition). In that mode the OTA self-update would write a neighbouring OTA
+// slot - which holds another installed firmware - so it must be refused.
+static bool runningAsDualBootHome() {
+    const esp_partition_t *p = esp_ota_get_running_partition();
+    return p && p->subtype == ESP_PARTITION_SUBTYPE_APP_TEST;
+}
+
 void updatesMenu() {
+    if (runningAsDualBootHome()) {
+        displayError(i18n("Update off in dual-boot (would overwrite a slot)"), true);
+        return;
+    }
     // Free BLE / a stale WebUI / a promiscuous capture BEFORE the association,
     // while that memory is still worth having: it is also the block the Wi-Fi
     // bring-up below needs. This used to run after updHaveWifi(), where the
@@ -1411,6 +1423,10 @@ void updatesCheck() {
 
 void updatesHeadless() {
     Serial.println("[UPD] headless start");
+    if (runningAsDualBootHome()) {
+        Serial.println("[UPD] headless: skipped (dual-boot home, would overwrite a slot)");
+        return;
+    }
     if (!updHeadlessWifi()) {
         Serial.println("[UPD] headless: no wifi");
         return;
