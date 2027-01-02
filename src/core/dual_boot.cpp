@@ -8,6 +8,10 @@
 #include <esp_system.h>
 #include <globals.h>
 #include <string.h>
+#include "core/mykeyboard.h"
+#include "core/sd_functions.h"
+#include <Preferences.h>
+#include <esp_app_format.h>
 
 namespace {
 
@@ -56,7 +60,28 @@ static void parseMeta(const char *meta, String &version, String &build) {
     build = metaValue(meta, "build=");
 }
 
-// Per-slot cache so the 5 MB scan runs once per boot, not on every redraw.
+// User-assigned slot names, kept in NVS so they persist across reboots and work
+// for any firmware a user installs (not just Vandeta builds).
+static String slotName(int index) {
+    Preferences p;
+    if (!p.begin("dualboot", true)) return String();
+    String n = p.getString(index == 0 ? "name0" : "name1", "");
+    p.end();
+    return n;
+}
+
+static void setSlotName(int index, const String &name) {
+    Preferences p;
+    if (!p.begin("dualboot", false)) return;
+    p.putString(index == 0 ? "name0" : "name1", name);
+    p.end();
+}
+
+// Cap the VNDIMG1 scan so an unnamed, non-Vandeta slot (no tag to find) does not
+// stall the menu reading megabytes of flash. Named slots skip the scan entirely.
+static const size_t kScanCap = 0x200000; // 2 MB
+
+// Per-slot cache so the scan runs once per boot, not on every redraw.
 static bool s_scanned[2] = {false, false};
 static String s_version[2];
 static String s_build[2];
@@ -78,10 +103,11 @@ static bool scanSlotMeta(const esp_partition_t *part, String &version, String &b
     uint8_t *scan = buf + pad;
     uint8_t tail[8] = {0};
 
+    const size_t scanEnd = part->size < kScanCap ? part->size : kScanCap;
     size_t carry = 0;
     bool found = false;
-    for (size_t pos = 0; pos < part->size && !found; pos += chunk) {
-        size_t n = part->size - pos;
+    for (size_t pos = 0; pos < scanEnd && !found; pos += chunk) {
+        size_t n = scanEnd - pos;
         if (n > chunk) n = chunk;
         if (esp_partition_read(part, pos, scan, n) != ESP_OK) break;
         if (carry) memcpy(scan - carry, tail, carry);
@@ -117,24 +143,25 @@ static bool scanSlotMeta(const esp_partition_t *part, String &version, String &b
 }
 
 static String slotMenuLabel(const DualBootSlotInfo &s) {
-    String label = "Slot " + String(s.index) + ": ";
+    // Slots are shown 1-indexed (Slot 1 / Slot 2) - humans don't count from 0.
+    String label = "Slot " + String(s.index + 1) + ": ";
     if (!s.exists) {
         label += "missing";
         return label;
     }
     if (!s.valid) {
-        label += "empty";
-        return label;
-    }
-    if (s.version.length() > 0) {
-        label += s.version;
-    } else if (s.build.length() > 0) {
-        label += s.build;
+        label += "<empty>";
     } else {
-        label += "firmware";
+        String nm = slotName(s.index);
+        if (nm.length() > 0) label += nm;
+        else if (s.version.length() > 0) label += s.version;
+        else if (s.build.length() > 0) label += s.build;
+        else label += "App " + String(s.index + 1); // unknown firmware, no tag/name
     }
-    if (s.running) label += " [running]";
-    else if (s.next) label += " [next]";
+    // Show the slot's capacity so you know what will fit before installing.
+    label += " (" + String(s.size / 1048576.0, 1) + "MB)";
+    // Mark the slot a software-restart would boot (cold boot always = home).
+    if (s.next) label += " *";
     return label;
 }
 
@@ -167,7 +194,9 @@ bool dualBootSlotInfo(int index, DualBootSlotInfo &out) {
 
     if (out.running) {
         parseMeta(vndImageMeta(), out.version, out.build);
-    } else {
+    } else if (slotName(index).length() == 0) {
+        // Only hunt for the VNDIMG1 version when the slot has no user name to
+        // show. A named slot displays its name, so the flash scan is skipped.
         if (!s_scanned[index]) {
             s_scanned[index] = true;
             s_version[index] = "";
@@ -235,6 +264,253 @@ String dualBootStatusText() {
     return out;
 }
 
+namespace {
+
+// Yes/No confirmation. Defaults to "No" so a mis-tap never destroys a slot.
+static bool confirmYesNo(const String &question) {
+    std::vector<Option> opts = {
+        {"No", []() {}},
+        {"Yes", []() {}},
+    };
+    const int pick = loopOptions(opts, MENU_TYPE_SUBMENU, question.c_str());
+    return pick == 1;
+}
+
+// Rename a slot via the on-screen keyboard; empty input clears the name.
+static void renameSlot(int index) {
+    String current = slotName(index);
+    String name = keyboard(current, 24, "Name Slot " + String(index + 1));
+    name.trim();
+    setSlotName(index, name);
+    if (name.length() > 0) displaySuccess("Named: " + name, true);
+    else displayInfo("Name cleared", true);
+}
+
+// Boot the firmware in a slot: point otadata at it and software-restart, which
+// the launcher gate honours. A cold boot always returns to the home firmware.
+static void bootSlot(int index) {
+    String err;
+    if (!dualBootSetNextSlot(index, err)) {
+        displayError(err, true);
+        return;
+    }
+    displaySuccess("Booting Slot " + String(index + 1) + " ...", false);
+    delay(1200);
+    ESP.restart();
+}
+
+static const uint16_t kChipEsp32S3 = 0x0009;
+
+// Exact byte length of the ESP32 image starting at `off`, or 0 if there is no
+// valid image there. Walking the segment table means we copy only the image and
+// never the trailing data of a merged (full-flash) .bin.
+static size_t espImageLen(File &f, size_t off, size_t total, uint16_t &chip) {
+    uint8_t h[24];
+    if (off + sizeof(h) > total || !f.seek(off) || f.read(h, sizeof(h)) != (int)sizeof(h)) return 0;
+    if (h[0] != 0xE9) return 0;
+    const uint8_t segs = h[1];
+    if (segs == 0 || segs > 16) return 0;
+    chip = (uint16_t)h[12] | ((uint16_t)h[13] << 8);
+    const bool hashed = h[23] == 1;
+
+    size_t pos = sizeof(h);
+    for (uint8_t i = 0; i < segs; ++i) {
+        uint8_t s[8];
+        if (!f.seek(off + pos) || f.read(s, sizeof(s)) != (int)sizeof(s)) return 0;
+        const uint32_t len = (uint32_t)s[4] | ((uint32_t)s[5] << 8) | ((uint32_t)s[6] << 16) |
+                             ((uint32_t)s[7] << 24);
+        if (len > 16u * 1024 * 1024) return 0;
+        pos += 8 + len;
+        if (off + pos > total) return 0;
+    }
+    pos = ((pos + 16) & ~(size_t)15); // 1-byte checksum padded to a 16-byte boundary
+    if (hashed) pos += 32;            // appended SHA-256
+    return (off + pos <= total) ? pos : 0;
+}
+
+// Install a firmware .bin from the SD card into a slot. Accepts either a full
+// flash image (app at 0x10000) or a bare app image, writing only the app.
+static bool installToSlot(int index, String &errOut) {
+    if (!sdcardMounted) {
+        errOut = "No SD card";
+        return false;
+    }
+    const esp_partition_t *slot = slotPartition(index);
+    if (!slot) {
+        errOut = "Slot not found";
+        return false;
+    }
+    String path = loopSD(SD, true, "bin", "/");
+    if (path.isEmpty()) {
+        errOut = ""; // user cancelled - no error popup
+        return false;
+    }
+    File f = SD.open(path);
+    if (!f) {
+        errOut = "Cannot open file";
+        return false;
+    }
+    const size_t total = f.size();
+    // Try 0x10000 first: a full flash image also has a valid (bootloader) image
+    // at offset 0, but we want the app.
+    const size_t candidates[] = {0x10000, 0, 0x20000};
+    size_t appOff = 0, appSize = 0;
+    uint16_t chip = 0;
+    for (size_t c : candidates) {
+        uint16_t ch = 0;
+        const size_t len = espImageLen(f, c, total, ch);
+        if (!len) continue;
+        if (!appSize || (chip != kChipEsp32S3 && ch == kChipEsp32S3)) {
+            appOff = c;
+            appSize = len;
+            chip = ch;
+        }
+        if (chip == kChipEsp32S3) break;
+    }
+    if (!appSize) {
+        f.close();
+        errOut = "Not an ESP32 firmware";
+        return false;
+    }
+    if (chip != kChipEsp32S3) {
+        f.close();
+        errOut = "Wrong chip (not ESP32-S3)";
+        return false;
+    }
+    if (appSize > slot->size) {
+        f.close();
+        errOut = "Too big: " + String((unsigned)(appSize / 1024)) + "KB > slot " +
+                 String((unsigned)(slot->size / 1024)) + "KB";
+        return false;
+    }
+    if (!f.seek(appOff)) {
+        f.close();
+        errOut = "Cannot read file";
+        return false;
+    }
+
+    // From here the slot's old contents are gone: every exit leaves it either
+    // holding the new image or holding nothing that looks bootable.
+    esp_ota_handle_t h;
+    if (esp_ota_begin(slot, appSize, &h) != ESP_OK) {
+        f.close();
+        errOut = "Cannot erase slot";
+        return false;
+    }
+    static uint8_t buf[4096];
+    size_t done = 0;
+    bool ok = true;
+    while (done < appSize) {
+        const size_t want = (sizeof(buf) < appSize - done) ? sizeof(buf) : (appSize - done);
+        const int n = f.read(buf, want);
+        if (n <= 0) {
+            ok = false;
+            break;
+        }
+        if (esp_ota_write(h, buf, (size_t)n) != ESP_OK) {
+            ok = false;
+            break;
+        }
+        done += (size_t)n;
+        progressHandler((int)done, appSize, "Installing...");
+        yield();
+    }
+    f.close();
+    if (!ok) {
+        esp_ota_abort(h);
+        setSlotName(index, "");
+        errOut = "Read/write error";
+        return false;
+    }
+    if (esp_ota_end(h) != ESP_OK) {
+        setSlotName(index, "");
+        errOut = "Image rejected (corrupt?)";
+        return false;
+    }
+    // Default the slot name to the file's base name so it is identifiable.
+    String base = path.substring(path.lastIndexOf('/') + 1);
+    if (base.endsWith(".bin")) base = base.substring(0, base.length() - 4);
+    if (base.length() > 24) base = base.substring(0, 24);
+    setSlotName(index, base);
+    s_scanned[index] = false; // re-read version next time the menu is drawn
+    return true;
+}
+
+// Erase a slot: wipe the image header so it no longer reads as firmware, and
+// drop its stored name. Fast (one flash block), unlike a full-partition erase.
+static void eraseSlot(int index) {
+    const esp_partition_t *slot = slotPartition(index);
+    if (!slot) {
+        displayError("Slot not found", true);
+        return;
+    }
+    uint32_t block = slot->erase_size ? slot->erase_size : 4096;
+    if (block > slot->size) block = slot->size;
+    esp_partition_erase_range(slot, 0, block);
+    setSlotName(index, "");
+    s_scanned[index] = false;
+    displaySuccess("Slot " + String(index + 1) + " erased", true);
+}
+
+// Actions for one slot: Boot, Install/Replace (SD), Rename, Erase.
+static void slotActionMenu(int index) {
+    while (true) {
+        DualBootSlotInfo s;
+        dualBootSlotInfo(index, s);
+        const bool hasFw = s.exists && s.valid;
+        String title = "Slot " + String(index + 1);
+        String nm = slotName(index);
+        if (nm.length() > 0) title += ": " + nm;
+
+        // Build options with a parallel action-code table so indices stay correct
+        // whether or not the slot currently holds firmware.
+        std::vector<Option> opts;
+        std::vector<int> act;
+        if (hasFw) {
+            opts.push_back({"Boot this firmware", []() {}});
+            act.push_back(0);
+            opts.push_back({"Replace from SD", []() {}});
+            act.push_back(1);
+        } else {
+            opts.push_back({"Install from SD", []() {}});
+            act.push_back(1);
+        }
+        opts.push_back({"Rename slot", []() {}});
+        act.push_back(2);
+        if (hasFw) {
+            opts.push_back({"Erase slot", []() {}});
+            act.push_back(3);
+        }
+        opts.push_back({"Back", []() {}});
+        act.push_back(4);
+
+        const int pick = loopOptions(opts, MENU_TYPE_SUBMENU, title.c_str());
+        if (pick < 0 || pick >= (int)act.size()) return;
+
+        switch (act[pick]) {
+            case 0: bootSlot(index); return;
+            case 1: {
+                // Replacing a filled slot wipes it first - confirm that.
+                if (hasFw && !confirmYesNo("Replace Slot " + String(index + 1) + "?")) continue;
+                String err;
+                if (installToSlot(index, err)) {
+                    displaySuccess("Installed into Slot " + String(index + 1), true);
+                } else if (err.length() > 0) {
+                    displayError(err, true);
+                }
+                continue;
+            }
+            case 2: renameSlot(index); continue;
+            case 3:
+                if (confirmYesNo("Erase Slot " + String(index + 1) + "?")) eraseSlot(index);
+                continue;
+            default: return; // Back
+        }
+    }
+}
+
+} // namespace
+
 void dualBootMenu() {
     int last = 0;
     while (true) {
@@ -242,39 +518,25 @@ void dualBootMenu() {
         dualBootSlotInfo(0, slots[0]);
         dualBootSlotInfo(1, slots[1]);
         std::vector<Option> opts = {
-            {slotMenuLabel(slots[0]), []() {}},
-            {slotMenuLabel(slots[1]), []() {}},
-            {"Back", []() {}},
+            {"Vandeta (home)",         []() {}},
+            {slotMenuLabel(slots[0]),  []() {}},
+            {slotMenuLabel(slots[1]),  []() {}},
+            {"Back",                   []() {}},
         };
         const int pick = loopOptions(opts, MENU_TYPE_SUBMENU, "Dual Boot", last);
-        if (pick < 0 || pick > 1) return;
+        if (pick < 0) return;
         last = pick;
-        const DualBootSlotInfo &info = slots[pick];
-        if (!info.exists || !info.valid) {
-            displayError("Slot " + String(pick) + " has no firmware", true);
+        if (pick == 0) {
+            displayInfo(
+                "Vandeta is the home firmware.\nPower-cycle to return here.\n* = slot a soft-reboot boots.",
+                true
+            );
             continue;
         }
-        String err;
-        if (info.running) {
-            // Selecting the running slot also cancels a pending switch to the
-            // other one (otadata follows the selection).
-            if (!info.next) {
-                if (!dualBootSetNextSlot(pick, err)) {
-                    displayError(err, true);
-                    continue;
-                }
-                displayInfo("Switch cancelled - slot " + String(pick) + " stays active", true);
-            } else {
-                displayInfo("Slot " + String(pick) + " is already running", true);
-            }
+        if (pick == 1 || pick == 2) {
+            slotActionMenu(pick - 1);
             continue;
         }
-        if (!dualBootSetNextSlot(pick, err)) {
-            displayError(err, true);
-            continue;
-        }
-        displaySuccess("Booting slot " + String(pick) + " ...", false);
-        delay(1200);
-        ESP.restart();
+        return; // Back
     }
 }
